@@ -19,12 +19,8 @@ export function isEmptyNoteContent(html: string): boolean {
   return html.trim() === "" || html.trim() === EMPTY_NOTE;
 }
 
-// Uploads any pending (not-yet-saved) images still sitting in the note as
-// local blob: URLs, then swaps their src for the uploaded Cloudinary URL.
-// pendingImages maps a blob URL to the File it came from, populated by
-// RichTextEditor whenever an image is pasted/inserted, so we know which
-// <img> tags actually need uploading (as opposed to ones already saved
-// from a previous save).
+// Uploads the images that are still local blob URLs and swaps their src for
+// the Cloudinary URL. pendingImages maps each blob URL to its File.
 export async function resolveNoteImageUploads(
   html: string,
   pendingImages: Map<string, File>,
@@ -54,4 +50,13 @@ export async function resolveNoteImageUploads(
     (r) => r.status === "rejected",
   ).length;
   return { resolved: doc.body.innerHTML, failedUploadsCount }; // Return the updated HTML and the count of failed uploads
+}
+
+// For the print pages. Chrome ignores break-inside on <img>, so each one gets
+// wrapped in a block that doesn't split across pages.
+export function wrapImagesForPrint(html: string): string {
+  return html.replace(
+    /<img\b[^>]*>/gi,
+    (img) => `<span class="print-figure">${img}</span>`,
+  );
 }
