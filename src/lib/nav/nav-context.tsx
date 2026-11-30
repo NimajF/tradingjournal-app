@@ -49,7 +49,7 @@ export function NavProvider({
 }: {
   children: React.ReactNode;
   // Read server-side from the persisted cookie so the first paint already
-  // renders the right sidebar width — no expand/collapse flash on load.
+  // renders the right sidebar width, with no expand/collapse flash on load.
   initialCollapsed?: boolean;
 }) {
   const pathname = usePathname();

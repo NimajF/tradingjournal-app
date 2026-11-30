@@ -1,4 +1,4 @@
-// The palette catalogue — the single list the app knows about.
+// The palette catalogue, the single list the app knows about.
 //
 // Colours live only in src/app/themes.css, one block per id. The picker
 // renders each swatch with its own data-theme and reads the colours from

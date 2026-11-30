@@ -127,7 +127,7 @@ export function resolveSymbol(rawInput: string): ResolvedSymbol {
     return { raw: rawInput, ...ALIASES[s] };
   }
 
-  // "STETH" ends in "ETH" (a quote), but is itself a known asset — don't split it.
+  // "STETH" ends in "ETH" (a quote), but is itself a known asset, so don't split it.
   if (Object.hasOwn(ASSETS, s)) {
     return { raw: rawInput, base: s, quote: null };
   }

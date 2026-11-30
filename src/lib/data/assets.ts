@@ -54,7 +54,7 @@ export const ASSETS: Record<string, AssetInfo> = {
   },
   DAI: { name: "Dai", kind: "crypto", icon: CRYPTO_ICON("dai") },
 
-  // Wrapped / staked derivatives — these are not quote assets, but they are known assets
+  // Wrapped and staked derivatives. They are not quote assets, but they are known assets
   STETH: { name: "Lido Staked ETH", kind: "crypto", icon: CRYPTO_ICON("eth") },
   WSTETH: { name: "Wrapped stETH", kind: "crypto", icon: CRYPTO_ICON("eth") },
   CBETH: {

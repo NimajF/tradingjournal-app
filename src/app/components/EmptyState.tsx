@@ -8,9 +8,8 @@ type EmptyStateProps = {
   actionLabel: string;
 };
 
-// A list page with nothing in it yet. No box: the page is the container, so
-// an empty list reads as a quiet page rather than a card on a page. One
-// action, the same one the page header would offer.
+// Shown when a list page is empty. No card around it, just text and one
+// action, the same one the page header offers.
 export default function EmptyState({
   title,
   description,
