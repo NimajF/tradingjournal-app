@@ -8,6 +8,10 @@
     "start": "next start",
     "lint": "eslint src"
   },
+  "packageManager": "pnpm@11.23.0",
+  "engines": {
+  "node": "24.x"
+  },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
     "@supabase/ssr": "^0.10.2",
