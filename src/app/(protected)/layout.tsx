@@ -5,7 +5,6 @@ import { getFavoriteNewsletters } from "@/app/actions/newsletter";
 import ProtectedShell from "@/app/(protected)/ProtectedShell";
 import { Toaster } from "@/app/components/sonner";
 import { SIDEBAR_COLLAPSED_COOKIE } from "@/lib/constants/app";
-// import GlobalAddButton from "@/app/components/Layout/GlobalAddButton";
 
 export default async function ProtectedLayout({
   children,
@@ -31,7 +30,6 @@ export default async function ProtectedLayout({
     >
       {children}
       <Toaster />
-      {/* <GlobalAddButton /> */}
     </ProtectedShell>
   );
 }

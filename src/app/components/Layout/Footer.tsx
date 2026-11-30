@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { footerLinks } from "@/lib/data/navigation";
+import { APP_NAME } from "@/lib/constants/app";
+import BrandMark from "./BrandMark";
 
 export default function Footer() {
   return (
@@ -8,13 +10,8 @@ export default function Footer() {
         <div className="flex flex-col gap-8 sm:flex-row sm:justify-between">
           {/* Brand */}
           <div>
-            <div className="flex items-center gap-2 mb-3">
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-accent text-accent-fg text-xs font-bold">
-                TJ
-              </span>
-              <span className="font-semibold text-foreground">
-                TradeJournal
-              </span>
+            <div className="mb-3">
+              <BrandMark />
             </div>
             <p className="text-sm text-muted-fg leading-relaxed max-w-64">
               A private workspace for logging trades and writing the
@@ -25,7 +22,7 @@ export default function Footer() {
           {/* Link columns */}
           {Object.entries(footerLinks).map(([section, items]) => (
             <div key={section}>
-              <p className="text-xs font-semibold text-foreground uppercase tracking-wider mb-3">
+              <p className="text-sm font-medium text-foreground mb-3">
                 {section}
               </p>
               <ul className="space-y-2">
@@ -47,7 +44,7 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="mt-10 pt-6 border-t border-border-muted flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <p className="text-xs text-subtle-fg">
-            &copy; {new Date().getFullYear()} TradeJournal. Free to use, always.
+            &copy; {new Date().getFullYear()} {APP_NAME}. Free to use, always.
           </p>
         </div>
       </div>

@@ -5,6 +5,7 @@ import { useNav } from "@/lib/nav/nav-context";
 import { signOut } from "@/app/actions/auth";
 import { LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import SidebarNavClient from "./SidebarNavClient";
+import BrandMark from "@/app/components/Layout/BrandMark";
 
 type AsideNavProps = {
   favoriteJournals: { id: string; name: string }[];
@@ -30,15 +31,8 @@ export default function AsideNav({
           collapsed ? "w-14" : "w-64",
         ].join(" ")}
       >
-        <div className="flex items-center gap-2.5 px-4 pt-5 pb-6">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-accent text-accent-fg text-[10.5px] font-bold tracking-[-0.04em]">
-            TJ
-          </span>
-          {!collapsed && (
-            <span className="text-[15px] font-[650] tracking-tight text-foreground whitespace-nowrap">
-              TradeJournal
-            </span>
-          )}
+        <div className="flex h-15 items-center gap-2.5 px-4.25">
+          <BrandMark quiet showName={!collapsed} />
           {!collapsed && (
             <button
               type="button"
@@ -60,14 +54,12 @@ export default function AsideNav({
           />
         </div>
 
-        {/* Account block. The identity card needs no label, it reads as
-            the account on its own. Collapse lives next to the logo while
-            open; collapsed, the 56px rail has no room there, so expand sits
-            here, under the pointer that just collapsed it. */}
+        {/* Account card. When collapsed there's no room next to the logo,
+            so the expand button goes here instead. */}
         <div
           className={[
             "mt-auto py-3.5",
-            collapsed ? "flex flex-col items-center" : "px-3",
+            collapsed ? "flex flex-col items-center" : "mx-2 border-t border-border-muted",
           ].join(" ")}
         >
           {collapsed && (
@@ -82,7 +74,7 @@ export default function AsideNav({
             </button>
           )}
           {!collapsed && (
-            <div className="flex items-center gap-2.5 rounded-lg border border-border-muted bg-surface-alt px-2.5 py-2">
+            <div className="flex items-center gap-2.5 px-2 py-1">
               <div className="min-w-0 flex-1">
                 <p className="text-[13px] font-medium text-foreground truncate whitespace-nowrap">
                   {user.username ? `@${user.username}` : user.email}
@@ -107,22 +99,16 @@ export default function AsideNav({
           )}
         </div>
       </aside>
-      {/* Mobile: overlay cuando mobileOpen. Breakpoint matches the desktop
-          aside's own (md:), so there's no dead zone between them. */}
+      {/* Mobile overlay cuando mobileOpen. Same md: breakpoint as the desktop aside. */}
       {mobileOpen && (
         <>
           <div
             className="md:hidden fixed top-13 inset-x-0 bottom-0 bg-black/50 z-40"
             onClick={onClose}
           />
-          <aside className="md:hidden fixed top-13 bottom-0 left-0 w-64 z-50 flex flex-col border-r border-border-muted bg-(--shell) overflow-hidden">
+          <aside className="md:hidden fixed top-13 bottom-0 left-0 w-64 z-50 flex flex-col border-r border-border-muted bg-shell overflow-hidden">
             <div className="flex items-center gap-2.5 px-4 pt-5 pb-6">
-              <span className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-sm bg-accent text-accent-fg text-[10px] font-bold tracking-tight">
-                TJ
-              </span>
-              <span className="text-sm font-semibold tracking-tight text-foreground whitespace-nowrap">
-                TradeJournal
-              </span>
+              <BrandMark quiet />
             </div>
             <div className="px-2">
               <SidebarNavClient

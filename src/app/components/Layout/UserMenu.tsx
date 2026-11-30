@@ -76,7 +76,7 @@ export default function UserMenu({
 
       {open && (
         <div
-          className="panel absolute! right-0 top-full z-50 mt-2 w-64 origin-top-right overflow-hidden rounded-xl border border-border bg-surface-overlay elevated-lg animate-in fade-in-0 zoom-in-95 duration-150 motion-reduce:animate-none"
+          className="panel glass-menu absolute! right-0 top-full z-50 mt-2 w-64 origin-top-right overflow-hidden rounded-xl border border-border elevated-lg animate-in fade-in-0 zoom-in-95 duration-150 motion-reduce:animate-none"
           role="menu"
         >
           {/* Profile header */}
@@ -96,7 +96,7 @@ export default function UserMenu({
           </div>
 
           {/* Settings */}
-          <div role="none" className="p-1">
+          <div role="none" className="p-1.5">
             <Link
               href="/settings?tab=account"
               onClick={() => setOpen(false)}
@@ -109,7 +109,7 @@ export default function UserMenu({
           </div>
 
           {/* Theme toggle */}
-          <div role="none" className="border-t border-border-muted p-1">
+          <div role="none" className="border-t border-border-muted p-1.5">
             <div className="flex items-center justify-between rounded-md px-2.5 py-1.5">
               <span className="text-sm text-muted-fg">
                 {mounted
@@ -123,7 +123,7 @@ export default function UserMenu({
           </div>
 
           {/* Sign out */}
-          <div role="none" className="border-t border-border-muted p-1">
+          <div role="none" className="border-t border-border-muted p-1.5">
             <form action={signOut}>
               <button
                 type="submit"

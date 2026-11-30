@@ -4,16 +4,32 @@ import Link from "next/link";
 import type { CurrentUser } from "@/lib/types/user";
 import { navLinks } from "@/lib/data/navigation";
 import UserMenu from "./UserMenu";
+import BrandMark from "./BrandMark";
+import { useHeadroom } from "@/lib/hooks/useHeadroom";
 import { Menu } from "lucide-react";
 
 type NavbarProps = {
   user: CurrentUser | null;
   onMenuClick?: () => void;
+  autoHide?: boolean;
 };
 
-export default function Navbar({ user, onMenuClick }: NavbarProps) {
+export default function Navbar({
+  user,
+  onMenuClick,
+  autoHide = false,
+}: NavbarProps) {
+  const hidden = useHeadroom(autoHide);
+
   return (
-    <header className="sticky top-0 z-50 border-b border-border glass">
+    <header
+      inert={hidden}
+      className={`sticky top-0 z-50 border-b border-border-muted glass-bar transition-[opacity,translate] duration-200 motion-reduce:transition-none ${
+        hidden
+          ? "-translate-y-full opacity-0 pointer-events-none has-aria-expanded:translate-y-0 has-aria-expanded:opacity-100 has-aria-expanded:pointer-events-auto"
+          : ""
+      }`}
+    >
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 h-14">
         <div className="flex items-center gap-2">
           {onMenuClick && (
@@ -28,14 +44,8 @@ export default function Navbar({ user, onMenuClick }: NavbarProps) {
             </div>
           )}
 
-          <Link
-            href="/"
-            className="flex items-center gap-2 font-semibold text-foreground select-none"
-          >
-            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-accent text-accent-fg text-xs font-bold tracking-tight">
-              TJ
-            </span>
-            <span className="hidden sm:block">TradeJournal</span>
+          <Link href="/" className="rounded-md">
+            <BrandMark nameClassName="hidden sm:block" />
           </Link>
         </div>
         {!user && (
@@ -55,7 +65,10 @@ export default function Navbar({ user, onMenuClick }: NavbarProps) {
         <div className="flex items-center gap-1">
           {user ? (
             <div className="flex items-center gap-1">
-              <Link href="/journals" className="btn btn-muted btn-sm ml-2">
+              <Link
+                href="/journals"
+                className="rounded-md px-2 py-1.5 text-sm text-muted-fg transition-colors duration-150 hover:bg-hover hover:text-foreground"
+              >
                 My Workspace
               </Link>
               <UserMenu
@@ -71,7 +84,7 @@ export default function Navbar({ user, onMenuClick }: NavbarProps) {
               </Link>
               <Link
                 href="/register"
-                className="btn btn-primary btn-lift btn-sm ml-1"
+                className="btn btn-primary btn-deep btn-sm ml-1"
               >
                 Get Started
               </Link>

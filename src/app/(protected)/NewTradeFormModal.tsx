@@ -63,17 +63,14 @@ export default function NewTradeFormModal({
     onClose();
   };
 
-  // Fields recess below the dialog to the page colour and keep a control
-  // edge — the same field recipe as everywhere else (globals.css). 13px
-  // keeps the value in proportion with the 12px label above it.
+  // Fill, border, hover and focus come from the field styles in globals.css.
   const fieldCls =
-    // Fill, edge, hover and focus come from the field tokens in globals.css.
     "w-full h-9 px-3 text-[13px] border rounded-md text-foreground placeholder:text-subtle-fg";
   const labelCls = "block text-[13px] font-medium text-foreground mb-1.5";
 
   return (
     <Modal onClose={onClose} titleId="new-trade-title">
-      {/* ── Header ─────────────────────────────────────────────────────── */}
+      {/* Header */}
       <div className="px-6 pt-5 flex items-start justify-between gap-4">
         <div>
           <h2
@@ -97,7 +94,7 @@ export default function NewTradeFormModal({
         </button>
       </div>
 
-      {/* ── Body ───────────────────────────────────────────────────────── */}
+      {/* Body */}
       <form onSubmit={onSubmit}>
         <div className="px-6 py-5 space-y-4">
           {/* Error */}
@@ -223,10 +220,8 @@ export default function NewTradeFormModal({
           </div>
         </div>
 
-        {/* ── Footer ───────────────────────────────────────────────────── */}
-        {/* The footer is its own band — a faint wash and the same 1px edge
-              every panel in the app draws, not a whisper of a rule. */}
-        <div className="mt-1 border-t border-border bg-(--field-bg) px-6 py-3.5 flex items-center justify-end gap-2">
+        {/* Footer */}
+        <div className="mt-1 px-6 pb-5 pt-3 flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={onClose}

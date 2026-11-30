@@ -4,23 +4,24 @@ import { useNav } from "@/lib/nav/nav-context";
 import type { CurrentUser } from "@/lib/types/user";
 import Link from "next/link";
 import UserMenu from "@/app/components/Layout/UserMenu";
-import { Menu, NotebookPen, Newspaper, Settings } from "lucide-react";
+import { BrandGlyph } from "@/app/components/Layout/BrandMark";
+import { Menu, Notebook, Newspaper, Settings } from "lucide-react";
 
-// Same glyphs as the rail, so the crumb and the nav item read as one place.
+// Same icons as the sidebar
 const SECTION_ICONS = {
-  "/journals": NotebookPen,
+  "/journals": Notebook,
   "/newsletters": Newspaper,
   "/settings": Settings,
 } as const;
 
-// The way back speaks in the action hue: colour marks where you can go,
-// the current page (the chip) stays in ink.
 const CRUMB_LINK =
-  "rounded-md px-1.5 py-0.5 text-sm text-accent-muted-fg transition-colors duration-150 hover:bg-hover hover:text-foreground";
+  "rounded-md px-1.5 py-0.5 text-sm text-muted-fg transition-colors duration-150 hover:bg-hover hover:text-foreground";
+const CRUMB_CURRENT =
+  "inline-flex min-w-0 max-w-56 items-center rounded-md bg-(--nav-bg) px-2 py-0.5 text-sm font-medium text-(--nav-fg) shadow-[inset_0_0_0_1px_var(--nav-edge)]";
 
 function Separator() {
   return (
-    <span aria-hidden className="text-accent-muted-fg/45 select-none text-sm">
+    <span aria-hidden className="select-none text-sm text-subtle-fg/60">
       /
     </span>
   );
@@ -38,40 +39,33 @@ export default function AppNavbar({ user, onMenuClick }: NavbarProps) {
     : null;
 
   return (
-    // A floating bordered card beside the rail, not a strip of a panel.
     <header className="relative z-50 shrink-0 mx-2 mt-2 rounded-2xl border border-border bg-surface">
       <div>
         <div className="flex h-13 items-center justify-between px-3 sm:px-4">
-          {/* Left: brand + section */}
+          {/* Brand and breadcrumbs */}
           <div className="flex items-center gap-2.5">
             {onMenuClick && (
               <button
                 onClick={onMenuClick}
-                className="md:hidden flex items-center justify-center size-9 rounded-md text-muted-fg hover:bg-hover hover:text-foreground transition-colors duration-150"
+                className="md:hidden flex items-center justify-center size-9 rounded-(--radius-btn) text-muted-fg hover:bg-hover hover:text-foreground transition-colors duration-150"
                 aria-label="Open menu"
               >
                 <Menu size={18} aria-hidden />
               </button>
             )}
-  
-            {/* The mark lives on the rail; the header only repeats it on
-                mobile, where the rail is hidden. From md up the header is
-                pure path: muted crumbs, the current one in full ink. No box —
-                the page title right below already says where you are. */}
+
             <Link
               href="/journals"
               className="flex items-center gap-2 select-none"
             >
-              <span className="md:hidden flex h-5.5 w-5.5 items-center justify-center rounded-[5px] bg-accent text-accent-fg text-[10px] font-bold tracking-tight shrink-0">
-                TJ
+              <span className="md:hidden text-muted-fg">
+                <BrandGlyph size={20} />
               </span>
-              <span
-                className="hidden sm:block rounded-md px-1.5 py-0.5 text-sm text-subtle-fg"
-              >
+              <span className="hidden sm:block rounded-md px-1.5 py-0.5 text-sm text-subtle-fg">
                 My Workspace
               </span>
             </Link>
-  
+
             {section && (
               <nav
                 aria-label="Breadcrumb"
@@ -79,14 +73,16 @@ export default function AppNavbar({ user, onMenuClick }: NavbarProps) {
                 className="hidden sm:flex items-center gap-1 min-w-0"
               >
                 <Separator />
+                {/* Marked as current when we're on the section's main page */}
                 <Link
                   href={section.href}
-                  className={`${CRUMB_LINK} inline-flex items-center gap-1.5 shrink-0`}
+                  aria-current={breadcrumbs.length === 0 ? "page" : undefined}
+                  className={`${breadcrumbs.length === 0 ? CRUMB_CURRENT : CRUMB_LINK} inline-flex items-center gap-1.5 shrink-0`}
                 >
                   {SectionIcon && (
                     <SectionIcon
                       size={14}
-                      className={breadcrumbs.length === 0 ? "text-accent" : ""}
+                      className={`shrink-0 ${breadcrumbs.length === 0 ? "text-(--nav-icon)" : ""}`}
                       aria-hidden
                     />
                   )}
@@ -99,13 +95,8 @@ export default function AppNavbar({ user, onMenuClick }: NavbarProps) {
                     <div key={i} className="flex items-center gap-1 min-w-0">
                       <Separator />
                       {isLast ? (
-                        // The current page is the only crumb with a body: a
-                        // quiet chip, so the eye lands on "you are here".
-                        <span
-                          aria-current="page"
-                          className="truncate max-w-56 rounded-md border border-accent/20 bg-selected px-2 py-0.5 text-sm font-medium text-foreground"
-                        >
-                          {crumb.label}
+                        <span aria-current="page" className={CRUMB_CURRENT}>
+                          <span className="truncate">{crumb.label}</span>
                         </span>
                       ) : crumb.href ? (
                         <Link
@@ -125,8 +116,8 @@ export default function AppNavbar({ user, onMenuClick }: NavbarProps) {
               </nav>
             )}
           </div>
-  
-          {/* Right: user menu */}
+
+          {/* User menu */}
           {user && (
             <UserMenu
               email={user.email}
