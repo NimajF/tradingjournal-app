@@ -5,8 +5,7 @@ import { getReadingTime } from "@/lib/utils/newsletter";
 import { isEmptyNoteContent } from "@/lib/utils/noteContent";
 import { Globe, Star } from "lucide-react";
 
-/* The year only appears when it is not this one: "Oct 11" reads faster than
-   "Oct 11, 2026" and a card row is a scan, not a record. */
+// Only show the year if it's not the current one
 function shortDate(value: string) {
   const d = new Date(value);
   const sameYear = d.getFullYear() === new Date().getFullYear();
@@ -21,9 +20,7 @@ interface NewsletterCardProps {
   newsletter: Newsletter;
 }
 
-/* Ledger's newsletter card. The cover runs edge to edge under a hairline, then
-   title, optional description and one meta row. Private is the default, so only
-   Public gets a mark. */
+// Private is the default, so only public newsletters get a mark.
 export default function NewsletterCard({ newsletter }: NewsletterCardProps) {
   const hasImage = !!newsletter.cover_image_url;
   const minutes =
@@ -49,8 +46,7 @@ export default function NewsletterCard({ newsletter }: NewsletterCardProps) {
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
         ) : (
-          /* No artwork: the cover becomes the lede, so the description
-             is read here and not repeated below. */
+          /* Without a cover image, show the description here instead of below */
           <p
             aria-hidden
             className="line-clamp-5 px-4.5 py-4 text-[13px] leading-relaxed text-muted-fg"
@@ -95,8 +91,8 @@ export default function NewsletterCard({ newsletter }: NewsletterCardProps) {
           </span>
         )}
         {newsletter.is_public && (
-          <span className="ml-auto inline-flex items-center gap-1 font-medium text-accent-muted-fg">
-            <Globe size={12} aria-hidden />
+          <span className="ml-auto inline-flex items-center gap-1 font-medium text-muted-fg">
+            <Globe size={12} aria-hidden className="text-accent" />
             Public
           </span>
         )}

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getPublicNewsletterById } from "@/app/actions/newsletter-public";
 import NewsletterContentView from "@/app/components/NewsletterContentView";
 import ThemeToggle from "@/app/components/Layout/ThemeToggle";
-import { APP_NAME } from "@/lib/constants/app";
+import BrandMark from "@/app/components/Layout/BrandMark";
 
 type PublicNewsletterPageProps = {
   params: Promise<{ newsletterId: string }>;
@@ -41,17 +41,12 @@ export default async function PublicNewsletterPage({
   if (!newsletter || error) notFound();
 
   return (
-    // Same canvas as the app (--view), not the desk (--background).
+    // Same background as the app's content panel (--view).
     <div className="flex min-h-dvh flex-col bg-view">
       <header className="border-b border-border-muted px-5 sm:px-6">
         <div className="mx-auto flex h-14 w-full max-w-158 items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-accent text-[10.5px] font-bold tracking-[-0.04em] text-accent-fg">
-              TJ
-            </span>
-            <span className="text-[15px] font-[650] tracking-tight text-foreground">
-              {APP_NAME}
-            </span>
+            <BrandMark />
             <span className="text-subtle-fg">/</span>
             <span className="text-sm text-muted-fg">Newsletter</span>
           </div>

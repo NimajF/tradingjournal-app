@@ -23,7 +23,7 @@ export default function DeleteNewsletterModal({
     setIsDeleting(true);
     setError(null);
     const res = await deleteNewsletter(newsletterId);
-    // On success the action redirects. Only get here on failure.
+    // On success the action redirects, so we only get here on failure.
     if (res?.error) {
       setIsDeleting(false);
       setError(res.error);
@@ -52,7 +52,7 @@ export default function DeleteNewsletterModal({
         )}
       </div>
 
-      <div className="mt-5 border-t border-border bg-(--field-bg) px-6 py-3.5 flex items-center justify-end gap-2">
+      <div className="mt-5 px-6 pb-5 pt-3 flex items-center justify-end gap-2">
         <button
           type="button"
           onClick={onClose}

@@ -54,7 +54,7 @@ export default function NewsletterCoverImage({
 
       {coverImageUrl ? (
         // A plate set into the column, the way the list card insets its
-        // cover — not a banner bleeding across the workspace. Same box
+        // cover, not a banner bleeding across the workspace. Same box
         // as NewsletterContentView's, so preview doesn't move it.
         <div className="relative mb-9 h-45 w-full overflow-hidden rounded-lg border border-border bg-surface-alt">
           <img
@@ -98,7 +98,7 @@ export default function NewsletterCoverImage({
           )}
         </div>
       ) : (
-        // No cover yet: a quiet affordance (Ghost / Notion) instead of a
+        // No cover yet: a quiet button instead of a
         // drop zone. It hangs in the column's top air (the wrapper is 0px
         // tall), so the title sits where the read view puts it.
         <button

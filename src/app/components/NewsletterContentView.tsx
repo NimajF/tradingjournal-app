@@ -13,7 +13,7 @@ type NewsletterContentViewProps = {
 };
 
 /**
- * Read-only render of a newsletter — the published piece, not a preview pane.
+ * Read-only render of a newsletter, the published piece and not a preview pane.
  */
 export default function NewsletterContentView({
   content,
@@ -90,7 +90,7 @@ export default function NewsletterContentView({
   );
 }
 
-/** The byline on its rule — shared with the editor so both read the same. */
+/** The byline on its rule, shared with the editor so both read the same. */
 export function NewsletterMeta({
   publishedOn,
   readingTime,

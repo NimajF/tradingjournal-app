@@ -15,7 +15,7 @@ import NewsletterContentView, {
   NewsletterMeta,
 } from "@/app/components/NewsletterContentView";
 import NewsletterShareButton from "./NewsletterShareButton";
-import { Star, Eye, PenLine, Trash2 } from "lucide-react";
+import { Star, Trash2, Eye } from "lucide-react";
 
 type NewsletterDetailClientProps = {
   newsletter: Newsletter;
@@ -52,50 +52,54 @@ export default function NewsletterDetailClient({
 
   return (
     <div className="flex min-h-full flex-col">
-      {/* Document bar — Ghost's editor bar, in this app's vocabulary: the
-          piece's state on the left (sharing, as the same status chip the
-          list card shows), the actions on the right, in the order they're
-          used: switch mode, mark, save. Sticky, so Save is always one move
-          away on a long piece; glass is the one sanctioned sticky surface. */}
-      <header className="sticky -top-2 z-20 -mt-2 border-b border-border-muted bg-[color-mix(in_srgb,var(--view)_85%,transparent)] pt-2 backdrop-blur-xl backdrop-saturate-150">
-        <div className="mx-auto flex h-12 w-full max-w-7xl items-center gap-2">
-          <NewsletterShareButton
-            newsletterId={newsletter.id}
-            initialIsPublic={newsletter.is_public}
-          />
+      {/* Sticky so Save is always reachable on a long newsletter. It sits in
+          the same column as the piece, with no rule under it: the blur is
+          what separates it when text scrolls beneath. */}
+      <header className="sticky -top-2 z-20 -mt-2 bg-[color-mix(in_srgb,var(--view)_85%,transparent)] pt-2 backdrop-blur-xl backdrop-saturate-150">
+        {/* Everything here is 32px tall, the height of a btn-sm, so the row
+            reads as one family. What you are doing (Write / Preview) is on
+            the left; what you do with the piece is on the right. */}
+        <div className="mx-auto flex h-12 w-full max-w-158 items-center gap-2">
+          <div
+            role="group"
+            aria-label="View mode"
+            className="segmented segmented-wash [&_.segmented-item]:h-6.5"
+          >
+            {(
+              [
+                { mode: "edit", label: "Write" },
+                { mode: "preview", label: "Preview" },
+              ] as const
+            ).map(({ mode, label }) => {
+              const active = previewMode === mode;
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setPreviewMode(mode)}
+                  aria-pressed={active}
+                  className="segmented-item"
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
 
-          <div className="ml-auto flex items-center gap-2">
-            <div
-              role="group"
-              aria-label="View mode"
-              className="inline-flex rounded-md border border-border bg-surface p-0.5"
-            >
-              {(
-                [
-                  { mode: "edit", label: "Write", Icon: PenLine },
-                  { mode: "preview", label: "Preview", Icon: Eye },
-                ] as const
-              ).map(({ mode, label, Icon }) => {
-                const active = previewMode === mode;
-                return (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => setPreviewMode(mode)}
-                    aria-pressed={active}
-                    className={`inline-flex h-7 items-center gap-1.5 rounded-[5px] px-2.5 text-[13px] font-medium transition-colors duration-150 ${
-                      active
-                        ? "bg-selected text-foreground"
-                        : "text-muted-fg hover:text-foreground"
-                    }`}
-                  >
-                    <Icon size={13} aria-hidden />
-                    <span className="hidden sm:inline">{label}</span>
-                    <span className="sr-only sm:hidden">{label}</span>
-                  </button>
-                );
-              })}
-            </div>
+          <div className="ml-auto flex items-center gap-1">
+            {/* Nothing to save while previewing, unless a change is pending. */}
+            {(isEditing || isDirty) && (
+              <SaveButton
+                quiet
+                status={status}
+                isDirty={isDirty}
+                onSave={() =>
+                  handleSaveNewsletter(
+                    richTextEditorRef.current?.getLatestHTML(),
+                  )
+                }
+              />
+            )}
             <button
               onClick={() => setIsFavorite((f) => !f)}
               className="btn btn-icon"
@@ -118,28 +122,24 @@ export default function NewsletterDetailClient({
             >
               <Trash2 size={16} />
             </button>
-            <SaveButton
-              status={status}
-              isDirty={isDirty}
-              onSave={() =>
-                handleSaveNewsletter(richTextEditorRef.current?.getLatestHTML())
-              }
+            <span aria-hidden className="mx-1.5 h-4 w-px bg-border" />
+            <NewsletterShareButton
+              newsletterId={newsletter.id}
+              initialIsPublic={newsletter.is_public}
             />
           </div>
         </div>
       </header>
 
       {isEditing ? (
-        // Same box as NewsletterContentView — cover, title, lede, meta on a
-        // rule, body — only editable.
+        // Same layout as NewsletterContentView, but editable.
         <div className="mx-auto w-full max-w-158 flex-1 pb-24 pt-16">
           <NewsletterCoverImage
             newsletterId={newsletter.id}
             initialCoverImageUrl={newsletter.cover_image_url}
           />
 
-          {/* `field-bare` drops the field recipe (fill, edge, ring) from
-              globals.css: this is a headline typed onto the page. */}
+          {/* `field-bare` removes the default input styles from globals.css */}
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -149,8 +149,7 @@ export default function NewsletterDetailClient({
                      text-foreground placeholder:text-subtle-fg"
           />
 
-          {/* Lede — also the email preview text; grows like the paragraph
-              it becomes instead of clipping at a fixed row count. */}
+          {/* Subtitle, also used as the email preview text. Grows with its content. */}
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -163,8 +162,7 @@ export default function NewsletterDetailClient({
 
           <NewsletterMeta publishedOn={publishedOn} readingTime={readingTime} />
 
-          {/* `newsletter-edit` borrows the reading typography, so the body
-              is written at the size it will be read at. */}
+          {/* `newsletter-edit` uses the same typography as the read view */}
           <div className="newsletter-edit">
             <RichTextEditor
               ref={richTextEditorRef} // ref for parent component to access editor methods
@@ -177,13 +175,37 @@ export default function NewsletterDetailClient({
           </div>
         </div>
       ) : (
-        <NewsletterContentView
-          content={content}
-          title={title}
-          description={description}
-          coverImageUrl={newsletter.cover_image_url}
-          createdAt={newsletter.created_at}
-        />
+        <>
+          {/* Write and Preview share their typography on purpose (what you
+              write is what is published), so the difference has to come from
+              the context: this note says where you are and how to get back. */}
+          <div className="mx-auto w-full max-w-158 pt-4">
+            <div
+              role="status"
+              className="flex items-center gap-2.5 rounded-lg bg-[color-mix(in_srgb,var(--foreground)_6.5%,transparent)] py-1.5 pl-3 pr-1.5 text-[13px] text-muted-fg"
+            >
+              <Eye size={14} aria-hidden className="shrink-0" />
+              <span className="min-w-0 flex-1">
+                <span className="font-medium text-foreground">Previewing.</span>{" "}
+                This is how readers will see it.
+              </span>
+              <button
+                type="button"
+                onClick={() => setPreviewMode("edit")}
+                className="btn btn-ghost btn-xs shrink-0"
+              >
+                Back to editing
+              </button>
+            </div>
+          </div>
+          <NewsletterContentView
+            content={content}
+            title={title}
+            description={description}
+            coverImageUrl={newsletter.cover_image_url}
+            createdAt={newsletter.created_at}
+          />
+        </>
       )}
       {isDeleting && (
         <DeleteNewsletterModal

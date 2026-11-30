@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { toggleNewsletterPublic } from "@/app/actions/newsletter";
-import { ChevronDown, Copy, Check, Loader2, ArrowUpRight } from "lucide-react";
+import { ChevronDown, Copy, Check, Loader2, ArrowUpRight, Globe, Lock } from "lucide-react";
 import { toast } from "sonner";
 
 type NewsletterShareButtonProps = {
@@ -19,19 +20,26 @@ export default function NewsletterShareButton({
   const [toggling, setToggling] = useState(false);
   const [copied, setCopied] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (ref.current && !ref.current.contains(event.target as Node)) {
-        setOpen(false);
-      }
+      const t = event.target as Node;
+      if (ref.current?.contains(t) || panelRef.current?.contains(t)) return;
+      setOpen(false);
+    }
+    function close() {
+      setOpen(false);
     }
     function handleKey(e: KeyboardEvent) {
       if (e.key === "Escape") setOpen(false);
     }
     document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("keydown", handleKey);
+    window.addEventListener("resize", close);
     return () => {
+      window.removeEventListener("resize", close);
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleKey);
     };
@@ -65,20 +73,25 @@ export default function NewsletterShareButton({
 
   return (
     <div ref={ref} className="relative">
-      {/* The trigger IS the status: the same dot chip the list card shows,
-          so the piece's visibility reads before anything is clicked. */}
+      {/* The button shows the current status, so you see it without opening */}
       <button
-        onClick={() => setOpen((v) => !v)}
-        className={`btn btn-sm min-h-7! gap-1.5 px-2! py-0! text-[13px] ${
-          isPublic
-            ? "bg-accent/10 text-accent hover:bg-accent/15"
-            : "bg-surface-alt text-muted-fg hover:bg-hover hover:text-foreground"
-        }`}
+        onClick={() => {
+          const r = ref.current?.getBoundingClientRect();
+          // The panel hangs from the button's right edge (it is the last
+          // control in the bar), 320px wide.
+          if (r) setPos({ top: r.bottom + 8, left: Math.max(8, r.right - 320) });
+          setOpen((v) => !v);
+        }}
+        className="btn btn-wash btn-sm gap-1.5"
         aria-label={`Sharing: ${isPublic ? "public" : "private"}`}
         aria-haspopup="dialog"
         aria-expanded={open}
       >
-        <span aria-hidden className="size-1.5 rounded-full bg-current" />
+        {isPublic ? (
+          <Globe size={13} aria-hidden className="text-accent" />
+        ) : (
+          <Lock size={13} aria-hidden />
+        )}
         {isPublic ? "Public" : "Private"}
         <ChevronDown
           size={13}
@@ -87,11 +100,18 @@ export default function NewsletterShareButton({
         />
       </button>
 
-      {open && (
+      {/* In the body, not under the sticky header: the header has its own
+          backdrop blur, and a blur inside a blur frosts nothing. */}
+      {open && pos && typeof document !== "undefined" && createPortal(
         <div
+          ref={panelRef}
           role="dialog"
           aria-label="Share newsletter"
-          className="panel absolute! left-0 top-full z-50 mt-2 w-80 origin-top-left rounded-xl border border-border bg-surface-overlay elevated-lg animate-in fade-in-0 zoom-in-95 duration-150 motion-reduce:animate-none"
+          style={{ position: "fixed", top: pos.top, left: pos.left, zIndex: 9999 }}
+          // Tinted with the app canvas and filled to 85%: this panel holds
+          // text and a link, and over a cover photo a 60% fill let the
+          // photo's colours show through as a smudge behind them.
+          className="panel glass-menu glass-view glass-dense w-80 origin-top-right rounded-xl border border-border elevated-lg animate-in fade-in-0 zoom-in-95 duration-150 motion-reduce:animate-none"
         >
           <div className="flex items-start justify-between gap-4 p-4">
             <div className="min-w-0">
@@ -104,8 +124,6 @@ export default function NewsletterShareButton({
                   : "Only you can see this newsletter."}
               </p>
             </div>
-            {/* A real switch: a track and a thumb, not a button whose label
-                flips between two words. */}
             <button
               onClick={handleToggle}
               disabled={toggling}
@@ -122,8 +140,8 @@ export default function NewsletterShareButton({
                 aria-hidden
                 className={`flex size-3.5 items-center justify-center rounded-full transition-transform duration-150 motion-reduce:transition-none ${
                   isPublic
-                    ? "translate-x-[17px] bg-accent-fg"
-                    : "translate-x-[2px] bg-muted-fg"
+                    ? "translate-x-4.25 bg-accent-fg"
+                    : "translate-x-0.5 bg-muted-fg"
                 }`}
               >
                 {toggling && (
@@ -141,7 +159,7 @@ export default function NewsletterShareButton({
                 </span>
                 <button
                   onClick={handleCopy}
-                  className="btn btn-sm btn-muted w-[5.25rem] shrink-0"
+                  className="btn btn-sm btn-muted w-21 shrink-0"
                 >
                   {copied ? (
                     <Check size={13} className="text-accent" aria-hidden />
@@ -162,7 +180,8 @@ export default function NewsletterShareButton({
               </a>
             </div>
           )}
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

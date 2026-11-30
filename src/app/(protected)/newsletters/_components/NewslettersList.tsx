@@ -10,15 +10,15 @@ import Link from "next/link";
 import { htmlToPlainText } from "@/lib/utils/newsletter";
 import NewsletterCard from "@/app/(protected)/newsletters/_components/NewsletterCard";
 import EmptyState from "@/app/components/EmptyState";
-import { Plus } from "lucide-react";
+import { Globe, LayoutGrid, Lock, Plus, Star } from "lucide-react";
 
 const FILTERS = ["all", "public", "private", "favorites"] as const;
 type NewsletterFilter = (typeof FILTERS)[number];
 const FILTER_OPTIONS: FilterOption<NewsletterFilter>[] = [
-  { value: "all", label: "All" },
-  { value: "public", label: "Public" },
-  { value: "private", label: "Private" },
-  { value: "favorites", label: "Favorites" },
+  { value: "all", label: "All", icon: <LayoutGrid size={14} /> },
+  { value: "public", label: "Public", icon: <Globe size={14} /> },
+  { value: "private", label: "Private", icon: <Lock size={14} /> },
+  { value: "favorites", label: "Favorites", icon: <Star size={14} /> },
 ];
 
 const SORTS = ["newest", "oldest", "title"] as const;
@@ -42,7 +42,7 @@ const SORTERS: Record<
     }),
 };
 
-// One predicate per filter: adding a filter is one line here, not a new if.
+// One check per filter, so adding a filter is just one more line here.
 const FILTER_TESTS: Record<NewsletterFilter, (n: Newsletter) => boolean> = {
   all: () => true,
   public: (n) => n.is_public,
@@ -59,8 +59,7 @@ export default function NewslettersList({ newsletters }: NewslettersListProps) {
   );
   const [sort, setSort] = useUrlState<NewsletterSort>("sort", "newest", SORTS);
 
-  // Stripping HTML is the expensive part, so it runs once per newsletter
-  // when the list loads, not once per newsletter per keystroke.
+  // Strip the HTML once when the list loads, not on every keystroke.
   const searchText = useMemo(
     () =>
       new Map(
@@ -106,7 +105,7 @@ export default function NewslettersList({ newsletters }: NewslettersListProps) {
     <div>
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 pt-6 md:pt-8 pb-6">
         <h1 className="text-[1.875rem] text-foreground">Newsletters</h1>
-        <span className="chip font-mono tabular-nums bg-surface-alt text-muted-fg">
+        <span className="chip font-mono tabular-nums">
           {isFiltering
             ? `${visible.length} of ${newsletters.length}`
             : newsletters.length}
