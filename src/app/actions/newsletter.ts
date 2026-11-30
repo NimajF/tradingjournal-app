@@ -73,8 +73,9 @@ export async function updateNewsletter(
 
   const { data, error } = await supabase
     .from("newsletters")
-    .update({ ...sanitizedData, user_id: user.id })
-    .eq("id", id)
+    .update(sanitizedData)
+    .eq("id", id) // filter by the newsletter ID
+    .eq("user_id", user.id) // filter by the user ID to ensure the user owns the newsletter.
     .select()
     .single();
 

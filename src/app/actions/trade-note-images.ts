@@ -80,7 +80,7 @@ export async function getTradeImages(tradeId: string) {
   return { data, error: null };
 }
 
-export async function deleteTradeImage(tradeImageId: string, publicId: string) {
+export async function deleteTradeImage(tradeImageId: string) {
   const user = await requireUser();
   const supabase = await createClient();
 

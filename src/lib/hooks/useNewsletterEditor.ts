@@ -37,7 +37,7 @@ export function useNewsletterEditor(initial: Newsletter) {
   const pendingImagesRef = useRef(new Map<string, File>());
 
   // Images removed from the doc but not yet deleted from storage, until
-  // the save succeeds — mirrors pendingImagesRef, but for deletions.
+  // the save succeeds. Same idea as pendingImagesRef, but for deletions.
   const pendingDeletesRef = useRef(new Map<string, string>());
 
   const registerPendingImage = useCallback((file: File): string => {
@@ -87,9 +87,7 @@ export function useNewsletterEditor(initial: Newsletter) {
         if (pendingDeletesRef.current.size > 0) {
           const deletes = Array.from(pendingDeletesRef.current.entries());
           const results = await Promise.allSettled(
-            deletes.map(([savedId, publicId]) =>
-              deleteNewsletterImage(savedId, publicId),
-            ),
+            deletes.map(([savedId]) => deleteNewsletterImage(savedId)),
           );
           results.forEach((result, idx) => {
             if (result.status === "fulfilled") {

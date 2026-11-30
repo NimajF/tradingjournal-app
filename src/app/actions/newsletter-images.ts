@@ -58,7 +58,6 @@ export async function uploadNewsletterImage(newsletterId: string, file: File) {
 
 export async function deleteNewsletterImage(
   newsletterImageId: string,
-  publicId: string,
 ) {
   const user = await requireUser();
   const supabase = await createClient();
