@@ -62,7 +62,7 @@ export default function ProfileImageEditor({
 
   return (
     <div className="flex items-center gap-4 shrink-0">
-      {/* One file input for the avatar and the Upload button. */}
+      {/* One file input shared by the avatar and the Upload button */}
       <input
         id="profile-picture"
         name="profile-picture"
@@ -73,7 +73,7 @@ export default function ProfileImageEditor({
         disabled={isPending}
       />
 
-      {/* Avatar. Clicking it opens the file picker, like the Upload button. */}
+      {/* Clicking the avatar also opens the file picker */}
       <label
         htmlFor="profile-picture"
         title="Change profile picture"
@@ -89,7 +89,7 @@ export default function ProfileImageEditor({
           ) : (
             getInitials(displayName, username)
           )}
-          {/* Hover veil. Tells the pointer this is a control. */}
+          {/* Camera overlay on hover so it's clear you can click it */}
           <span
             aria-hidden
             className="absolute inset-0 flex items-center justify-center bg-background/70 text-foreground opacity-0 transition-opacity duration-(--dur-2) ease-(--ease) group-hover:opacity-100"
@@ -107,7 +107,8 @@ export default function ProfileImageEditor({
         <div className="flex items-center gap-2">
           <label
             htmlFor="profile-picture"
-            className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-border-base px-3 text-xs font-medium text-foreground transition-colors hover:bg-hover ${isPending ? "pointer-events-none opacity-50" : ""}`}
+            aria-disabled={isPending || undefined}
+            className="btn btn-muted btn-sm"
           >
             <Upload size={13} strokeWidth={2.2} />
             {isPending ? "Uploading…" : "Upload image"}
@@ -117,7 +118,7 @@ export default function ProfileImageEditor({
               type="button"
               onClick={handleRemove}
               disabled={isPending}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-50"
+              className="btn btn-danger-ghost btn-sm"
             >
               <Trash2 size={13} strokeWidth={2.2} />
               Remove

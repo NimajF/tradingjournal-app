@@ -19,11 +19,11 @@ type EditableFieldProps = {
   placeholder?: string; // optional placeholder for the input field
 };
 
-// Fade and 4px drift for the action buttons.
+// Fade and slide for the cancel/save buttons
 const FADE = "transition-[opacity,transform] duration-(--dur-2) ease-(--ease)";
 
 const ICON_BUTTON =
-  "inline-flex size-6 items-center justify-center rounded-md text-muted-fg transition-colors duration-(--dur-2) ease-(--ease) hover:bg-surface-alt hover:text-foreground";
+  "inline-flex size-6 items-center justify-center rounded-(--radius-btn) text-muted-fg transition-colors duration-(--dur-2) ease-(--ease) hover:bg-hover hover:text-foreground";
 
 export default function EditableField({
   label,
@@ -98,7 +98,7 @@ export default function EditableField({
             }`}
           />
 
-          {/* Cancel and save fade in only once the value has changed. */}
+          {/* Cancel and save only show up when the value changed */}
           <div
             inert={!isDirty}
             className={`absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5 ${FADE} ${

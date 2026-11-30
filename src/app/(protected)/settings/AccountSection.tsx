@@ -86,7 +86,7 @@ export default async function AccountSection() {
             <div className="flex items-center gap-2.5 shrink-0">
               <p className="text-sm text-muted-fg">{user.email}</p>
               {/* <div className="h-8 w-64 rounded-md border border-(--field-border) bg-(--field-bg)" /> */}
-              <span className="chip bg-surface-alt text-muted-fg">
+              <span className="chip">
                 Verified
               </span>
             </div>
