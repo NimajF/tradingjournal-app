@@ -2,6 +2,8 @@ import { getOptionalUser } from "@/lib/auth/session";
 import Navbar from "@/app/components/Layout/Navbar";
 import "./landing.css";
 
+// The landing is always dark with the Terminal palette, no matter what the
+// visitor picked inside the app.
 export default async function MarketingLayout({
   children,
 }: {
@@ -9,8 +11,11 @@ export default async function MarketingLayout({
 }) {
   const user = await getOptionalUser();
   return (
-    <div className="marketing-mono flex min-h-dvh flex-col bg-background text-foreground">
-      <Navbar user={user} />
+    <div
+      className="lp dark flex min-h-dvh flex-col text-foreground"
+      data-theme="terminal"
+    >
+      <Navbar user={user} autoHide />
       <main>{children}</main>
     </div>
   );
