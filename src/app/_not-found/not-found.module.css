@@ -1,6 +1,5 @@
-/* The 404 wears the app's Terminal material, frozen: these are Terminal's
-   values copied as literals, not theme tokens, so the page reads the same
-   under every palette and in light mode. */
+/* Terminal's colors copied as literals, not theme tokens, so the 404 looks
+   the same in every palette and in light mode. */
 
 .overlay {
   --ground: #08090a;
@@ -14,7 +13,6 @@
   --lime-hover: #bdf2a3;
   --lime-ink: #0c1a06;
   --loss: #a283e8;
-  --loss-label: #bca3f2;
 
   position: fixed;
   inset: 0;
@@ -34,8 +32,7 @@
   color: var(--ink);
 }
 
-/* Auto margins centre the column without cutting its top off when the
-   viewport is shorter than it. */
+/* Auto margins center it without cutting off the top on short screens. */
 .content {
   margin: auto;
   width: min(440px, 100%);
@@ -122,7 +119,7 @@
   border-color: #4a4f55;
 }
 
-/* ── The trade that doesn't exist: one journal line and its note ── */
+/* Fake trade row and its note */
 
 .entry {
   margin: 48px 0 0;
@@ -145,9 +142,9 @@
   gap: 6px;
   padding: 2px 8px;
   border-radius: 4px;
-  background: rgb(162 131 232 / 0.14);
-  box-shadow: inset 0 0 0 1px rgb(188 163 242 / 0.3);
-  color: var(--loss-label);
+  /* Same as the app's .chip */
+  background: color-mix(in srgb, var(--ink) 6.5%, transparent);
+  color: var(--muted);
   font-size: 12px;
   font-weight: 500;
   line-height: 1.4;

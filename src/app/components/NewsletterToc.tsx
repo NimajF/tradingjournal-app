@@ -45,7 +45,7 @@ function TocList({
               aria-current={active ? "location" : undefined}
               className={[
                 "block rounded-xs text-pretty outline-none",
-                "focus-visible:ring-2 focus-visible:ring-(--accent-ring) focus-visible:ring-offset-2 focus-visible:ring-offset-(--view)",
+                "focus-visible:ring-2 focus-visible:ring-(--accent-ring) focus-visible:ring-offset-2 focus-visible:ring-offset-view",
                 "motion-safe:transition-colors motion-safe:duration-150",
                 active
                   ? "text-foreground"

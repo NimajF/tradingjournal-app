@@ -3,8 +3,11 @@
 import StyledSelect, { type SelectOption } from "@/app/components/StyledSelect";
 import { Search, X } from "lucide-react";
 
-// The list toolbar is a row of controls that sits above a list. It has a search, a filter, and a sort. The search is an input that takes the row, the filter is a select that filters the list, and the sort is a select that sorts the list. All three controls are visible, nothing hides in a menu. All three controls are 36px tall so the row reads as one line.
-export type FilterOption<F extends string> = { value: F; label: string };
+export type FilterOption<F extends string> = {
+  value: F;
+  label: string;
+  icon?: React.ReactNode;
+};
 
 type ListToolbarProps<F extends string, S extends string> = {
   query: string;
@@ -18,9 +21,7 @@ type ListToolbarProps<F extends string, S extends string> = {
   onSortChange: (sort: S) => void;
 };
 
-// Vercel's list toolbar. The search takes the row, a quick filter and the
-// sort sit beside it. Every control is visible, nothing hides in a menu.
-// All three are 36px tall so the row reads as one line.
+// Search with filter and sort selects next to it, all 36px tall.
 export default function ListToolbar<F extends string, S extends string>({
   query,
   onQueryChange,
@@ -66,31 +67,11 @@ export default function ListToolbar<F extends string, S extends string>({
         )}
       </div>
 
-      <div
-        role="group"
-        aria-label="Filter"
-        className="flex items-center gap-0.5 rounded-(--radius-btn) border border-border bg-surface-inset p-0.5"
-      >
-        {filterOptions.map((opt) => {
-          const active = opt.value === filter;
-          return (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => onFilterChange(opt.value)}
-              aria-pressed={active}
-              className={[
-                "h-7.5 rounded-xs px-3 text-[13px] motion-safe:transition-colors motion-safe:duration-150",
-                active
-                  ? "bg-surface-raised text-foreground shadow-(--shadow-xs)"
-                  : "text-muted-fg hover:text-foreground",
-              ].join(" ")}
-            >
-              {opt.label}
-            </button>
-          );
-        })}
-      </div>
+      <StyledSelect
+        value={filter}
+        options={filterOptions}
+        onChange={(v) => onFilterChange(v as F)}
+      />
 
       <StyledSelect
         value={sort}

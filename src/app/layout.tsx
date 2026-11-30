@@ -6,24 +6,15 @@ import { InlineScript } from "./components/Layout/InlineScript";
 import { APP_NAME } from "@/lib/constants/app";
 import { DEFAULT_COLOR_THEME, THEME_IDS } from "@/lib/constants/themes";
 
-// Geist carries the whole interface — body, controls and headings. It is a
-// variable face, so the weight range is continuous rather than a list of
-// cuts, and 450 becomes available: the weight Supabase uses on controls and
-// the one that sits exactly between "quiet label" and "this is a button".
-//
-// Geist is not Inter and must not be tracked like it. Inter is drawn loose at
-// interface sizes and needs roughly -0.006em pulled out of it to stop looking
-// airy; Geist is drawn tight and ships with letter-spacing: normal on Vercel's
-// own controls. Applying Inter's negative ramp to it reads cramped. See the
-// tracking rules in globals.css.
+// Geist for the whole UI. It's a variable font, so any weight works (like 450).
+// It's already tight, so no negative letter-spacing like we had with Inter.
 const geist = Geist({
   variable: "--font-geist",
   subsets: ["latin"],
   display: "swap",
 });
 
-// Its companion, so a price in a table and the label above it come from one
-// drawing hand. Reserved for figures that have to line up in a column.
+// Only for numbers that need to line up in a column.
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
@@ -32,17 +23,15 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: `${APP_NAME} — Document your trades and analysis`,
+    default: `${APP_NAME}: Document your trades and analysis`,
     template: `%s · ${APP_NAME}`,
   },
   description:
-    "A private workspace to log trades, write your analysis, and organize it across journals and newsletters — no broker connections, free to use.",
+    "A private workspace to log trades, write your analysis, and organize it across journals and newsletters. Free to use, with no broker connection required.",
 };
 
-// Runs before React hydrates to avoid a flash of the wrong mode/palette.
-// An unknown palette id (from an older build) falls back to the default,
-// the same rule ThemeProvider applies after hydration. The leftover `skin`
-// key from the retired skin toggle is cleared.
+// Runs before hydration so there's no flash of the wrong theme. Unknown palette
+// ids fall back to the default, and the old `skin` key gets removed.
 const themeScript = `
 try {
   var t = localStorage.getItem('theme');

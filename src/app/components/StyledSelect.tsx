@@ -2,7 +2,17 @@
 
 import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUp, ArrowDown, Check, X, Minus, ChevronDown } from "lucide-react";
+import {
+  ArrowUp,
+  ArrowDown,
+  Check,
+  X,
+  Minus,
+  ChevronDown,
+  Zap,
+  CircleHelp,
+  Crosshair,
+} from "lucide-react";
 
 export type SelectOption = {
   value: string;
@@ -16,7 +26,7 @@ export const DIRECTION_OPTIONS: SelectOption[] = [
     value: "long",
     label: "Long",
     icon: <ArrowUp size={12} strokeWidth={2.5} />,
-    // Side is a direction, not a verdict — neutral, like TradePositionBadge.
+    // Neutral color, long/short is not a win or loss.
     colorClass: "text-foreground",
   },
   {
@@ -49,9 +59,9 @@ export const RESULT_OPTIONS: SelectOption[] = [
 ];
 
 export const TRADE_KIND_OPTIONS: SelectOption[] = [
-  { value: "impulsive", label: "Impulsive" },
-  { value: "doubtful", label: "Doubtful" },
-  { value: "clear", label: "Clear" },
+  { value: "impulsive", label: "Impulsive", icon: <Zap size={14} /> },
+  { value: "doubtful", label: "Doubtful", icon: <CircleHelp size={14} /> },
+  { value: "clear", label: "Clear", icon: <Crosshair size={14} /> },
 ];
 
 type DropdownPos = { top: number; left: number; minWidth: number };
@@ -82,9 +92,9 @@ export default function StyledSelect({
     if (!triggerRef.current) return;
     const rect = triggerRef.current.getBoundingClientRect();
     setPos({
-      top: rect.bottom + 4,
+      top: rect.bottom + 6,
       left: rect.left,
-      minWidth: Math.max(rect.width, 120),
+      minWidth: Math.max(rect.width, 160),
     });
     setOpen((v) => !v);
   };
@@ -97,15 +107,25 @@ export default function StyledSelect({
       const inDropdown = dropdownRef.current?.contains(target);
       if (!inTrigger && !inDropdown) setOpen(false);
     };
+    // Escape closes and gives focus back to the trigger.
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
     document.addEventListener("mousedown", handle);
-    return () => document.removeEventListener("mousedown", handle);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handle);
+      document.removeEventListener("keydown", handleKey);
+    };
   }, [open]);
 
   const triggerCls =
     variant === "field"
       ? [
           "w-full h-9 flex items-center gap-2 px-3 py-2 text-[13px] rounded-md",
-          // The field tokens, so a select and an input read as one family.
+          // Same field tokens as the inputs so they match.
           "border border-(--field-border) bg-(--field-bg) hover:border-(--field-border-hover)",
           "transition-colors duration-100 cursor-pointer",
           selected.colorClass ?? "text-foreground",
@@ -118,8 +138,7 @@ export default function StyledSelect({
             selected.colorClass ?? "text-foreground",
           ].join(" ")
         : [
-            // Cell: a compact field, so an edited table row is a row of
-            // real controls instead of bare text with a hover underline.
+            // Smaller field for editing inside a table row.
             "w-full h-8 flex items-center gap-1.5 px-2 text-[13px] rounded-md",
             "border border-(--field-border) bg-(--field-bg) hover:border-(--field-border-hover)",
             "cursor-pointer transition-colors duration-100",
@@ -139,7 +158,8 @@ export default function StyledSelect({
               minWidth: pos.minWidth,
               zIndex: 9999,
             }}
-            className="panel bg-surface-overlay border border-border rounded-xl elevated-lg p-1 overflow-hidden"
+            // 1px gap so two highlighted rows don't merge into one block.
+            className="panel glass-menu border border-border rounded-xl elevated-lg flex flex-col gap-px p-1.5 overflow-hidden origin-top-left animate-in fade-in-0 zoom-in-95 duration-150 motion-reduce:animate-none"
           >
             {options.map((opt) => {
               const isSelected = opt.value === value;
@@ -151,28 +171,25 @@ export default function StyledSelect({
                     onChange(opt.value);
                     setOpen(false);
                   }}
-                  className={[
-                    "w-full flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-foreground",
-                    "transition-colors duration-150",
-                    isSelected
-                      ? "bg-surface-alt font-medium"
-                      : "hover:bg-hover",
-                  ].join(" ")}
+                  // Only hover gets a background, the selected one just shows the check.
+                  className="group flex h-8 w-full items-center gap-2 rounded-md px-2 text-[13px] text-foreground outline-none transition-colors duration-100 hover:bg-hover focus-visible:bg-hover"
                 >
                   {opt.icon && (
                     <span
-                      className={`shrink-0 w-4 flex items-center ${opt.colorClass ?? ""}`}
+                      className={`flex w-4 shrink-0 items-center ${
+                        opt.colorClass ??
+                        "text-muted-fg group-hover:text-foreground group-focus-visible:text-foreground"
+                      }`}
                     >
                       {opt.icon}
                     </span>
                   )}
-                  <span className="flex-1 text-left">{opt.label}</span>
-                  {isSelected && (
-                    <Check
-                      size={12}
-                      className="ml-auto shrink-0 text-subtle-fg"
-                    />
-                  )}
+                  <span className="flex-1 truncate text-left">{opt.label}</span>
+                  <Check
+                    size={14}
+                    aria-hidden
+                    className={`ml-2 shrink-0 text-foreground ${isSelected ? "" : "invisible"}`}
+                  />
                 </button>
               );
             })}
@@ -189,6 +206,8 @@ export default function StyledSelect({
         ref={triggerRef}
         type="button"
         onClick={openDropdown}
+        aria-haspopup="true"
+        aria-expanded={open}
         className={triggerCls}
       >
         {selected.icon && <span className="shrink-0">{selected.icon}</span>}

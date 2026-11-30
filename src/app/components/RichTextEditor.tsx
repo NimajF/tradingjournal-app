@@ -58,21 +58,33 @@ const HEADINGS = [
 type RichTextEditorProps = {
   content: string;
   onChange: (html: string) => void;
-  // Registers a picked/pasted file as a pending upload and returns a local
-  // blob: URL to insert into the doc immediately, the actual upload only
+  // Returns a local blob URL to show the image right away, the real upload
   // happens on Save (see useTradeEditor/useNewsletterEditor).
   onInsertImage: (file: File) => string;
   onDeleteSavedImage?: (savedId: string, publicId: string) => void;
   placeholder?: string;
+  // Set to false when the parent has its own image button (uses pickImage).
+  imageButton?: boolean;
 };
 
 export type RichTextEditorHandle = {
   getLatestHTML: () => string;
+  // Puts the cursor at the end of the doc.
+  focus: () => void;
+  // Opens the image picker from a button outside the editor.
+  pickImage: () => void;
 }; // The imperative handle type for the RichTextEditor component, allowing parent components to access the latest HTML content of the editor.
 
 export default memo(
   forwardRef<RichTextEditorHandle, RichTextEditorProps>(function RichTextEditor(
-    { content, onChange, onInsertImage, onDeleteSavedImage, placeholder },
+    {
+      content,
+      onChange,
+      onInsertImage,
+      onDeleteSavedImage,
+      placeholder,
+      imageButton = true,
+    },
     ref: React.Ref<RichTextEditorHandle>,
   ) {
     const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined); // Ref to store the debounce timeout ID
@@ -130,7 +142,9 @@ export default memo(
       editorProps: {
         attributes: {
           class:
-            "outline-none text-foreground text-sm leading-relaxed min-h-[1.25rem]",
+            // flex-1 so clicking anywhere in a tall card focuses the editor,
+            // not only the first line.
+            "flex-1 outline-none text-foreground text-sm leading-relaxed min-h-5",
         },
         handlePaste(_, event) {
           const imageItem = Array.from(event.clipboardData?.items ?? []).find(
@@ -154,6 +168,8 @@ export default memo(
       ref,
       () => ({
         getLatestHTML: () => editor?.getHTML() ?? content,
+        focus: () => editor?.commands.focus("end"),
+        pickImage: () => fileInputRef.current?.click(),
       }),
       [editor, content],
     );
@@ -197,7 +213,8 @@ export default memo(
     };
 
     return (
-      <div>
+      // Fills the parent when it's a flex column (does nothing in newsletters).
+      <div className="flex flex-1 flex-col">
         <BubbleMenu
           editor={editor}
           updateDelay={0}
@@ -394,9 +411,11 @@ export default memo(
                     key={color}
                     onMouseDown={(e) => {
                       e.preventDefault();
-                      editor.isActive("textStyle", { color })
-                        ? editor.chain().focus().unsetColor().run()
-                        : editor.chain().focus().setColor(color).run();
+                      if (editor.isActive("textStyle", { color })) {
+                        editor.chain().focus().unsetColor().run();
+                      } else {
+                        editor.chain().focus().setColor(color).run();
+                      }
                     }}
                     className="w-3.5 h-3.5 rounded-full border border-border/50 hover:scale-110 transition-transform"
                     style={{ backgroundColor: color }}
@@ -414,13 +433,11 @@ export default memo(
                     key={color}
                     onMouseDown={(e) => {
                       e.preventDefault();
-                      editor.isActive("highlight", { color })
-                        ? editor.chain().focus().unsetHighlight().run()
-                        : editor
-                            .chain()
-                            .focus()
-                            .toggleHighlight({ color })
-                            .run();
+                      if (editor.isActive("highlight", { color })) {
+                        editor.chain().focus().unsetHighlight().run();
+                      } else {
+                        editor.chain().focus().toggleHighlight({ color }).run();
+                      }
                     }}
                     className={`w-3.5 h-3.5 rounded-full border border-border/50 hover:scale-110 transition-transform ${
                       editor.isActive("highlight", { color })
@@ -437,24 +454,26 @@ export default memo(
             </>
           )}
         </BubbleMenu>
-        <EditorContent editor={editor} />
-        <div className="pt-3">
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-1.5 text-xs text-subtle-fg hover:text-foreground transition-colors"
-          >
-            <ImagePlus size={13} />
-            Image
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={handleFileChange}
-          />
-        </div>
+        <EditorContent editor={editor} className="flex flex-1 flex-col" />
+        {imageButton && (
+          <div className="pt-3">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="flex items-center gap-1.5 text-xs text-subtle-fg hover:text-foreground transition-colors"
+            >
+              <ImagePlus size={13} />
+              Image
+            </button>
+          </div>
+        )}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={handleFileChange}
+        />
       </div>
     );
   }),

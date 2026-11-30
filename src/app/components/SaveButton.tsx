@@ -7,6 +7,8 @@ type SaveButtonProps = {
   isDirty: boolean;
   onSave: () => void;
   className?: string;
+  // With nothing to save, show a plain "Saved" label instead of a disabled button.
+  quiet?: boolean;
 };
 
 export default function SaveButton({
@@ -14,6 +16,7 @@ export default function SaveButton({
   isDirty,
   onSave,
   className = "",
+  quiet = false,
 }: SaveButtonProps) {
   const isSaving = status === "saving";
   const failed = status === "error";
@@ -27,6 +30,18 @@ export default function SaveButton({
       : isDirty
         ? "Save changes"
         : "Saved";
+
+  if (quiet && !isDirty && !failed && !isSaving) {
+    return (
+      <span
+        aria-live="polite"
+        className={`inline-flex h-8 items-center gap-1.5 px-2 text-[13px] text-subtle-fg ${className}`}
+      >
+        <Check size={13} aria-hidden />
+        Saved
+      </span>
+    );
+  }
 
   return (
     <button

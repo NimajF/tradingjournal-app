@@ -1,43 +1,14 @@
-/**
- * Palettes — dark mode only. Light is one fixed design (globals.css :root).
- *
- * A palette is the whole colour of the dark app: canvas and surface ladder,
- * edges, text inks, the action colour, and its gain/loss pair. What it never
- * touches is the MATERIAL — 1px edges on every plane, radius, no resting
- * shadows, layout — which lives in globals.css and reads these raw --p-*
- * values. Hover, selected and focus tints are derived there from the
- * palette's own colours, so every interaction answers in that palette.
- * Danger is not here: deleting is not losing.
- *
- * Each palette may also set a SIGNATURE — the one trait that makes it
- * itself. Every signature key is optional and falls back to the accent:
- *   --p-btn-bg / -bg-hover / -fg / -border   its own primary control
- *   --p-nav-bg / -fg / -edge                 its own "you are here"
- *   --p-ring                                 its own focus colour
- *
- * Rules each palette keeps (all six were contrast-checked when authored):
- *   - muted and subtle text >= 4.5:1 on --surface-alt and on the desk
- *   - action, gain and loss >= 4.5:1 on --surface and --surface-alt;
- *     button and nav labels >= 4.5:1 on their own fills, gain/loss chip
- *     text >= 4.5:1 on its wash
- *   - the action colour never reads as its own gain or loss colour (Mint
- *     is the one documented exception, see its block)
- *   - loss stays clear of the fixed coral danger
- *
- */
+/* Dark mode palettes (light mode is fixed, in globals.css). Each one only
+   sets raw --p-* colors, globals.css mixes the tints. Optional keys under
+   "signature" override the primary button, active nav row or focus ring.
+   Text, accent, profit and loss all keep 4.5:1 contrast on the surfaces. */
 
-/* Terminal — the flagship. Near-black neutral planes stepped about 4 L*
-   apart (desk 2.5, panel 6, card 10.4) so each reads as its own plane
-   rather than one grey; the lime key with dark text, mint gains, violet
-   losses. Signature: the "you are here" row is lit in lime (dark lime
-   fill, lime edge, lime label).
-   Also the fallback while <html> has no data-theme yet. Not plain :root:
-   <html> IS :root, so every key another palette leaves out (its view,
-   shell or nav signature) would silently stay Terminal's. */
+/* Terminal, the default. Also the fallback while <html> has no data-theme.
+   Not plain :root, or keys another palette leaves out would stay Terminal's. */
 :root:not([data-theme]),
 [data-theme="terminal"] {
-  --p-background:       #09090B;   /* the desk: the rail sits here */
-  --p-view:             #131316;   /* the content panel, the one frame */
+  --p-background:       #09090B;   /* page background, behind the sidebar */
+  --p-view:             #131316;   /* the content panel */
   --p-shell:            #131316;   /* mobile drawer */
   --p-surface:          #1C1C20;
   --p-surface-alt:      #242428;
@@ -60,25 +31,21 @@
   --p-loss:             #A283E8;
   --p-loss-fg:          #140A26;
   --p-loss-muted-fg:    #BCA3F2;
-  --p-nav-bg:           #17230F;
-  --p-nav-fg:           #A6E98A;
-  --p-nav-icon:         #A6E98A;
-  --p-nav-edge:         #2F4419;
 }
 
 /* Mint */
 [data-theme="mint"] {
-  --p-background:       #070709;   /* the desk */
-  --p-view:             #0B0B0E;   /* pump's canvas */
+  --p-background:       #070709;
+  --p-view:             #0B0B0E;
   --p-shell:            #0B0B0E;
-  --p-surface:          #131316;   /* pump's card */
+  --p-surface:          #131316;
   --p-surface-alt:      #1B1B1F;
   --p-surface-raised:   #26262B;
   --p-surface-overlay:  #17171A;
   --p-surface-inset:    #08080A;
   --p-border-muted:     #1C1C20;
   --p-border:           #232327;
-  --p-border-base:      #303036;   /* pump's search edge */
+  --p-border-base:      #303036;
   --p-foreground:       #E4E4E7;
   --p-muted-fg:         #A1A1AA;
   --p-subtle-fg:        #8F8F98;
@@ -198,27 +165,27 @@
   --p-background:       #242933;
   --p-view:             #292E39;
   --p-shell:            #292E39;
-  --p-surface:          #2E3440;   /* nord0 */
-  --p-surface-alt:      #3B4252;   /* nord1 */
-  --p-surface-raised:   #434C5E;   /* nord2 */
+  --p-surface:          #2E3440;  
+  --p-surface-alt:      #3B4252;  
+  --p-surface-raised:   #434C5E;  
   --p-surface-overlay:  #333A47;
   --p-surface-inset:    #21252E;
   --p-border-muted:     #383F4D;
   --p-border:           #434C5E;
-  --p-border-base:      #4C566A;   /* nord3 */
-  --p-foreground:       #ECEFF4;   /* nord6 */
-  --p-muted-fg:         #D8DEE9;   /* nord4 */
+  --p-border-base:      #4C566A;  
+  --p-foreground:       #ECEFF4;  
+  --p-muted-fg:         #D8DEE9;  
   --p-subtle-fg:        #AEB7C8;
-  --p-accent:           #88C0D0;   /* nord8 */
+  --p-accent:           #88C0D0;  
   --p-accent-hover:     #9FCEDC;
   --p-accent-fg:        #1C2530;
   --p-accent-muted:     #23424B;
-  --p-profit:           #A3BE8C;   /* nord14 */
+  --p-profit:           #A3BE8C;  
   --p-profit-fg:        #1A2312;
   --p-profit-muted-fg:  #BCD2A8;
-  --p-loss:             #C9A2C2;   /* nord15, lifted */
+  --p-loss:             #C9A2C2;  
   --p-loss-fg:          #241A22;
   --p-loss-muted-fg:    #DDBDD7;
   /* signature */
-  --p-ring:             #81A1C1;   /* nord9 */
+  --p-ring:             #81A1C1;  
 }
