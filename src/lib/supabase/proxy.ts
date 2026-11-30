@@ -31,7 +31,10 @@ export async function updateSession(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const { data, error } = await supabase.auth.getClaims();
 
-  if (error?.code === "refresh_token_already_used") {
+  if (
+    error?.code === "refresh_token_already_used" ||
+    error?.code === "refresh_token_not_found"
+  ) {
     // If the refresh token has already been used, signout user and clear session.
     await supabase.auth.signOut();
   }
