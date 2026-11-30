@@ -3,7 +3,11 @@
 import { useActionState } from "react";
 import { signIn } from "@/app/actions/auth";
 import Link from "next/link";
-import { Mail, Lock } from "lucide-react";
+import { Loader2 } from "lucide-react";
+
+const LABEL = "text-[13px] font-medium text-foreground";
+const INPUT =
+  "h-10 w-full rounded-md border px-3 text-sm text-foreground placeholder:text-subtle-fg";
 
 export default function LoginPage() {
   const [error, submitAction, isPending] = useActionState<
@@ -18,83 +22,63 @@ export default function LoginPage() {
   }, null);
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-sm space-y-6">
-        <div>
-          <h1 className="text-[1.875rem] text-foreground">Sign in</h1>
-          <p className="text-sm text-muted-fg">Access your trading journal</p>
+    <div className="auth-enter w-full max-w-sm">
+      <h1 className="text-[1.875rem] text-foreground">Welcome back</h1>
+      <p className="mt-1 text-sm text-muted-fg">Sign in to your journal.</p>
+
+      <form action={submitAction} className="mt-8 flex flex-col gap-5">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="email" className={LABEL}>
+            Email address
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            className={INPUT}
+            placeholder="you@example.com"
+          />
         </div>
 
-        <form action={submitAction} className="space-y-4">
-          {/* Email */}
-          <div>
-            <label htmlFor="email" className="block text-sm text-muted-fg mb-2">
-              Email address
-            </label>
-            <div className="relative">
-              <Mail size={16} className="absolute left-3 top-3 text-muted-fg" />
-              <input
-                id="email"
-                name="email"
-                type="email"
-                required
-                autoComplete="off"
-                className="w-full pl-9 pr-3 py-2 border border-border-base rounded-md bg-background text-foreground placeholder-subtle-fg"
-                placeholder="you@example.com"
-              />
-            </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="password" className={LABEL}>
+            Password
+          </label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            required
+            autoComplete="current-password"
+            className={INPUT}
+          />
+        </div>
+
+        {error && (
+          <div className="rounded-md bg-loss-muted p-3 text-sm text-loss-muted-fg">
+            {error}
           </div>
+        )}
 
-          {/* Password */}
-          <div>
-            <label
-              htmlFor="password"
-              className="block text-sm text-muted-fg mb-2"
-            >
-              Password
-            </label>
-            <div className="relative">
-              <Lock size={16} className="absolute left-3 top-3 text-muted-fg" />
-              <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                autoComplete="current-password"
-                className="w-full pl-9 pr-3 py-2 border border-border-base rounded-md bg-background text-foreground placeholder-subtle-fg"
-                placeholder="••••••••"
-              />
-            </div>
-          </div>
+        <button
+          type="submit"
+          disabled={isPending}
+          aria-busy={isPending}
+          className="btn btn-primary btn-deep btn-lg mt-1 w-full"
+        >
+          {isPending && <Loader2 size={15} className="animate-spin" aria-hidden />}
+          {isPending ? "Signing in…" : "Sign in"}
+        </button>
+      </form>
 
-          {/* Error */}
-          {error && (
-            <div className="rounded-md bg-loss-muted p-3 text-sm text-loss-muted-fg">
-              {error}
-            </div>
-          )}
-
-          {/* Submit */}
-          <button
-            type="submit"
-            disabled={isPending}
-            className="w-full bg-accent hover:bg-accent-hover text-accent-fg font-medium py-2 rounded-md disabled:opacity-50 transition-colors"
-          >
-            {isPending ? "Signing in…" : "Sign in"}
-          </button>
-        </form>
-
-        {/* Footer */}
-        <p className="text-center text-sm text-muted-fg">
-          Don&apos;t have an account?{" "}
-          <Link
-            href="/register"
-            className="text-accent hover:text-accent-hover"
-          >
-            Sign up
-          </Link>
-        </p>
-      </div>
+      <p className="mt-8 text-center text-sm text-muted-fg">
+        Don&apos;t have an account?{" "}
+        <Link href="/register" className="font-medium text-foreground transition-colors duration-(--dur-2) ease-(--ease) hover:text-accent">
+          Sign up
+        </Link>
+      </p>
     </div>
   );
 }

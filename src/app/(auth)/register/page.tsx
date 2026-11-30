@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { signUp } from "@/app/actions/auth";
 import {
   validateEmail,
@@ -8,9 +8,18 @@ import {
   validateUsername,
 } from "@/lib/validations/validations";
 import Link from "next/link";
-import { Mail, Lock, User } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import WorkspacePreview from "./WorkspacePreview";
+
+const LABEL = "text-[13px] font-medium text-foreground";
+const INPUT =
+  "h-10 w-full rounded-md border px-3 text-sm text-foreground placeholder:text-subtle-fg";
+const HINT = "text-xs text-subtle-fg";
 
 export default function RegisterPage() {
+  // Only feeds the preview, the form still reads its own FormData.
+  const [username, setUsername] = useState("");
+
   const [error, submitAction, isPending] = useActionState<
     string | null,
     FormData
@@ -34,102 +43,106 @@ export default function RegisterPage() {
   }, null);
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-sm space-y-6">
-        <div>
-          <h1 className="text-[1.875rem] text-foreground">Create Account</h1>
-          <p className="text-sm text-muted-fg">Start tracking your trades</p>
-        </div>
+    // Form on the left, preview on the right. On phones only the form.
+    <div className="grid w-full max-w-5xl items-center gap-16 lg:grid-cols-[24rem_minmax(0,1fr)]">
+      <div className="auth-enter mx-auto w-full max-w-sm lg:mx-0">
+        <h1 className="text-[1.875rem] text-foreground">Start your journal</h1>
+        <p className="mt-1 text-sm text-muted-fg">
+          Free, and there&apos;s no broker to connect.
+        </p>
 
-        <form action={submitAction} className="space-y-4">
-          {/* Email */}
-          <div>
-            <label htmlFor="email" className="block text-sm text-muted-fg mb-2">
+        <form action={submitAction} className="mt-8 flex flex-col gap-5">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="email" className={LABEL}>
               Email address
             </label>
-            <div className="relative">
-              <Mail size={16} className="absolute left-3 top-3 text-muted-fg" />
-              <input
-                id="email"
-                name="email"
-                type="email"
-                required
-                autoComplete="off"
-                className="w-full pl-9 pr-3 py-2 border border-border-base rounded-md bg-background text-foreground placeholder-subtle-fg"
-                placeholder="you@example.com"
-              />
-            </div>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              className={INPUT}
+              placeholder="you@example.com"
+            />
           </div>
 
-          {/* Username */}
-          <div>
-            <label
-              htmlFor="username"
-              className="block text-sm text-muted-fg mb-2"
-            >
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="username" className={LABEL}>
               Username
             </label>
             <div className="relative">
-              <User size={16} className="absolute left-3 top-3 text-muted-fg" />
+              <span
+                aria-hidden
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-subtle-fg"
+              >
+                @
+              </span>
               <input
                 id="username"
                 name="username"
                 type="text"
                 required
-                autoComplete="off"
-                className="w-full pl-9 pr-3 py-2 border border-border-base rounded-md bg-background text-foreground placeholder-subtle-fg"
+                autoComplete="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                aria-describedby="username-hint"
+                className={`${INPUT} pl-7`}
                 placeholder="myusername"
               />
             </div>
+            <p id="username-hint" className={HINT}>
+              Letters, numbers, _ and -.
+            </p>
           </div>
 
-          {/* Password */}
-          <div>
-            <label
-              htmlFor="password"
-              className="block text-sm text-muted-fg mb-2"
-            >
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="password" className={LABEL}>
               Password
             </label>
-            <div className="relative">
-              <Lock size={16} className="absolute left-3 top-3 text-muted-fg" />
-              <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                autoComplete="new-password"
-                className="w-full pl-9 pr-3 py-2 border border-border-base rounded-md bg-background text-foreground placeholder-subtle-fg"
-                placeholder="••••••••"
-              />
-            </div>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              required
+              autoComplete="new-password"
+              aria-describedby="password-hint"
+              className={INPUT}
+            />
+            <p id="password-hint" className={HINT}>
+              At least 6 characters.
+            </p>
           </div>
 
-          {/* Error */}
           {error && (
             <div className="rounded-md bg-loss-muted p-3 text-sm text-loss-muted-fg">
               {error}
             </div>
           )}
 
-          {/* Submit */}
           <button
             type="submit"
             disabled={isPending}
-            className="w-full bg-accent hover:bg-accent-hover text-accent-fg font-medium py-2 rounded-md disabled:opacity-50 transition-colors"
+            aria-busy={isPending}
+            className="btn btn-primary btn-deep btn-lg mt-1 w-full"
           >
-            {isPending ? "Creating account…" : "Sign up"}
+            {isPending && <Loader2 size={15} className="animate-spin" aria-hidden />}
+            {isPending ? "Creating account…" : "Create account"}
           </button>
         </form>
 
-        {/* Footer */}
-        <p className="text-center text-sm text-muted-fg">
+        <p className="mt-8 text-center text-sm text-muted-fg">
           Already have an account?{" "}
-          <Link href="/login" className="text-accent hover:text-accent-hover">
+          <Link href="/login" className="font-medium text-foreground transition-colors duration-(--dur-2) ease-(--ease) hover:text-accent">
             Sign in
           </Link>
         </p>
       </div>
+
+      <WorkspacePreview
+        username={username}
+        className="auth-enter auth-enter-late hidden lg:block"
+      />
     </div>
   );
 }
