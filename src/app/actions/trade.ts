@@ -9,7 +9,7 @@ import {
   UpdateTradeInput,
   TradeResult,
 } from "@/lib/types/trade";
-import { sanitizeNoteContent } from "@/lib/utils/noteContent";
+import { sanitizeNoteContent } from "@/lib/utils/noteSanitize";
 import { deleteImage } from "@/lib/cloudinary";
 
 export async function registerTrade(tradeData: RegisterTradeInput) {

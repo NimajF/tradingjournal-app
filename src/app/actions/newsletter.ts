@@ -9,7 +9,7 @@ import {
   CreateNewsletterInput,
   UpdateNewsletterInput,
 } from "@/lib/types/newsletter";
-import { sanitizeNoteContent } from "@/lib/utils/noteContent";
+import { sanitizeNoteContent } from "@/lib/utils/noteSanitize";
 import {
   uploadNewsletterCoverImage as uploadCoverToCloudinary,
   deleteImage,

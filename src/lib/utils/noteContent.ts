@@ -1,12 +1,5 @@
 import { NoteContent } from "@/lib/types/note";
-import DOMPurify from "isomorphic-dompurify";
-
-// sanitize on write so every read path
-// (owner view, public view) is safe without having to remember to sanitize
-// on the way out too.
-export function sanitizeNoteContent(html: NoteContent): NoteContent {
-  return DOMPurify.sanitize(html);
-}
+import { downscaleImage } from "./downscaleImage";
 
 // function type for uploading an image file, returning a promise that resolves to an object containing either an error message or the uploaded image data.
 type UploadFn = (file: File) => Promise<{
@@ -38,7 +31,7 @@ export async function resolveNoteImageUploads(
     pendingImgs.map(async (img) => {
       const src = img.getAttribute("src");
       const file = pendingImages.get(src ?? "");
-      const result = await uploadFn(file!);
+      const result = await uploadFn(await downscaleImage(file!));
       if (result.error || !result.data)
         throw new Error(result.error ?? "Upload failed");
       img.setAttribute("src", result.data.cloudinary_url);
