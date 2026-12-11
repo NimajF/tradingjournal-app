@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
-import { ChevronDown, LogOut, Settings } from "lucide-react";
+import { LogOut, Moon, Settings, Sun } from "lucide-react";
 import { signOut } from "@/app/actions/auth";
 import { useTheme } from "./ThemeProvider";
-import ThemeToggle from "./ThemeToggle";
 
 interface UserMenuProps {
   email: string;
@@ -18,7 +17,7 @@ export default function UserMenu({
   username,
   avatarUrl,
 }: UserMenuProps) {
-  const { theme, mounted } = useTheme();
+  const { theme, toggleTheme, mounted } = useTheme();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -47,96 +46,98 @@ export default function UserMenu({
     : undefined;
   const displayName = username ?? email.split("@")[0];
 
+  const nextTheme = theme === "dark" ? "light" : "dark";
+  const NextThemeIcon = nextTheme === "light" ? Sun : Moon;
+
   return (
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((v) => !v)}
-        className={`group flex items-center gap-2 rounded-md px-2 py-1.5 transition-colors duration-150 hover:bg-hover ${
-          open ? "bg-surface-alt" : ""
+        // Border plus padding, not outline. The global :focus:not(:focus-visible)
+        // rule wipes outlines after a click, so the open ring never showed
+        className={`flex rounded-full border p-0.5 transition-colors duration-150 ${
+          open
+            ? "border-border-base"
+            : "border-transparent hover:border-border-base/60"
         }`}
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-label={`Account menu for ${displayName}`}
       >
-        <span
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent bg-cover bg-center text-accent-fg text-xs font-bold overflow-hidden"
-          style={avatarStyle}
-        >
+        <span className={AVATAR} style={avatarStyle}>
           {!avatarUrl && initials}
         </span>
-        <span className="hidden sm:block text-sm text-foreground">
-          {displayName}
-        </span>
-        <ChevronDown
-          size={14}
-          className={`hidden sm:block transition-[transform,color] duration-150 group-hover:text-foreground ${
-            open ? "rotate-180 text-foreground" : "text-muted-fg"
-          }`}
-        />
       </button>
 
       {open && (
         <div
-          className="panel glass-menu absolute! right-0 top-full z-50 mt-2 w-64 origin-top-right overflow-hidden rounded-xl border border-border elevated-lg animate-in fade-in-0 zoom-in-95 duration-150 motion-reduce:animate-none"
+          className="panel glass-menu absolute! right-0 top-full z-50 mt-2 w-60 origin-top-right overflow-hidden rounded-2xl p-1 elevated-lg animate-in fade-in-0 zoom-in-95 duration-150 motion-reduce:animate-none"
           role="menu"
         >
-          {/* Profile header */}
-          <div className="flex items-center gap-2.5 border-b border-border-muted px-3.5 py-3">
-            <span
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent bg-cover bg-center text-accent-fg text-xs font-bold overflow-hidden"
-              style={avatarStyle}
-            >
+          <div className="flex items-center gap-2.5 p-2">
+            <span className={AVATAR} style={avatarStyle}>
               {!avatarUrl && initials}
             </span>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-foreground leading-tight">
+              <p className="truncate text-[13px] font-medium leading-tight text-foreground">
                 {displayName}
               </p>
-              <p className="truncate text-xs text-muted-fg">{email}</p>
+              <p className="truncate text-xs leading-tight text-muted-fg">
+                {email}
+              </p>
             </div>
           </div>
 
-          {/* Settings */}
-          <div role="none" className="p-1.5">
-            <Link
-              href="/settings?tab=account"
-              onClick={() => setOpen(false)}
-              className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-muted-fg transition-colors duration-150 hover:bg-hover hover:text-foreground"
-              role="menuitem"
-            >
-              <Settings size={14} />
-              Settings
-            </Link>
-          </div>
+          <div role="separator" className="-mx-1 my-1 h-px bg-border-muted" />
 
-          {/* Theme toggle */}
-          <div role="none" className="border-t border-border-muted p-1.5">
-            <div className="flex items-center justify-between rounded-md px-2.5 py-1.5">
-              <span className="text-sm text-muted-fg">
-                {mounted
-                  ? theme === "dark"
-                    ? "Dark mode"
-                    : "Light mode"
-                  : "Theme"}
-              </span>
-              <ThemeToggle />
-            </div>
-          </div>
+          <Link
+            href="/settings?tab=account"
+            onClick={() => setOpen(false)}
+            className={MENU_ROW}
+            role="menuitem"
+          >
+            <Settings size={16} strokeWidth={1.75} className="shrink-0" />
+            Settings
+          </Link>
 
-          {/* Sign out */}
-          <div role="none" className="border-t border-border-muted p-1.5">
-            <form action={signOut}>
-              <button
-                type="submit"
-                className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm text-muted-fg transition-colors duration-150 hover:bg-hover hover:text-foreground"
-                role="menuitem"
-              >
-                <LogOut size={14} />
-                Sign out
-              </button>
-            </form>
-          </div>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            disabled={!mounted}
+            className={MENU_ROW}
+            role="menuitem"
+          >
+            {mounted ? (
+              <NextThemeIcon
+                size={16}
+                strokeWidth={1.75}
+                className="shrink-0"
+              />
+            ) : (
+              <span className="h-4 w-4 shrink-0" />
+            )}
+            {mounted
+              ? `${nextTheme === "light" ? "Light" : "Dark"} mode`
+              : "Theme"}
+          </button>
+
+          <div role="separator" className="-mx-1 my-1 h-px bg-border-muted" />
+
+          <form action={signOut}>
+            <button type="submit" className={MENU_ROW} role="menuitem">
+              <LogOut size={16} strokeWidth={1.75} className="shrink-0" />
+              Sign out
+            </button>
+          </form>
         </div>
       )}
     </div>
   );
 }
+
+// Rounded 8px inside the menu's 12px with 4px padding, so the corners stay concentric xdd
+const MENU_ROW =
+  "flex h-8 w-full items-center gap-2.5 rounded-sm px-2 text-left text-[13px] text-muted-fg transition-colors duration-150 hover:bg-hover hover:text-foreground focus-visible:bg-hover focus-visible:text-foreground focus-visible:outline-none";
+
+const AVATAR =
+  "flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent bg-cover bg-center text-xs font-semibold text-accent-fg ring-1 ring-inset ring-foreground/10";

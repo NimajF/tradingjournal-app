@@ -54,8 +54,9 @@ export default function SidebarNavClient({
   const isIn = (href: string) =>
     pathname === href || pathname.startsWith(href + "/");
 
+  // Fixed 32px rows, padding plus line height landed on 31.5
   const rowCls =
-    "nav-link flex items-center gap-2.5 px-2.75 py-1.5 rounded-md text-[13px] font-medium";
+    "nav-link flex h-8 items-center gap-2 px-2.75 rounded-sm text-[13px]";
 
   function renderRow({
     href,
@@ -76,13 +77,14 @@ export default function SidebarNavClient({
           href={href}
           data-active={active}
           aria-current={active ? "page" : undefined}
-          className={rowCls}
+          title={showLabels ? label : undefined}
+          className={`${rowCls} ${
+            showLabels ? (createHref ? "pr-9" : "") : "justify-center px-0!"
+          }`}
         >
-          <Icon size={16} strokeWidth={1.5} className="shrink-0" />
+          <Icon size={14} strokeWidth={1.5} className="shrink-0" />
           <span
-            className={`whitespace-nowrap transition-opacity duration-(--dur-2) ${
-              showLabels ? "opacity-100" : "opacity-0"
-            }`}
+            className={showLabels ? "min-w-0 truncate" : "sr-only"}
           >
             {label}
           </span>
@@ -91,24 +93,23 @@ export default function SidebarNavClient({
           <Link
             href={createHref}
             aria-label={`New ${label.toLowerCase().replace(/s$/, "")}`}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded text-muted-fg opacity-0 transition-[opacity,color] duration-(--dur-2) hover:text-foreground active:scale-90 focus-visible:opacity-100 group-hover:opacity-100"
+            className="nav-add absolute! right-2 top-1/2 -translate-y-1/2 opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
           >
-            <Plus size={14} strokeWidth={1.75} aria-hidden="true" />
+            <Plus size={14} strokeWidth={1.5} aria-hidden="true" />
           </Link>
         )}
       </div>
     );
   }
 
-  // Same 40px tall in both states, so the rows below never move when the
-  // sidebar collapses. The title when open, a short rule when collapsed.
+  // Same 44px in both states so the rows below don't move on collapse.
   function sectionHead(title: string) {
     return showLabels ? (
-      <p className="label-micro flex h-10 items-end px-3 pb-2 whitespace-nowrap">
+      <p className="label-micro flex h-11 items-end px-2.75 pb-1.5 whitespace-nowrap">
         {title}
       </p>
     ) : (
-      <div aria-hidden className="flex h-10 items-center justify-center">
+      <div aria-hidden className="flex h-11 items-center justify-center">
         <span className="h-px w-5 bg-border-muted" />
       </div>
     );
@@ -116,15 +117,13 @@ export default function SidebarNavClient({
 
   return (
     <nav aria-label="Primary">
-      {/* Settings is the account, not part of the workspace, so it sits
-          above on its own with a rule under it. */}
-      <div className="border-b border-border-muted pb-3">
+      <div className="border-b border-border-muted pb-2">
         {renderRow({ ...ACCOUNT_ITEM, active: isIn(ACCOUNT_ITEM.href) })}
       </div>
 
       {sectionHead("Workspace")}
 
-      <div className="space-y-px">
+      <div className="space-y-0.5">
         {NAV_ITEMS.map((item) =>
           // Favorites are listed separately, so opening one shouldn't also
           // highlight its parent. Match these links exactly instead.
@@ -134,7 +133,7 @@ export default function SidebarNavClient({
       {showLabels && FAVORITES.length > 0 && (
         <>
           {sectionHead("Favorites")}
-          <div className="space-y-px">
+          <div className="space-y-0.5">
             {FAVORITES.map((fav) =>
               renderRow({ ...fav, active: isIn(fav.href) }),
             )}

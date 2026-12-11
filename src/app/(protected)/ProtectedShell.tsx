@@ -1,11 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavProvider } from "@/lib/nav/nav-context";
 import { UserProvider } from "@/lib/auth/user-context";
 import type { CurrentUser } from "@/lib/types/user";
 import AppNavbar from "./AppNavbar";
 import AsideNav from "./AsideNav";
+import { SHELL_STYLE, UI_STYLE } from "@/lib/constants/app";
+
+const INSET_PANEL =
+  "md:my-2 md:mr-2 md:overflow-hidden md:rounded-xl md:border md:border-border dark:md:border-border-muted md:bg-view";
 
 export default function ProtectedShell({
   user,
@@ -22,17 +26,24 @@ export default function ProtectedShell({
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  // Modals and dropdowns render in <body>, outside this div, so <html> gets
+  // the style too. Removed on the way out so login and the landing keep
+  // their own buttons.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.ui = UI_STYLE;
+    return () => {
+      delete root.dataset.ui;
+    };
+  }, []);
+
   return (
     <NavProvider initialCollapsed={initialSidebarCollapsed}>
       <UserProvider user={user}>
-        {/* The page keeps the colour the content panel had (--view); rail
-            and header float on it as cards. */}
-        <div className="h-dvh flex flex-col bg-view">
-          {/* <Navbar
-          user={user}
-          onMenuClick={() => setMobileOpen((prev) => !prev)}
-        /> */}
-
+        <div
+          data-ui={UI_STYLE}
+          className={`h-dvh flex flex-col bg-view ${SHELL_STYLE === "inset" ? "md:bg-background dark:md:bg-[color-mix(in_srgb,var(--background)_50%,var(--view))]" : ""}`}
+        >
           <div className="flex flex-1 min-h-0 overflow-hidden">
             <AsideNav
               favoriteJournals={favoriteJournals}
@@ -40,8 +51,9 @@ export default function ProtectedShell({
               mobileOpen={mobileOpen}
               onClose={() => setMobileOpen(false)}
             />
-            {/* Rail and header are floating cards */}
-            <div className="flex flex-1 min-w-0 flex-col">
+            <div
+              className={`flex flex-1 min-w-0 flex-col ${SHELL_STYLE === "inset" ? INSET_PANEL : ""}`}
+            >
               <AppNavbar
                 user={user}
                 onMenuClick={() => setMobileOpen((prev) => !prev)}

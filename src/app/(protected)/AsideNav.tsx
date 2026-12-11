@@ -6,6 +6,24 @@ import { signOut } from "@/app/actions/auth";
 import { LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import SidebarNavClient from "./SidebarNavClient";
 import BrandMark from "@/app/components/Layout/BrandMark";
+import { SHELL_STYLE, type ShellStyle } from "@/lib/constants/app";
+
+const ASIDE_BY_STYLE: Record<ShellStyle, string> = {
+  float: "my-2 ml-2 rounded-2xl border border-border bg-surface",
+  // --sidebar-bg lets a UI style lift the sidebar off the content (compact does).
+  flush: "border-r border-border bg-(--sidebar-bg,var(--view))",
+  inset: [
+    "[--nav-bg:var(--surface)] dark:[--nav-bg:var(--p-nav-bg,var(--surface))]",
+    "dark:[--nav-row-fg:color-mix(in_srgb,var(--foreground)_60%,var(--muted-fg))]",
+    "dark:[--nav-row-icon:var(--muted-fg)]",
+  ].join(" "),
+};
+
+const BRAND_ROW_BY_STYLE: Record<ShellStyle, string> = {
+  float: "h-15",
+  flush: "h-13 mb-3",
+  inset: "h-16",
+};
 
 type AsideNavProps = {
   favoriteJournals: { id: string; name: string }[];
@@ -27,11 +45,14 @@ export default function AsideNav({
     <>
       <aside
         className={[
-          "hidden md:flex shrink-0 flex-col my-2 ml-2 overflow-hidden rounded-2xl border border-border bg-surface transition-[width] duration-200",
+          "hidden md:flex shrink-0 flex-col overflow-hidden transition-[width] duration-200",
+          ASIDE_BY_STYLE[SHELL_STYLE],
           collapsed ? "w-14" : "w-64",
         ].join(" ")}
       >
-        <div className="flex h-15 items-center gap-2.5 px-4.25">
+        <div
+          className={`flex shrink-0 items-center gap-2.5 px-4.25 ${BRAND_ROW_BY_STYLE[SHELL_STYLE]}`}
+        >
           <BrandMark quiet showName={!collapsed} />
           {!collapsed && (
             <button
@@ -41,7 +62,7 @@ export default function AsideNav({
               aria-expanded={true}
               className="btn btn-icon ml-auto"
             >
-              <PanelLeftClose size={15} aria-hidden="true" />
+              <PanelLeftClose size={16} strokeWidth={1.5} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -54,8 +75,7 @@ export default function AsideNav({
           />
         </div>
 
-        {/* Account card. When collapsed there's no room next to the logo,
-            so the expand button goes here instead. */}
+        {/* When collapsed, the expand button goes here. */}
         <div
           className={[
             "mt-auto py-3.5",
@@ -70,7 +90,7 @@ export default function AsideNav({
               aria-expanded={false}
               className="btn btn-icon"
             >
-              <PanelLeftOpen size={15} aria-hidden="true" />
+              <PanelLeftOpen size={16} strokeWidth={1.5} aria-hidden="true" />
             </button>
           )}
           {!collapsed && (
@@ -80,7 +100,7 @@ export default function AsideNav({
                   {user.username ? `@${user.username}` : user.email}
                 </p>
                 {user.username && (
-                  <p className="text-[11.5px] text-muted-fg truncate whitespace-nowrap">
+                  <p className="text-[11px] text-muted-fg truncate whitespace-nowrap">
                     {user.email}
                   </p>
                 )}
@@ -92,14 +112,13 @@ export default function AsideNav({
                   title="Sign out"
                   className="btn btn-icon"
                 >
-                  <LogOut size={14} strokeWidth={1.75} aria-hidden="true" />
+                  <LogOut size={16} strokeWidth={1.5} aria-hidden="true" />
                 </button>
               </form>
             </div>
           )}
         </div>
       </aside>
-      {/* Mobile overlay cuando mobileOpen. Same md: breakpoint as the desktop aside. */}
       {mobileOpen && (
         <>
           <div

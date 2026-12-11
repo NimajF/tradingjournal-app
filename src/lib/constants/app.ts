@@ -1,6 +1,18 @@
 // Used by the <title> template and the client title sync, so the name lives in one place.
 export const APP_NAME = "Edgebook";
 
-// Saves if the sidebar is collapsed. It's a cookie so the server can render
-// the right width on first paint, no flash.
 export const SIDEBAR_COLLAPSED_COOKIE = "sidebar-collapsed";
+
+// How the sidebar and header sit on the page. Temporary until one is picked.
+// float -> sidebar and header as floating cards
+// flush -> attached to the edges, separated by hairlines
+// inset -> sidebar on the page, content in one rounded panel
+export type ShellStyle = "float" | "flush" | "inset";
+export const SHELL_STYLE = "flush" as ShellStyle;
+
+// How the controls look. Switch here to compare them.
+// classic -> the original buttons, fields and sizes
+// compact -> accent-filled buttons, soft fields, 8px corners and smaller
+// chrome. Lives in src/app/ui-compact.css
+export type UiStyle = "classic" | "compact";
+export const UI_STYLE = "compact" as UiStyle;
