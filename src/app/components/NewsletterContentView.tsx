@@ -2,6 +2,7 @@ import { APP_NAME } from "@/lib/constants/app";
 import { isEmptyNoteContent } from "@/lib/utils/noteContent";
 import { getReadingTime, formatPublishedOn } from "@/lib/utils/newsletter";
 import { buildNewsletterToc } from "@/lib/utils/newsletter";
+import { cldImage, cldImagesInHtml } from "@/lib/cloudinaryUrl";
 import NewsletterToc from "@/app/components/NewsletterToc";
 
 type NewsletterContentViewProps = {
@@ -12,9 +13,6 @@ type NewsletterContentViewProps = {
   createdAt?: string | null;
 };
 
-/**
- * Read-only render of a newsletter, the published piece and not a preview pane.
- */
 export default function NewsletterContentView({
   content,
   title,
@@ -35,7 +33,7 @@ export default function NewsletterContentView({
           {coverImageUrl && (
             <div className="mb-9 h-45 w-full overflow-hidden rounded-lg border border-border bg-surface-alt">
               <img
-                src={coverImageUrl}
+                src={cldImage(coverImageUrl)}
                 alt="Newsletter cover"
                 className="h-full w-full object-cover"
               />
@@ -65,14 +63,14 @@ export default function NewsletterContentView({
           {hasBody ? (
             <div
               className="newsletter-read tiptap"
-              dangerouslySetInnerHTML={{ __html: html }}
+              dangerouslySetInnerHTML={{ __html: cldImagesInHtml(html) }}
             />
           ) : (
             <p className="font-mono text-sm text-subtle-fg">
               Nothing written yet.
             </p>
           )}
-          <footer className="mt-16 flex items-center gap-2 border-t border-border-muted pt-4 font-mono text-xs text-subtle-fg">
+          <footer className="mt-16 flex items-center gap-2 border-t border-border-muted pt-4 text-xs text-subtle-fg">
             <span>{APP_NAME}</span>
             <span>·</span>
             <span>Newsletter</span>
@@ -90,7 +88,6 @@ export default function NewsletterContentView({
   );
 }
 
-/** The byline on its rule, shared with the editor so both read the same. */
 export function NewsletterMeta({
   publishedOn,
   readingTime,
@@ -101,7 +98,7 @@ export function NewsletterMeta({
   return (
     <div className="mb-8 mt-6 flex items-center gap-3.5 border-t border-border-muted pt-3.5 text-xs text-subtle-fg">
       {publishedOn && (
-        <span className="font-mono tabular-nums">{publishedOn}</span>
+        <span className="tabular-nums">{publishedOn}</span>
       )}
       <span>{readingTime} min read</span>
     </div>

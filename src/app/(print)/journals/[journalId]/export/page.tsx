@@ -11,6 +11,7 @@ import {
 } from "@/lib/utils/noteContent";
 import PrintControls from "@/app/(print)/_components/PrintControls";
 import PrintStyles from "@/app/(print)/_components/PrintStyles";
+import { cldImagesInHtml } from "@/lib/cloudinaryUrl";
 
 type Props = { params: Promise<{ journalId: string }> };
 
@@ -39,16 +40,14 @@ export default async function JournalExportPage({ params }: Props) {
     );
   }
   // getTrades returns newest first, the report goes oldest first.
-  // "YYYY-MM-DD" strings sort fine as plain text.
   const trades = [...(data as Trade[])].sort((a, b) =>
     a.date.localeCompare(b.date),
   );
-  // The net profit/loss is the sum of all trade profits.
   const net = trades.reduce((sum, trade) => sum + trade.profit, 0);
   const currency = trades[0]?.currency ?? "USD";
 
   return (
-    // w-full because body is a flex column and mx-auto alone shrinks it.
+    // w-full because body is a flex col and mx-auto alone shrinks it.
     // print:p-0 because @page already sets the paper margin.
     <main className="mx-auto w-full max-w-3xl px-6 py-10 print:p-0">
       <PrintControls backHref={`/journals/${journalId}`} />
@@ -88,7 +87,6 @@ export default async function JournalExportPage({ params }: Props) {
   );
 }
 
-// A label with its value below
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div>
@@ -145,7 +143,9 @@ function TradeBlock({ trade }: { trade: Trade }) {
       {trade.notes && !isEmptyNoteContent(trade.notes) && (
         <div
           className="tiptap mt-4 border-l-2 border-border pl-4 [&_img]:block [&_img]:h-auto [&_img]:max-h-[240mm] [&_img]:w-auto [&_img]:max-w-full [&_img]:break-inside-avoid"
-          dangerouslySetInnerHTML={{ __html: wrapImagesForPrint(trade.notes) }}
+          dangerouslySetInnerHTML={{
+            __html: wrapImagesForPrint(cldImagesInHtml(trade.notes)),
+          }}
         />
       )}
     </article>

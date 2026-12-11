@@ -18,6 +18,7 @@ import { Color } from "@tiptap/extension-color";
 import TextAlign from "@tiptap/extension-text-align";
 import Highlight from "@tiptap/extension-highlight";
 import { NoteImage, type NoteImageAttrs } from "@/lib/tiptap/noteImage";
+import { getInertHTML } from "@/lib/tiptap/inertHtml";
 import { SlashCommand } from "@/lib/tiptap/slashCommand";
 import {
   AlignLeft,
@@ -69,9 +70,7 @@ type RichTextEditorProps = {
 
 export type RichTextEditorHandle = {
   getLatestHTML: () => string;
-  // Puts the cursor at the end of the doc.
   focus: () => void;
-  // Opens the image picker from a button outside the editor.
   pickImage: () => void;
 }; // The imperative handle type for the RichTextEditor component, allowing parent components to access the latest HTML content of the editor.
 
@@ -104,7 +103,6 @@ export default memo(
 
     const handleDeleteImage = useCallback((attrs: NoteImageAttrs) => {
       if (attrs["data-saved-id"] && attrs["data-public-id"]) {
-        // If the image has saved IDs, call the onDeleteSavedImage callback
         onDeleteSavedImageRef.current?.(
           attrs["data-saved-id"],
           attrs["data-public-id"],
@@ -127,7 +125,6 @@ export default memo(
         Highlight.configure({ multicolor: true }),
         NoteImage.configure({ onDeleteImage: handleDeleteImage }),
         Placeholder.configure({ placeholder: placeholder ?? "" }),
-        // "/" on an empty line opens the block menu (headings, lists, image…).
         SlashCommand.configure({
           onPickImage: () => fileInputRef.current?.click(),
         }),
@@ -136,7 +133,7 @@ export default memo(
       onUpdate({ editor }) {
         clearTimeout(debounceRef.current);
         debounceRef.current = setTimeout(() => {
-          onChange(editor.getHTML());
+          onChange(getInertHTML(editor));
         }, 300);
       },
       editorProps: {
@@ -167,21 +164,21 @@ export default memo(
     useImperativeHandle(
       ref,
       () => ({
-        getLatestHTML: () => editor?.getHTML() ?? content,
+        getLatestHTML: () => (editor ? getInertHTML(editor) : content),
         focus: () => editor?.commands.focus("end"),
         pickImage: () => fileInputRef.current?.click(),
       }),
       [editor, content],
     );
 
-    // Tiptap only uses `content` to seed the editor on mount, it doesnt
-    // react to prop changes. This effect updates the editor content if the prop changes.
+    // Tiptap only uses `content` on mount, so this syncs prop changes.
     useEffect(() => {
       if (!editor) return;
-      const isSame = editor.getHTML() === content;
-      if (!isSame) {
-        editor.commands.setContent(content, { emitUpdate: false }); // Update the editor content without triggering the onUpdate callback
-      }
+      if (getInertHTML(editor) === content) return;
+      // setContent uses flushSync for node views, React forbids that inside an effect
+      queueMicrotask(() => {
+        editor.commands.setContent(content, { emitUpdate: false });
+      });
     }, [content, editor]);
 
     if (!editor) return null;
@@ -213,7 +210,6 @@ export default memo(
     };
 
     return (
-      // Fills the parent when it's a flex column (does nothing in newsletters).
       <div className="flex flex-1 flex-col">
         <BubbleMenu
           editor={editor}
@@ -417,7 +413,11 @@ export default memo(
                         editor.chain().focus().setColor(color).run();
                       }
                     }}
-                    className="w-3.5 h-3.5 rounded-full border border-border/50 hover:scale-110 transition-transform"
+                    className={`w-3.5 h-3.5 rounded-full border border-border/50 hover:border-foreground/60 transition-colors ${
+                      editor.isActive("textStyle", { color })
+                        ? "ring-2 ring-foreground/50 ring-offset-1 ring-offset-surface"
+                        : ""
+                    }`}
                     style={{ backgroundColor: color }}
                     title={`${label} text`}
                     aria-label={`${label} text color`}
@@ -439,7 +439,7 @@ export default memo(
                         editor.chain().focus().toggleHighlight({ color }).run();
                       }
                     }}
-                    className={`w-3.5 h-3.5 rounded-full border border-border/50 hover:scale-110 transition-transform ${
+                    className={`w-3.5 h-3.5 rounded-full border border-border/50 hover:border-foreground/60 transition-colors ${
                       editor.isActive("highlight", { color })
                         ? "ring-2 ring-foreground/50 ring-offset-1 ring-offset-surface"
                         : ""

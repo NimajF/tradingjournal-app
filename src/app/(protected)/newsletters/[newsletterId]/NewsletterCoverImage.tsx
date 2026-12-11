@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useTransition, useRef } from "react";
-import { Camera, Trash2, ImageIcon, Loader2 } from "lucide-react";
 import {
   uploadNewsletterCoverImage,
   deleteNewsletterCoverImage,
 } from "@/app/actions/newsletter";
+import { cldImage } from "@/lib/cloudinaryUrl";
+import { Camera, Trash2, ImageIcon, Loader2 } from "lucide-react";
 
 type NewsletterCoverImageProps = {
   newsletterId: string;
@@ -53,19 +54,14 @@ export default function NewsletterCoverImage({
       />
 
       {coverImageUrl ? (
-        // A plate set into the column, the way the list card insets its
-        // cover, not a banner bleeding across the workspace. Same box
-        // as NewsletterContentView's, so preview doesn't move it.
+        // Same box as NewsletterContentView's, so preview doesn't move it.
         <div className="relative mb-9 h-45 w-full overflow-hidden rounded-lg border border-border bg-surface-alt">
           <img
-            src={coverImageUrl}
+            src={cldImage(coverImageUrl)}
             alt="Newsletter cover"
             className="h-full w-full object-cover"
           />
 
-          {/* Controls sit on a bottom scrim rather than dimming the whole
-              photo, and also appear on keyboard focus. Black is right here:
-              it's laid over a photograph, not a themed surface. */}
           <div
             className="absolute inset-x-0 bottom-0 flex justify-end gap-2 bg-linear-to-t from-black/55 to-transparent
                        px-3 pb-3 pt-10 opacity-0 transition-opacity duration-150
@@ -98,9 +94,7 @@ export default function NewsletterCoverImage({
           )}
         </div>
       ) : (
-        // No cover yet: a quiet button instead of a
-        // drop zone. It hangs in the column's top air (the wrapper is 0px
-        // tall), so the title sits where the read view puts it.
+        // The wrapper is 0px tall, so the title stays where the read view puts it.
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
