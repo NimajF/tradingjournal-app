@@ -9,7 +9,6 @@ export type DemoJournal = {
   favorite?: boolean;
 };
 
-// The four journals JournalsRail shows.
 export const DEMO_JOURNALS: DemoJournal[] = [
   {
     name: "Day Trading",
@@ -38,8 +37,7 @@ export const DEMO_JOURNALS: DemoJournal[] = [
   },
 ];
 
-// Copy of JournalCard from JournalsList.tsx. `lit` shows the hover state, the
-// rail uses it to mark the journal that just got a trade.
+// `lit` shows the hover state, the rail uses it to mark the journal that just got a trade.
 export default function DemoJournalCard({ journal, lit = false }: { journal: DemoJournal; lit?: boolean }) {
   const { name, description, trades, last, favorite } = journal;
   return (
@@ -50,7 +48,7 @@ export default function DemoJournalCard({ journal, lit = false }: { journal: Dem
     >
       <div className="flex items-start justify-between gap-3">
         <p className="min-w-0 text-[17px] font-semibold leading-snug tracking-[-0.02em] text-foreground">{name}</p>
-        {favorite && <Star size={13} aria-hidden className="mt-1 shrink-0 fill-accent text-accent" />}
+        {favorite && <Star size={13} aria-hidden className="mt-1 shrink-0 fill-favorite text-favorite" />}
       </div>
       <p className="mt-1.5 line-clamp-2 text-[13px] leading-normal text-muted-fg">{description}</p>
       <div className="mt-auto flex justify-between gap-3 pt-4.5 text-[13px] text-muted-fg">

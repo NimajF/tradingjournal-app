@@ -3,12 +3,12 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Check, Copy, Globe } from "lucide-react";
+import { APP_NAME } from "@/lib/constants/app";
 import { CoverChart, useAmbient } from "./demo";
 import { WriteOn, useSeen } from "./motion";
 
 const EXPO = [0.16, 1, 0.3, 1] as const;
 
-// Loop steps. Private, switch to public, link shows up, copied, pause.
 const BEATS = 8;
 
 export default function PublishMoment() {
@@ -28,22 +28,27 @@ export default function PublishMoment() {
   const copied = beat >= 4 && beat <= 6;
 
   return (
-    <section className="py-24 sm:py-32">
-      <div className="mx-auto grid max-w-5xl gap-14 px-4 sm:px-6 md:grid-cols-[1fr_1.1fr] md:items-center md:gap-16">
+    <section id="newsletters" className="scroll-mt-14 py-20 sm:py-24">
+      <div className="mx-auto grid max-w-6xl gap-14 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:items-center lg:gap-16">
         <div>
           <WriteOn
             className="lp-h2 text-[clamp(2rem,3.6vw,2.75rem)]"
-            text="Publish it, send the link"
+            text="Write a newsletter about your week"
           />
           <p className="lp-prose mt-5 max-w-sm">
-            Turn a write-up into a newsletter and make it public. Anyone with
-            the link can read it without creating an account.
+            A newsletter is a longer post that isn&apos;t tied to one trade,
+            like a weekly recap or your plan for next week. Keep it to
+            yourself, or share it with a public link.
           </p>
         </div>
 
-        <div ref={ref} className="relative md:pb-14" aria-hidden inert>
-          {/* NewsletterCard */}
-          <div className="flex w-full max-w-sm flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-(--shadow-card)">
+        <div
+          ref={ref}
+          className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6 lg:justify-end"
+          aria-hidden
+          inert
+        >
+          <div className="flex w-full max-w-80 shrink-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-(--shadow-card)">
             <div
               ref={coverRef}
               className="relative aspect-video w-full overflow-hidden border-b border-border-muted bg-surface-alt"
@@ -63,13 +68,9 @@ export default function PublishMoment() {
                 continuation if the range breaks cleanly.
               </p>
             </div>
-            <div className="flex items-center gap-3 px-4 pb-3.5 pt-2.5 text-xs text-muted-fg">
-              <span className="[font-variant-numeric:tabular-nums]">
-                Nov 21
-              </span>
-              <span className="[font-variant-numeric:tabular-nums]">
-                6 min read
-              </span>
+            <div className="flex h-10 items-center gap-3 px-4 pb-1 text-xs text-muted-fg [font-variant-numeric:tabular-nums]">
+              <span>Nov 21</span>
+              <span>6 min read</span>
               <AnimatePresence>
                 {isPublic && (
                   <motion.span
@@ -77,7 +78,7 @@ export default function PublishMoment() {
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.3, ease: EXPO }}
-                    className="ml-auto inline-flex items-center gap-1 font-medium text-muted-fg"
+                    className="ml-auto inline-flex items-center gap-1 font-medium"
                   >
                     <Globe size={12} className="text-accent" />
                     Public
@@ -87,14 +88,13 @@ export default function PublishMoment() {
             </div>
           </div>
 
-          {/* Share panel from NewsletterShareButton */}
-          <div className="mt-4 w-full max-w-80 rounded-xl border border-border bg-surface-overlay shadow-(--shadow-lg) md:absolute md:bottom-0 md:right-0 md:mt-0">
+          <div className="panel glass-menu w-full max-w-80 shrink-0 rounded-xl border border-border elevated-lg sm:mt-16 sm:w-72">
             <div className="flex items-start justify-between gap-4 p-4">
               <div className="min-w-0">
                 <p className="text-sm font-medium text-foreground">
                   Share to web
                 </p>
-                <p className="mt-1 text-[13px] leading-snug text-muted-fg">
+                <p className="mt-1 min-h-[2lh] text-[13px] leading-snug text-muted-fg">
                   {isPublic
                     ? "Anyone with the link can read it. Not listed in search."
                     : "Only you can see this newsletter."}
@@ -116,37 +116,29 @@ export default function PublishMoment() {
                 />
               </span>
             </div>
-            <AnimatePresence initial={false}>
-              {showLink && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.4, ease: EXPO }}
-                  className="overflow-hidden"
-                >
-                  <div className="border-t border-border-muted p-3">
-                    <div className="flex items-center gap-2">
-                      <span className="min-w-0 flex-1 truncate rounded-md border border-border bg-(--field-bg) px-2.5 py-1.5 font-mono text-xs text-muted-fg">
-                        tradejournal.app/n/8f2a91e
-                      </span>
-                      <span className="btn btn-sm btn-muted w-21 shrink-0">
-                        {copied ? (
-                          <Check size={13} className="text-accent" />
-                        ) : (
-                          <Copy size={13} />
-                        )}
-                        {copied ? "Copied" : "Copy"}
-                      </span>
-                    </div>
-                    <span className="mt-2.5 inline-flex items-center gap-1 text-[13px] text-muted-fg">
-                      Open public page
-                      <ArrowUpRight size={13} />
-                    </span>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <div
+              className={`border-t border-border-muted p-3 transition-opacity duration-300 ease-(--ease) ${
+                showLink ? "opacity-100" : "opacity-30"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <span className="min-w-0 flex-1 truncate rounded-md border border-border bg-(--field-bg) px-2.5 py-1.5 font-mono text-xs text-muted-fg">
+                  {APP_NAME.toLowerCase()}.app/n/8f2a91e
+                </span>
+                <span className="btn btn-sm btn-muted w-24 shrink-0 [&_svg]:shrink-0">
+                  {copied ? (
+                    <Check size={13} className="text-accent" />
+                  ) : (
+                    <Copy size={13} />
+                  )}
+                  {copied ? "Copied" : "Copy"}
+                </span>
+              </div>
+              <span className="mt-2.5 inline-flex items-center gap-1 text-[13px] text-muted-fg">
+                Open public page
+                <ArrowUpRight size={13} />
+              </span>
+            </div>
           </div>
         </div>
       </div>

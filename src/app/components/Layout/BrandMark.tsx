@@ -1,8 +1,7 @@
 import { useId } from "react";
 import { APP_NAME } from "@/lib/constants/app";
 
-// A sheet of paper with one diagonal tear near the top. The tear is masked out
-// (transparent), so the logo works on any background. It uses the text color.
+// The tear is masked out, so the logo works on any background.
 export function BrandGlyph({ size = 24 }: { size?: number }) {
   const maskId = useId();
   return (
@@ -32,8 +31,7 @@ export function BrandGlyph({ size = 24 }: { size?: number }) {
   );
 }
 
-// `quiet` is the smaller grey version used inside the app, so it doesn't
-// stand out more than the sidebar icons.
+// `quiet` is the smaller version used inside the app.
 export default function BrandMark({
   size = 24,
   showName = true,
@@ -48,16 +46,16 @@ export default function BrandMark({
   return (
     <span
       className={`flex items-center select-none ${
-        quiet ? "gap-2 text-muted-fg" : "gap-2.5 text-foreground"
+        quiet ? "gap-2 text-foreground" : "gap-2.5 text-foreground"
       }`}
     >
       <BrandGlyph size={quiet ? 20 : size} />
       {showName && (
         <span
-          className={`tracking-tight whitespace-nowrap ${
+          className={`whitespace-nowrap ${
             quiet
               ? "text-sm font-medium text-foreground"
-              : "text-[15px] font-semibold"
+              : "tracking-tight text-[15px] font-semibold"
           } ${nameClassName}`}
         >
           {APP_NAME}

@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 
 const TOP_ZONE = 80; // near the top, the nav is always visible
 const DELTA = 8; // ignore trackpad micro-movements
+const SOLID_AFTER = 8; // px scrolled before the bar gets its glass and border
 
 export function useHeadroom(enabled: boolean) {
   const [hidden, setHidden] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     if (!enabled) return;
@@ -16,6 +18,7 @@ export function useHeadroom(enabled: boolean) {
 
     function update() {
       const y = window.scrollY;
+      setScrolled(y > SOLID_AFTER);
       if (y < TOP_ZONE) {
         setHidden(false);
       } else if (Math.abs(y - lastY) > DELTA) {
@@ -32,9 +35,11 @@ export function useHeadroom(enabled: boolean) {
       requestAnimationFrame(update);
     }
 
+    // Covers a reload in the middle of the page.
+    requestAnimationFrame(update);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [enabled]);
 
-  return enabled && hidden; // true when the nav should be hidden
+  return { hidden: enabled && hidden, scrolled: !enabled || scrolled };
 }

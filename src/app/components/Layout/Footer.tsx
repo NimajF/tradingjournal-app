@@ -1,51 +1,55 @@
 import Link from "next/link";
+import { ArrowUp } from "lucide-react";
 import { footerLinks } from "@/lib/data/navigation";
 import { APP_NAME } from "@/lib/constants/app";
 import BrandMark from "./BrandMark";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-border bg-surface">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12">
-        <div className="flex flex-col gap-8 sm:flex-row sm:justify-between">
-          {/* Brand */}
+    <footer className="border-t border-border-muted">
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <div className="grid gap-10 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-16">
           <div>
-            <div className="mb-3">
-              <BrandMark />
-            </div>
-            <p className="text-sm text-muted-fg leading-relaxed max-w-64">
-              A private workspace for logging trades and writing the
-              analysis behind them.
+            <BrandMark />
+            <p className="mt-3 max-w-64 text-[13px] leading-relaxed text-muted-fg">
+              A trading journal for logging trades and writing about them
             </p>
           </div>
 
-          {/* Link columns */}
-          {Object.entries(footerLinks).map(([section, items]) => (
-            <div key={section}>
-              <p className="text-sm font-medium text-foreground mb-3">
-                {section}
-              </p>
-              <ul className="space-y-2">
-                {items.map((item) => (
-                  <li key={item.label}>
-                    <Link
-                      href={item.href}
-                      className="text-sm text-muted-fg hover:text-foreground transition-colors duration-150"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-16 gap-y-8">
+            {Object.entries(footerLinks).map(([section, items]) => (
+              <div key={section}>
+                <p className="text-[13px] font-medium text-foreground">
+                  {section}
+                </p>
+                <ul className="mt-4 grid gap-3">
+                  {items.map((item) => (
+                    <li key={item.label}>
+                      <Link
+                        href={item.href}
+                        className="text-[13px] text-muted-fg transition-colors duration-150 hover:text-foreground"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
         </div>
 
-        {/* Bottom bar */}
-        <div className="mt-10 pt-6 border-t border-border-muted flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <p className="text-xs text-subtle-fg">
-            &copy; {new Date().getFullYear()} {APP_NAME}. Free to use, always.
+        <div className="mt-10 flex items-center justify-between gap-4 border-t border-border-muted pt-6 text-xs text-subtle-fg">
+          <p>
+            &copy; {new Date().getFullYear()} {APP_NAME}
           </p>
+          <a
+            href="#"
+            className="inline-flex items-center gap-1.5 transition-colors duration-150 hover:text-foreground"
+          >
+            Back to top
+            <ArrowUp size={12} strokeWidth={1.75} aria-hidden />
+          </a>
         </div>
       </div>
     </footer>

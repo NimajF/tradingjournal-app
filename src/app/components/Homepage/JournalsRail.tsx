@@ -8,7 +8,6 @@ import { DeckCard, WriteOn, useDeck } from "./motion";
 export default function JournalsRail() {
   const { ref, active } = useAmbient<HTMLDivElement>();
   const { ref: deckRef, offsets, progress } = useDeck(DEMO_JOURNALS.length);
-  // Each beat, the next journal in line gets a trade.
   const [beat, setBeat] = useState(0);
 
   useEffect(() => {
@@ -24,17 +23,16 @@ export default function JournalsRail() {
   });
 
   return (
-    <section className="py-24 sm:py-32">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+    <section id="journals" className="scroll-mt-14 py-20 sm:py-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid gap-5 md:grid-cols-2 md:items-end md:gap-16">
-          <WriteOn className="lp-h2 text-[clamp(2rem,3.6vw,2.75rem)]" text="Keep every strategy in its own journal" />
+          <WriteOn className="lp-h2 text-[clamp(2rem,3.6vw,2.75rem)]" text="One journal per strategy" />
           <p className="lp-prose md:pb-1.5">
-            One for day trades, one for swing setups, one for backtests. Or
-            keep everything in a single journal.
+            Day trades in one, swings in another, backtests in a third. Or put
+            everything in a single journal. Your call.
           </p>
         </div>
 
-        {/* Horizontal scroll on phones, grid from sm up. */}
         <div ref={ref} aria-hidden inert className="mt-14">
           <div
             ref={deckRef}

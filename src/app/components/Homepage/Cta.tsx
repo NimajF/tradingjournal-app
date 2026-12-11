@@ -2,13 +2,12 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { WriteOn } from "./motion";
 
-// Final CTA, made to look like a new empty entry in the editor.
 export default function Cta() {
   return (
-    <section className="py-24 sm:py-32">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+    <section className="py-20 sm:py-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="lp-window">
-          <div className="lp-pane">
+          <div>
             <div aria-hidden className="flex h-11 items-center gap-1.5 border-b border-border px-5 text-[12.5px] text-muted-fg">
               Journals
               <ChevronRight size={12} className="text-subtle-fg" />
@@ -26,7 +25,7 @@ export default function Cta() {
                 </div>
                 <WriteOn
                   className="lp-h2 mt-3 text-[clamp(2.25rem,4.4vw,3.5rem)]"
-                  text="Start the record today"
+                  text="Start with your next trade"
                   keepCaret
                 />
                 <p aria-hidden className="mt-4 text-[17px] leading-[1.72] text-subtle-fg">
@@ -36,10 +35,11 @@ export default function Cta() {
 
               <div>
                 <p className="lp-prose">
-                  It&apos;s free, and you don&apos;t need a card to sign up.
+                  Create an account and you can log your first trade right
+                  away.
                 </p>
-                <Link href="/register" className="btn btn-primary btn-deep btn-lg mt-6">
-                  Get Started
+                <Link href="/register" className="btn btn-primary btn-cta mt-6">
+                  Start your journal
                 </Link>
               </div>
             </div>

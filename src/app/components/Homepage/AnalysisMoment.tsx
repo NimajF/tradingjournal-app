@@ -21,7 +21,6 @@ import { TiltIn, WriteOn, useSeen } from "./motion";
 
 const EXPO = [0.16, 1, 0.3, 1] as const;
 
-// Loop steps. Select the text, open the menu, apply bold, close it, pause.
 const BEATS = 7;
 
 export default function AnalysisMoment() {
@@ -41,24 +40,23 @@ export default function AnalysisMoment() {
   const bold = beat >= 3;
 
   return (
-    <section className="py-24 sm:py-32">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+    <section id="trades" className="scroll-mt-14 py-20 sm:py-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid gap-5 md:grid-cols-2 md:items-end md:gap-16">
           <WriteOn
             className="lp-h2 text-[clamp(2rem,3.6vw,2.75rem)]"
-            text="Write the reasoning while it's still fresh"
+            text="Every trade gets its own page"
           />
           <p className="lp-prose md:pb-1.5">
-            Every trade gets its own page, with formatted text and screenshots
-            next to the P&amp;L. Months later, you&apos;ll know why you took it,
-            not only how it ended.
+            Entry, exit and P&amp;L go at the top. Below that you write what
+            you saw and paste your chart, with headings, bold and highlights
+            if you want them.
           </p>
         </div>
 
-        {/* Trade page mockup */}
         <TiltIn className="mt-14">
           <div ref={ref} className="lp-window" aria-hidden inert>
-            <div className="lp-pane">
+            <div>
               <div className="flex h-11 items-center gap-1.5 border-b border-border px-5 text-[12.5px] text-muted-fg">
                 Journals
                 <ChevronRight size={12} className="text-subtle-fg" />
@@ -67,7 +65,7 @@ export default function AnalysisMoment() {
                 <span className="font-medium text-foreground">AAPL</span>
               </div>
 
-              <div className="mx-auto max-w-184 px-5 pb-9 pt-7">
+              <div className="mx-auto max-w-200 px-5 pb-9 pt-7">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 text-xs text-muted-fg">
@@ -93,7 +91,7 @@ export default function AnalysisMoment() {
                 <h4 className="mb-2.5 mt-6 text-sm font-semibold text-foreground">
                   Details
                 </h4>
-                <div className="grid rounded-[10px] border border-border bg-surface px-4 py-0.5 sm:grid-cols-2 sm:gap-x-8">
+                <div className="grid border-y border-border-muted sm:grid-cols-2 sm:gap-x-8">
                   {[
                     [
                       ["Date", "Sep 11, 2026"],
@@ -134,8 +132,7 @@ export default function AnalysisMoment() {
                 <h4 className="mb-2.5 mt-6 text-sm font-semibold text-foreground">
                   Analysis
                 </h4>
-                {/* TradeAnalysisCard */}
-                <div className="rounded-xl border border-border bg-surface px-5 py-4.5">
+                <div>
                   <p className="text-[15px] leading-[1.7] text-foreground/90">
                     Broke the June high on heavy volume. Sized normally,
                     tightened the stop after the first hour and{" "}
@@ -157,7 +154,7 @@ export default function AnalysisMoment() {
                   </p>
                   <figure
                     ref={chartRef}
-                    className="mt-4 overflow-hidden rounded-lg border border-border bg-surface-inset"
+                    className="mt-4 overflow-hidden rounded-lg border border-border-muted bg-surface-inset"
                   >
                     <CandleChart
                       className="block h-32 w-full sm:h-36"
@@ -174,7 +171,6 @@ export default function AnalysisMoment() {
   );
 }
 
-// Copy of the RichTextEditor bubble menu, shown over the selected text.
 function BubbleMenu({ boldOn }: { boldOn: boolean }) {
   const btn = (on: boolean) =>
     `rounded p-1 ${on ? "bg-surface-alt text-foreground" : "text-subtle-fg"}`;

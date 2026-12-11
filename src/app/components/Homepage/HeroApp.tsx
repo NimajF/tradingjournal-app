@@ -1,29 +1,33 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { ChevronRight, Star } from "lucide-react";
-import SymbolIcon from "@/app/components/SymbolIcon";
-import TradePositionBadge from "@/app/components/TradePositionBadge";
-import TradeResultBadge from "@/app/components/TradeResultBadge";
-import CalendarTradeCard from "@/app/(protected)/journals/_components/CalendarTradeCard";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  FRIDAY,
-  WEEK,
-  asTrade,
-  fmtDate,
-  money,
-  useAmbient,
-  type DemoTrade,
-} from "./demo";
+  ArrowDown,
+  ArrowUp,
+  ChevronRight,
+  Newspaper,
+  Notebook,
+  Plus,
+  Settings,
+} from "lucide-react";
+import SymbolIcon from "@/app/components/SymbolIcon";
+import { BrandGlyph } from "@/app/components/Layout/BrandMark";
+import { rise } from "./rise";
+import { FRIDAY, WEEK, money, useAmbient, type DemoTrade } from "./demo";
 
 const EXPO = [0.16, 1, 0.3, 1] as const;
-// On phones the table hides Date and Side, same as in the app.
+const ROW = 40;
 const COLS =
-  "grid grid-cols-[minmax(0,1fr)_6rem_4rem] items-center gap-2 px-4 sm:grid-cols-[7.25rem_minmax(0,1fr)_5.25rem_6rem_4rem]";
+  "grid grid-cols-[minmax(0,1fr)_5.5rem] items-center gap-4 sm:grid-cols-[3.5rem_minmax(0,1fr)_5.5rem]";
 
-// Mockup of the journal page. Each round a Friday trade gets added to the
-// table, the stats and the calendar.
+const DAY = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+const fmtDay = (iso: string) => DAY.format(new Date(`${iso}T12:00:00Z`));
+
 export default function HeroApp() {
   const { ref, active } = useAmbient<HTMLDivElement>();
   const [tick, setTick] = useState(0);
@@ -34,147 +38,193 @@ export default function HeroApp() {
     return () => clearInterval(id);
   }, [active]);
 
-  // 4 steps per round. Empty, trade added (highlighted), normal, pause.
+  // 4 steps per round. The button gets pressed at the end of the empty step,
+  // then the trade lands highlighted, stays, and a pause.
   const phase = tick % 4;
   const friday: DemoTrade | null =
-    phase === 0 && tick > 0
-      ? null
-      : FRIDAY[Math.floor(tick / 4) % FRIDAY.length];
+    phase === 0 ? null : FRIDAY[Math.floor(tick / 4) % FRIDAY.length];
   const fresh = phase === 1;
+  const pressing = phase === 0 && active;
+  const p = useCountUp(0.7, 1100);
 
   const rows = friday ? [friday, ...WEEK] : WEEK;
   const trades = 142 + (friday ? 1 : 0);
   const wins = 82 + (friday?.result === "win" ? 1 : 0);
-  const losses = 60 + (friday?.result === "loss" ? 1 : 0);
   const pnl = 4210 + (friday?.profit ?? 0);
 
   return (
     <div ref={ref} className="relative" aria-hidden inert>
-      <div className="lp-window">
-        <div className="lp-pane">
-          <div className="flex h-11 items-center gap-1.5 border-b border-border px-5 text-[12.5px] text-muted-fg">
+      <div className="lp-app lp-rise-tilt flex" style={rise(0.15)}>
+        <Rail />
+
+        <div className="min-w-0 flex-1">
+          <div
+            className="lp-rise flex h-12 items-center gap-1.5 border-b border-border-muted pl-6 pr-3 text-[13px] text-muted-fg"
+            style={rise(0.45)}
+          >
             Journals
             <ChevronRight size={12} className="text-subtle-fg" />
             <span className="font-medium text-foreground">Day Trading</span>
+            <span
+              key={pressing ? `press-${tick}` : "idle"}
+              className={`btn btn-primary btn-xs ml-auto shrink-0 ${pressing ? "lp-press" : ""}`}
+            >
+              <Plus size={13} strokeWidth={2.5} />
+              Add trade
+            </span>
           </div>
 
-          <div className="px-5 pb-2 pt-5">
-            <div className="flex items-center gap-2">
-              <h3 className="text-[24px] font-[680] leading-tight tracking-[-0.034em] text-foreground">
-                Day Trading
-              </h3>
-              <span className="chip">Active</span>
-              <Star size={14} className="fill-accent text-accent" />
-            </div>
-            <p className="mt-1 text-[13px] text-muted-fg">
+          <div className="px-6 pt-6">
+            <p
+              className="lp-rise text-[1.875rem] font-semibold leading-[1.1] tracking-[-0.03em] text-foreground"
+              style={rise(0.5)}
+            >
+              Day Trading
+            </p>
+            <p
+              className="lp-rise mt-1 text-[13px] text-muted-fg"
+              style={rise(0.55)}
+            >
               Intraday setups on US equities. Three trades a session, max.
             </p>
 
-            {/* StatsSection */}
-            <dl className="mt-4 grid grid-cols-3 rounded-2xl border border-border bg-surface">
-              <div className="px-3.5 py-3 sm:px-4.5 sm:py-3.5">
-                <dt className="text-[12px] text-muted-fg">Trades</dt>
-                <dd className="mt-1.5 flex items-baseline gap-2">
-                  <Num
-                    value={trades}
-                    className="text-lg sm:text-[21px] font-semibold tracking-tight text-foreground"
-                  />
-                  <span className="hidden text-[12px] text-muted-fg sm:inline">
-                    this year
-                  </span>
-                </dd>
-              </div>
-              <div className="border-l border-border-muted px-3.5 py-3 sm:px-4.5 sm:py-3.5">
-                <dt className="text-[12px] text-muted-fg">Win rate</dt>
-                <dd className="mt-1.5 flex items-baseline gap-2">
-                  <span className="text-lg sm:text-[21px] font-semibold tracking-tight text-foreground [font-variant-numeric:tabular-nums]">
-                    <Num value={Math.round((wins / trades) * 100)} />
-                    <span className="figure-affix">%</span>
-                  </span>
-                  <span className="hidden text-[12px] [font-variant-numeric:tabular-nums] text-muted-fg sm:inline">
-                    <span className="text-profit">{wins}W</span> ·{" "}
-                    <span className="text-loss">{losses}L</span>
-                  </span>
-                </dd>
-              </div>
-              <div className="border-l border-border-muted px-3.5 py-3 sm:px-4.5 sm:py-3.5">
-                <dt className="text-[12px] text-muted-fg">Net P&amp;L</dt>
-                <dd className="mt-1.5 text-lg sm:text-[21px] font-semibold tracking-tight text-foreground [font-variant-numeric:tabular-nums]">
-                  <span className="text-profit">+</span>
-                  <span className="figure-affix">$</span>
-                  <Num value={pnl} format={(n) => n.toLocaleString("en-US")} />
-                  <span className="figure-affix">.00</span>
-                </dd>
-              </div>
+            <dl className="lp-rise mt-6 flex gap-10" style={rise(0.62)}>
+              <Figure label="Trades">
+                <Fig value={trades} p={p} />
+              </Figure>
+              <Figure label="Win rate">
+                <Fig value={Math.round((wins / trades) * 100)} p={p} />
+                <span className="figure-affix ml-px">%</span>
+              </Figure>
+              <Figure label="Net P&L">
+                <span className="text-profit">+</span>
+                <span className="figure-affix">$</span>
+                <Fig
+                  value={pnl}
+                  p={p}
+                  format={(n) => n.toLocaleString("en-US")}
+                />
+                <span className="figure-affix">.00</span>
+              </Figure>
             </dl>
+          </div>
 
-            {/* Trades table */}
-            <div className="mt-3 overflow-hidden rounded-2xl border border-border bg-surface">
-              <div className="flex h-11 items-center gap-2 border-b border-border-muted px-4 text-[13px] font-semibold text-foreground">
-                Trades
-                <span className="chip font-mono tabular-nums">{trades}</span>
-              </div>
-              <div
-                className={`${COLS} h-9 border-b border-border-muted text-[12px] font-medium text-muted-fg`}
-              >
-                <span className="hidden sm:block">Date</span>
-                <span>Symbol</span>
-                <span className="hidden sm:block">Side</span>
-                <span className="text-right">P&amp;L</span>
-                <span className="text-right">Result</span>
-              </div>
-              <div className="lp-fade-bottom h-48 overflow-hidden">
-                <AnimatePresence initial={false}>
-                  {rows.map((t, i) => (
-                    <motion.div
-                      key={t.id}
-                      layout
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 48 }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.5, ease: EXPO }}
-                      className={`${COLS} overflow-hidden transition-colors duration-700 ${
-                        t === friday && fresh
-                          ? "bg-selected"
-                          : i % 2
-                            ? "bg-[color-mix(in_srgb,var(--foreground)_2.5%,transparent)]"
-                            : ""
-                      }`}
-                    >
-                      <span className="hidden font-mono text-[12.5px] tabular-nums text-muted-fg sm:block">
-                        {fmtDate(t.date)}
-                      </span>
-                      <span className="inline-flex min-w-0 items-center gap-1.5 text-[13px] font-medium text-foreground">
-                        <SymbolIcon symbol={t.symbol} size={15} />
+          <div className="mt-6 border-t border-border-muted px-3 pb-14 pt-2">
+            <div className="overflow-hidden" style={{ height: ROW * 4 }}>
+              <AnimatePresence initial={false}>
+                {rows.map((t) => (
+                  <motion.div
+                    key={t.id}
+                    layout
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: ROW }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.5, ease: EXPO }}
+                    // Backwards fill only, so no transform stays on during the layout animation.
+                    style={
+                      t === friday
+                        ? undefined
+                        : {
+                            ...rise(0.8 + WEEK.indexOf(t) * 0.06),
+                            animationFillMode: "backwards",
+                          }
+                    }
+                    className={`${COLS} ${t === friday ? "" : "lp-rise"} overflow-hidden rounded-sm px-3 transition-colors duration-700 ${
+                      t === friday && fresh ? "bg-selected" : ""
+                    }`}
+                  >
+                    <span className="hidden text-[13px] text-subtle-fg [font-variant-numeric:tabular-nums] sm:block">
+                      {fmtDay(t.date)}
+                    </span>
+                    <span className="flex min-w-0 items-center gap-2.5 text-[13px]">
+                      <SymbolIcon symbol={t.symbol} size={16} />
+                      <span className="truncate font-medium text-foreground">
                         {t.symbol}
                       </span>
-                      <span className="hidden sm:block">
-                        <TradePositionBadge position={t.direction} />
+                      <span className="inline-flex items-center gap-1 text-muted-fg">
+                        {t.direction === "long" ? (
+                          <ArrowUp
+                            size={12}
+                            strokeWidth={2}
+                            className="text-subtle-fg"
+                          />
+                        ) : (
+                          <ArrowDown
+                            size={12}
+                            strokeWidth={2}
+                            className="text-subtle-fg"
+                          />
+                        )}
+                        {t.direction === "long" ? "Long" : "Short"}
                       </span>
-                      <span
-                        className={`text-right font-mono text-[13px] font-medium tabular-nums ${t.profit >= 0 ? "text-profit" : "text-loss"}`}
-                      >
-                        {money(t.profit)}
-                      </span>
-                      <span className="text-right">
-                        <TradeResultBadge result={t.result} />
-                      </span>
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
-              </div>
+                    </span>
+                    <span
+                      className={`text-right font-mono text-[13px] tabular-nums ${t.profit >= 0 ? "text-profit" : "text-loss"}`}
+                    >
+                      {money(t.profit)}
+                    </span>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
             </div>
           </div>
         </div>
       </div>
 
-      <HeroCalendar friday={friday} />
+      <Week friday={friday} />
     </div>
   );
 }
 
-// One week of the calendar view, using the real CalendarTradeCard.
-function HeroCalendar({ friday }: { friday: DemoTrade | null }) {
+function Rail() {
+  const items = [
+    { Icon: Notebook, on: true },
+    { Icon: Newspaper, on: false },
+    { Icon: Settings, on: false },
+  ];
+  return (
+    <div className="hidden w-13 shrink-0 flex-col items-center border-r border-border-muted sm:flex">
+      <span
+        className="lp-rise flex h-12 items-center text-foreground"
+        style={rise(0.35)}
+      >
+        <BrandGlyph size={18} />
+      </span>
+      <div className="mt-2 flex flex-col gap-1">
+        {items.map(({ Icon, on }, i) => (
+          <span
+            key={i}
+            style={rise(0.4 + i * 0.05)}
+            className={`lp-rise flex size-8 items-center justify-center rounded-sm ${
+              on ? "bg-selected text-foreground" : "text-subtle-fg"
+            }`}
+          >
+            <Icon size={16} strokeWidth={1.5} />
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Figure({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <dt className="text-[12px] text-muted-fg">{label}</dt>
+      <dd className="mt-1 text-[1.375rem] font-semibold leading-none tracking-tight text-foreground [font-variant-numeric:tabular-nums]">
+        {children}
+      </dd>
+    </div>
+  );
+}
+
+function Week({ friday }: { friday: DemoTrade | null }) {
   const days = [
     { dow: "Mon", n: 7, t: WEEK[3] },
     { dow: "Tue", n: 8, t: WEEK[2] },
@@ -182,45 +232,64 @@ function HeroCalendar({ friday }: { friday: DemoTrade | null }) {
     { dow: "Thu", n: 10, t: WEEK[0] },
     { dow: "Fri", n: 11, t: friday, today: true },
   ];
+  const total = days.reduce((s, d) => s + (d.t?.profit ?? 0), 0);
+
   return (
-    <div className="absolute -bottom-28 -left-14 hidden w-xl overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_30px_60px_-24px_rgb(0_0_0/0.8)] lg:block">
-      <p className="flex h-11 items-baseline gap-1.5 px-4 text-[14px] leading-11 text-foreground">
-        <span className="font-semibold">September</span>
-        <span className="text-muted-fg">2026</span>
-      </p>
-      <div className="grid grid-cols-5 border-t border-border-muted">
-        {days.map((d) => (
-          <span
-            key={d.dow}
-            className="border-b border-border-muted px-2.5 py-2 text-[11.5px] text-subtle-fg"
-          >
-            {d.dow}
-          </span>
-        ))}
+    <div
+      style={rise(1.0)}
+      className="lp-week lp-rise-float absolute -bottom-20 -left-10 hidden w-104 lg:block"
+    >
+      <div className="flex h-9 items-center justify-between px-2.5">
+        <span className="text-[13px] font-medium text-foreground">
+          Week of Sep 7
+        </span>
+        <span
+          className={`font-mono text-[12px] tabular-nums ${total >= 0 ? "text-profit" : "text-loss"}`}
+        >
+          <Num value={total} format={money} />
+        </span>
+      </div>
+      <div className="grid grid-cols-5 gap-1">
         {days.map((d) => (
           <div
             key={d.n}
-            className="flex min-h-24 min-w-0 flex-col gap-1 border-r border-border-muted p-1.5 last:border-r-0"
+            className="lp-day flex h-20 min-w-0 flex-col px-2 py-2"
           >
-            <span
-              className={`inline-flex h-5.5 min-w-5.5 items-center justify-center self-start rounded-full px-1.5 text-[11.5px] tabular-nums ${
-                d.today
-                  ? "bg-accent font-semibold text-accent-fg"
-                  : "font-medium text-muted-fg"
-              }`}
-            >
-              {d.n}
+            <span className="flex items-center justify-between text-[11px] text-subtle-fg">
+              {d.dow}
+              <span
+                className={`inline-flex size-4.5 items-center justify-center rounded-full [font-variant-numeric:tabular-nums] ${
+                  d.today ? "bg-accent font-medium text-accent-fg" : ""
+                }`}
+              >
+                {d.n}
+              </span>
             </span>
             <AnimatePresence mode="popLayout" initial={false}>
               {d.t && (
                 <motion.div
                   key={d.t.id}
-                  initial={{ opacity: 0, y: -8, scale: 0.92 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
                   transition={{ duration: 0.45, ease: EXPO }}
+                  className="mt-auto"
                 >
-                  <CalendarTradeCard trade={asTrade(d.t)} />
+                  <div
+                    className={d.today ? undefined : "lp-rise"}
+                    style={
+                      d.today ? undefined : rise(1.3 + (d.n - 7) * 0.08, -6)
+                    }
+                  >
+                    <p className="truncate text-[12px] font-medium text-foreground">
+                      {d.t.symbol}
+                    </p>
+                    <p
+                      className={`font-mono text-[11px] tabular-nums ${d.t.profit >= 0 ? "text-profit" : "text-loss"}`}
+                    >
+                      {money(d.t.profit)}
+                    </p>
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -231,20 +300,15 @@ function HeroCalendar({ friday }: { friday: DemoTrade | null }) {
   );
 }
 
-// Number that animates up/down when it changes.
 function Num({
   value,
-  className,
   format = String,
 }: {
   value: number;
-  className?: string;
   format?: (n: number) => string;
 }) {
   return (
-    <span
-      className={`relative inline-flex overflow-hidden [font-variant-numeric:tabular-nums] ${className ?? ""}`}
-    >
+    <span className="relative inline-flex overflow-hidden align-bottom">
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={value}
@@ -258,4 +322,41 @@ function Num({
       </AnimatePresence>
     </span>
   );
+}
+
+function Fig({
+  value,
+  p,
+  format = String,
+}: {
+  value: number;
+  p: number;
+  format?: (n: number) => string;
+}) {
+  if (p < 1) return <span>{format(Math.round(value * p))}</span>;
+  return <Num value={value} format={format} />;
+}
+
+// Eased 0 to 1, starting `delay` seconds after the first paint, same clock
+// as the CSS entrance. With reduced motion it's 1 right away.
+function useCountUp(delay: number, duration: number) {
+  const reduced = useReducedMotion();
+  const [p, setP] = useState(0);
+
+  useEffect(() => {
+    if (reduced) return;
+    const paint =
+      performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? 0;
+    const start = Math.max(performance.now(), paint + delay * 1000);
+    let raf = 0;
+    const step = (now: number) => {
+      const k = Math.min(1, Math.max(0, (now - start) / duration));
+      setP(1 - Math.pow(1 - k, 3));
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [reduced, delay, duration]);
+
+  return reduced ? 1 : p;
 }

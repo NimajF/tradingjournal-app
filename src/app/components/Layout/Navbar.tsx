@@ -19,12 +19,13 @@ export default function Navbar({
   onMenuClick,
   autoHide = false,
 }: NavbarProps) {
-  const hidden = useHeadroom(autoHide);
+  const { hidden, scrolled } = useHeadroom(autoHide);
 
   return (
     <header
       inert={hidden}
-      className={`sticky top-0 z-50 border-b border-border-muted glass-bar transition-[opacity,translate] duration-200 motion-reduce:transition-none ${
+      data-clear={scrolled ? undefined : ""}
+      className={`sticky top-0 z-50 border-b border-border-muted glass-bar transition-[opacity,translate,border-color] duration-200 data-clear:border-transparent motion-reduce:transition-none ${
         hidden
           ? "-translate-y-full opacity-0 pointer-events-none has-aria-expanded:translate-y-0 has-aria-expanded:opacity-100 has-aria-expanded:pointer-events-auto"
           : ""
@@ -44,7 +45,10 @@ export default function Navbar({
             </div>
           )}
 
-          <Link href="/" className="rounded-md">
+          <Link
+            href="/"
+            className="rounded-md [&_svg]:transition-[rotate] [&_svg]:duration-300 [&_svg]:ease-out hover:[&_svg]:-rotate-8 motion-reduce:[&_svg]:transition-none"
+          >
             <BrandMark nameClassName="hidden sm:block" />
           </Link>
         </div>
@@ -67,7 +71,7 @@ export default function Navbar({
             <div className="flex items-center gap-1">
               <Link
                 href="/journals"
-                className="rounded-md px-2 py-1.5 text-sm text-muted-fg transition-colors duration-150 hover:bg-hover hover:text-foreground"
+                className="mr-1 rounded-md px-2 py-1.5 text-sm text-foreground/75 transition-colors duration-150 hover:text-foreground"
               >
                 My Workspace
               </Link>
@@ -79,14 +83,14 @@ export default function Navbar({
             </div>
           ) : (
             <>
-              <Link href="/login" className="btn btn-muted btn-sm">
-                Sign in
+              <Link href="/login" className="btn btn-ghost btn-sm">
+                Log in
               </Link>
               <Link
                 href="/register"
-                className="btn btn-primary btn-deep btn-sm ml-1"
+                className="btn btn-primary btn-sm btn-cta ml-1"
               >
-                Get Started
+                Sign up
               </Link>
             </>
           )}

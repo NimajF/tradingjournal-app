@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Saved copy of an older landing, not part of the build.
+    "_landing-backup/**",
   ]),
 ]);
 

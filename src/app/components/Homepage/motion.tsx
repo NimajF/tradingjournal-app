@@ -1,14 +1,12 @@
 "use client";
 
-// Scroll animations for the landing. With reduced motion everything just
-// shows its final state.
+// With reduced motion everything just shows its final state.
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useInView, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
 
 const SPRING = { stiffness: 140, damping: 26, mass: 0.5 };
 
-// Writes the heading word by word with a caret, once it comes into view.
 export function WriteOn({
   text,
   className,
@@ -62,16 +60,15 @@ export function WriteOn({
   );
 }
 
-// The mockup window tilts up into place as you scroll to it.
 export function TiltIn({ children, className }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 0.3"] });
   const p = useSpring(scrollYProgress, SPRING);
-  const rotateX = useTransform(p, [0, 1], [18, 0]);
-  const scale = useTransform(p, [0, 1], [0.93, 1]);
-  const y = useTransform(p, [0, 1], [56, 0]);
-  const opacity = useTransform(p, [0, 0.6], [0.35, 1]);
+  const rotateX = useTransform(p, [0, 1], [10, 0]);
+  const scale = useTransform(p, [0, 1], [0.96, 1]);
+  const y = useTransform(p, [0, 1], [40, 0]);
+  const opacity = useTransform(p, [0, 0.6], [0.5, 1]);
 
   return (
     <motion.div
@@ -84,7 +81,6 @@ export function TiltIn({ children, className }: { children: ReactNode; className
   );
 }
 
-// Each word goes from faded to full opacity as you scroll through the text.
 export function LitStatement({ text, className }: { text: string; className?: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
   const reduced = useReducedMotion();
@@ -121,7 +117,6 @@ export function Rule() {
   return <hr ref={ref} className="lp-rule" data-open={inView ? "" : undefined} />;
 }
 
-// True once the element has been on screen, for things that animate only once.
 export function useSeen<T extends Element>(amount = 0.45) {
   const ref = useRef<T>(null);
   const inView = useInView(ref, { once: true, amount });
@@ -129,7 +124,6 @@ export function useSeen<T extends Element>(amount = 0.45) {
   return { ref, seen: inView || !!reduced };
 }
 
-// Cards start stacked on the first one and spread to their grid spots on scroll.
 // Offsets come from the real layout. On phones there is no animation.
 export function useDeck(count: number) {
   const ref = useRef<HTMLDivElement>(null);
