@@ -3,7 +3,9 @@
 import { useActionState } from "react";
 import { signIn } from "@/app/actions/auth";
 import Link from "next/link";
+import PasswordInput from "@/app/(auth)/PasswordInput";
 import { Loader2 } from "lucide-react";
+import { APP_NAME } from "@/lib/constants/app";
 
 const LABEL = "text-[13px] font-medium text-foreground";
 const INPUT =
@@ -23,8 +25,7 @@ export default function LoginPage() {
 
   return (
     <div className="auth-enter w-full max-w-sm">
-      <h1 className="text-[1.875rem] text-foreground">Welcome back</h1>
-      <p className="mt-1 text-sm text-muted-fg">Sign in to your journal.</p>
+      <h1 className="text-[1.875rem] text-foreground">Log in to {APP_NAME}</h1>
 
       <form action={submitAction} className="mt-8 flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
@@ -36,6 +37,7 @@ export default function LoginPage() {
             name="email"
             type="email"
             required
+            autoFocus
             autoComplete="email"
             className={INPUT}
             placeholder="you@example.com"
@@ -46,10 +48,9 @@ export default function LoginPage() {
           <label htmlFor="password" className={LABEL}>
             Password
           </label>
-          <input
+          <PasswordInput
             id="password"
             name="password"
-            type="password"
             required
             autoComplete="current-password"
             className={INPUT}
@@ -66,16 +67,21 @@ export default function LoginPage() {
           type="submit"
           disabled={isPending}
           aria-busy={isPending}
-          className="btn btn-primary btn-deep btn-lg mt-1 w-full"
+          className="btn btn-primary btn-cta btn-lg mt-1 w-full"
         >
-          {isPending && <Loader2 size={15} className="animate-spin" aria-hidden />}
-          {isPending ? "Signing in…" : "Sign in"}
+          {isPending && (
+            <Loader2 size={15} className="animate-spin" aria-hidden />
+          )}
+          {isPending ? "Logging in…" : "Log in"}
         </button>
       </form>
 
       <p className="mt-8 text-center text-sm text-muted-fg">
         Don&apos;t have an account?{" "}
-        <Link href="/register" className="font-medium text-foreground transition-colors duration-(--dur-2) ease-(--ease) hover:text-accent">
+        <Link
+          href="/register"
+          className="font-medium text-foreground transition-colors duration-(--dur-2) ease-(--ease) hover:text-accent"
+        >
           Sign up
         </Link>
       </p>

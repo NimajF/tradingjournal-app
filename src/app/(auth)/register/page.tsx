@@ -8,6 +8,7 @@ import {
   validateUsername,
 } from "@/lib/validations/validations";
 import Link from "next/link";
+import PasswordInput from "@/app/(auth)/PasswordInput";
 import { Loader2 } from "lucide-react";
 import WorkspacePreview from "./WorkspacePreview";
 
@@ -43,12 +44,11 @@ export default function RegisterPage() {
   }, null);
 
   return (
-    // Form on the left, preview on the right. On phones only the form.
     <div className="grid w-full max-w-5xl items-center gap-16 lg:grid-cols-[24rem_minmax(0,1fr)]">
       <div className="auth-enter mx-auto w-full max-w-sm lg:mx-0">
         <h1 className="text-[1.875rem] text-foreground">Start your journal</h1>
         <p className="mt-1 text-sm text-muted-fg">
-          Free, and there&apos;s no broker to connect.
+          There&apos;s no broker to connect
         </p>
 
         <form action={submitAction} className="mt-8 flex flex-col gap-5">
@@ -92,7 +92,7 @@ export default function RegisterPage() {
               />
             </div>
             <p id="username-hint" className={HINT}>
-              Letters, numbers, _ and -.
+              Letters, numbers, _ and -
             </p>
           </div>
 
@@ -100,17 +100,16 @@ export default function RegisterPage() {
             <label htmlFor="password" className={LABEL}>
               Password
             </label>
-            <input
+            <PasswordInput
               id="password"
               name="password"
-              type="password"
               required
               autoComplete="new-password"
               aria-describedby="password-hint"
               className={INPUT}
             />
             <p id="password-hint" className={HINT}>
-              At least 6 characters.
+              At least 6 characters
             </p>
           </div>
 
@@ -124,17 +123,22 @@ export default function RegisterPage() {
             type="submit"
             disabled={isPending}
             aria-busy={isPending}
-            className="btn btn-primary btn-deep btn-lg mt-1 w-full"
+            className="btn btn-primary btn-cta btn-lg mt-1 w-full"
           >
-            {isPending && <Loader2 size={15} className="animate-spin" aria-hidden />}
+            {isPending && (
+              <Loader2 size={15} className="animate-spin" aria-hidden />
+            )}
             {isPending ? "Creating account…" : "Create account"}
           </button>
         </form>
 
         <p className="mt-8 text-center text-sm text-muted-fg">
           Already have an account?{" "}
-          <Link href="/login" className="font-medium text-foreground transition-colors duration-(--dur-2) ease-(--ease) hover:text-accent">
-            Sign in
+          <Link
+            href="/login"
+            className="font-medium text-foreground transition-colors duration-(--dur-2) ease-(--ease) hover:text-accent"
+          >
+            Log in
           </Link>
         </p>
       </div>

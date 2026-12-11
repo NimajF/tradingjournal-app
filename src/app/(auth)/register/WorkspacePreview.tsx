@@ -1,7 +1,5 @@
 import BrandMark from "@/app/components/Layout/BrandMark";
 
-// Preview of the empty Journals page with the username being typed.
-// Only visual, so it's hidden from screen readers.
 export default function WorkspacePreview({
   username,
   className = "",
@@ -15,7 +13,8 @@ export default function WorkspacePreview({
   return (
     <div
       aria-hidden
-      className={`panel overflow-hidden rounded-2xl border border-border bg-view elevated-lg ${className}`}
+      inert
+      className={`panel pointer-events-none select-none overflow-hidden rounded-2xl border border-border bg-view elevated-lg ${className}`}
     >
       <div className="flex h-14 items-center justify-between border-b border-border px-5">
         <BrandMark />
@@ -24,7 +23,7 @@ export default function WorkspacePreview({
           {initials ? (
             <span
               key={initials}
-              className="auth-swap flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-fg"
+              className="auth-swap flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-fg"
             >
               {initials}
             </span>
@@ -45,7 +44,6 @@ export default function WorkspacePreview({
           Journals
         </p>
 
-        {/* Same as the real empty state on /journals. */}
         <div className="flex flex-col items-center pt-16 text-center">
           <p className="text-[17px] font-semibold leading-snug tracking-[-0.02em] text-foreground">
             Create your first journal
@@ -54,9 +52,6 @@ export default function WorkspacePreview({
             A journal groups the trades you want to review together: a
             month, a strategy, an account.
           </p>
-          <span className="btn btn-muted btn-sm pointer-events-none mt-5">
-            New journal
-          </span>
         </div>
       </div>
     </div>

@@ -1,4 +1,18 @@
-/* Entry animation for login and register. */
+.auth-page input {
+  --field-bg: color-mix(in srgb, var(--surface-alt) 50%, transparent);
+  --field-border: color-mix(in srgb, var(--foreground) 13%, transparent);
+  --field-border-hover: color-mix(in srgb, var(--foreground) 18%, transparent);
+}
+
+/* Same layer as the global autofill rule so this one wins. */
+@layer base {
+  .auth-page input:-webkit-autofill,
+  .auth-page input:-webkit-autofill:hover,
+  .auth-page input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px color-mix(in srgb, var(--surface-alt) 50%, var(--view)) inset !important;
+  }
+}
+
 .auth-enter {
   animation: auth-enter 560ms var(--ease) both;
 }
@@ -13,7 +27,6 @@
   }
 }
 
-/* Avatar animation in the preview when the username changes. */
 .auth-swap {
   animation: auth-swap var(--dur-3) var(--ease) both;
 }
