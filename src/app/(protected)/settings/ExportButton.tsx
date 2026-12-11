@@ -9,7 +9,6 @@ import { formatPublishedOn } from "@/lib/utils/newsletter";
 import type { JournalWithTradeCount } from "@/lib/types/journal";
 import type { Newsletter } from "@/lib/types/newsletter";
 
-// Only the fields the picker needs are sent to the client.
 export type ExportableJournal = Pick<
   JournalWithTradeCount,
   "id" | "name" | "is_favorite" | "trade_count" | "last_trade_date" | "symbols"
@@ -27,11 +26,9 @@ type FormatDef = {
   label: string;
   hint: string;
   url: (id: string) => string;
-  // PDF opens the print page in a new tab, Excel just downloads.
   newTab: boolean;
 };
 
-// Config per kind, so adding a kind or format is just a new entry here.
 // Keyed by `kind` because Settings is a Server Component and can't pass functions.
 const KINDS: Record<
   Props["kind"],
@@ -60,7 +57,6 @@ const KINDS: Record<
     noun: "newsletter",
     plural: "newsletters",
     placeholder: "Search newsletters…",
-    // PDF only, a newsletter isn't tabular data.
     formats: [
       {
         label: "PDF",
@@ -72,7 +68,6 @@ const KINDS: Record<
   },
 };
 
-// Same row shape for journals and newsletters
 type Row = {
   id: string;
   name: string;
@@ -143,7 +138,6 @@ function ExportModal(props: Props & { onClose: () => void }) {
 
   const rows = useMemo(() => toRows(props), [props]);
 
-  // If there's only one exportable row, preselect it.
   const [selectedId, setSelectedId] = useState<string | null>(() => {
     const enabled = rows.filter((r) => !r.disabled);
     return enabled.length === 1 ? enabled[0].id : null;
@@ -155,7 +149,6 @@ function ExportModal(props: Props & { onClose: () => void }) {
     return () => cancelAnimationFrame(id);
   }, []);
 
-  // Newest first. ISO dates sort as plain text.
   const visible = useMemo(
     () =>
       rows
@@ -201,7 +194,6 @@ function ExportModal(props: Props & { onClose: () => void }) {
         </button>
       </div>
 
-      {/* Only show the toggle if there's more than one format */}
       {kind.formats.length > 1 && (
         <div className="px-6 pt-4">
           <div role="group" aria-label="Export format" className="segmented">
@@ -228,7 +220,7 @@ function ExportModal(props: Props & { onClose: () => void }) {
           <Search
             size={14}
             aria-hidden
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-subtle-fg"
+            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-subtle-fg"
           />
           <input
             ref={inputRef}
@@ -237,7 +229,7 @@ function ExportModal(props: Props & { onClose: () => void }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder={kind.placeholder}
             aria-label={kind.placeholder.replace("…", "")}
-            className="h-9 w-full border pl-9 pr-3 text-[13px] text-foreground placeholder:text-subtle-fg [&::-webkit-search-cancel-button]:appearance-none"
+            className="h-8 w-full border pl-8 pr-3 text-[13px] placeholder:text-subtle-fg [&::-webkit-search-cancel-button]:appearance-none"
           />
         </div>
       </div>
@@ -257,7 +249,6 @@ function ExportModal(props: Props & { onClose: () => void }) {
                 key={r.id}
                 className="group flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-hover has-checked:bg-accent-muted has-disabled:cursor-not-allowed has-disabled:opacity-50 has-focus-visible:ring-2 has-focus-visible:ring-inset has-focus-visible:ring-(--accent-ring) motion-safe:transition-colors motion-safe:duration-150"
               >
-                {/* Hidden native radio, kept for keyboard and screen readers */}
                 <input
                   type="radio"
                   name={`${uid}-row`}
@@ -269,7 +260,7 @@ function ExportModal(props: Props & { onClose: () => void }) {
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="truncate text-[13.5px] font-medium text-foreground">
+                    <span className="truncate text-[14px] font-medium text-foreground">
                       {r.name}
                     </span>
                     {r.isFavorite && (
@@ -277,7 +268,7 @@ function ExportModal(props: Props & { onClose: () => void }) {
                         <Star
                           size={12}
                           aria-hidden
-                          className="shrink-0 fill-accent text-accent"
+                          className="shrink-0 fill-favorite text-favorite"
                         />
                         <span className="sr-only">Favorite</span>
                       </>

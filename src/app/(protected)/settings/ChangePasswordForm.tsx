@@ -112,7 +112,7 @@ export default function ChangePasswordForm() {
           setPassword(e.target.value);
           setError(null);
         }}
-        className="h-8 w-full border px-2.5 text-sm placeholder:text-muted-fg sm:w-64"
+        className="h-8 w-full border px-2.5 text-[13px] placeholder:text-muted-fg sm:w-64"
       />
 
       <input
@@ -125,7 +125,7 @@ export default function ChangePasswordForm() {
           setConfirm(e.target.value);
           setError(null);
         }}
-        className="h-8 w-full border px-2.5 text-sm placeholder:text-muted-fg sm:w-64"
+        className="h-8 w-full border px-2.5 text-[13px] placeholder:text-muted-fg sm:w-64"
       />
 
       {error && (

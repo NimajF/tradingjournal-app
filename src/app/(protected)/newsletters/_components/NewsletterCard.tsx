@@ -3,9 +3,8 @@ import Link from "next/link";
 import type { Newsletter } from "@/lib/types/newsletter";
 import { getReadingTime } from "@/lib/utils/newsletter";
 import { isEmptyNoteContent } from "@/lib/utils/noteContent";
-import { Globe, Star } from "lucide-react";
+import { Globe, Newspaper, Star } from "lucide-react";
 
-// Only show the year if it's not the current one
 function shortDate(value: string) {
   const d = new Date(value);
   const sameYear = d.getFullYear() === new Date().getFullYear();
@@ -20,7 +19,6 @@ interface NewsletterCardProps {
   newsletter: Newsletter;
 }
 
-// Private is the default, so only public newsletters get a mark.
 export default function NewsletterCard({ newsletter }: NewsletterCardProps) {
   const hasImage = !!newsletter.cover_image_url;
   const minutes =
@@ -33,8 +31,8 @@ export default function NewsletterCard({ newsletter }: NewsletterCardProps) {
       href={`/newsletters/${newsletter.id}`}
       className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl
                  bg-surface border border-border shadow-(--shadow-card)
-                 hover:-translate-y-0.5 hover:border-(--lift-edge) hover:shadow-(--shadow-lift)
-                 transition-[transform,box-shadow,border-color] duration-(--dur-3) ease-(--ease)"
+                 hover:border-(--lift-edge) hover:shadow-(--shadow-lift)
+                 transition-[box-shadow,border-color] duration-(--dur-2) ease-(--ease)"
     >
       <div className="relative aspect-video w-full shrink-0 overflow-hidden border-b border-border-muted bg-surface-alt">
         {hasImage ? (
@@ -46,13 +44,14 @@ export default function NewsletterCard({ newsletter }: NewsletterCardProps) {
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
         ) : (
-          /* Without a cover image, show the description here instead of below */
-          <p
-            aria-hidden
-            className="line-clamp-5 px-4.5 py-4 text-[13px] leading-relaxed text-muted-fg"
-          >
-            {newsletter.description || newsletter.title}
-          </p>
+          <div aria-hidden className="flex h-full items-center justify-center">
+            <Newspaper
+              size={56}
+              // Thinner stroke at this size so the line weight stays ~1.7px
+              strokeWidth={0.75}
+              className="text-subtle-fg opacity-60 transition-opacity duration-(--dur-2) group-hover:opacity-90"
+            />
+          </div>
         )}
       </div>
 
@@ -60,18 +59,18 @@ export default function NewsletterCard({ newsletter }: NewsletterCardProps) {
         <div className="flex items-start justify-between gap-2">
           <h3
             data-slot="card-title"
-            className="min-w-0 text-[14.5px] font-semibold leading-snug text-foreground"
+            className="min-w-0 text-[15px] font-semibold leading-snug text-foreground"
           >
             {newsletter.title}
           </h3>
           {newsletter.is_favorite && (
             <span className="mt-1 inline-flex shrink-0">
-              <Star size={13} aria-hidden className="text-accent fill-accent" />
+              <Star size={13} aria-hidden className="text-favorite fill-favorite" />
               <span className="sr-only">Favorite</span>
             </span>
           )}
         </div>
-        {hasImage && newsletter.description && (
+        {newsletter.description && (
           <p className="line-clamp-2 text-[13px] leading-normal text-muted-fg">
             {newsletter.description}
           </p>

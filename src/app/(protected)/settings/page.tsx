@@ -28,8 +28,7 @@ export default async function SettingsPage({
 }: SettingsPageProps) {
   const tab = (await searchParams).tab ?? "account";
   return (
-    <div className="mx-auto w-full max-w-205 sm:px-8 pt-6 md:pt-8 pb-10">
-      {/* Page header */}
+    <div className="mx-auto w-full max-w-205 sm:px-8 mt-2.5 pt-6 md:pt-8 pb-10">
       <div className="mb-8">
         <h1 className="text-[1.875rem] text-foreground">Settings</h1>
         <p className="text-sm text-muted-fg mt-0.5">
@@ -37,13 +36,10 @@ export default async function SettingsPage({
         </p>
       </div>
 
-      {/* Two-column layout */}
       <div className="flex flex-col gap-6 md:flex-row md:items-start md:gap-10">
-        {/* Left nav */}
         <div className="min-w-0 md:shrink-0">
           <SettingsSideNav active={tab} />
         </div>
-        {/* Content panel */}
         <div className="flex-1 min-w-0">{SECTIONS[tab]}</div>
       </div>
     </div>

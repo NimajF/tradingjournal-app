@@ -62,7 +62,6 @@ export default function ProfileImageEditor({
 
   return (
     <div className="flex items-center gap-4 shrink-0">
-      {/* One file input shared by the avatar and the Upload button */}
       <input
         id="profile-picture"
         name="profile-picture"
@@ -73,7 +72,6 @@ export default function ProfileImageEditor({
         disabled={isPending}
       />
 
-      {/* Clicking the avatar also opens the file picker */}
       <label
         htmlFor="profile-picture"
         title="Change profile picture"
@@ -89,7 +87,6 @@ export default function ProfileImageEditor({
           ) : (
             getInitials(displayName, username)
           )}
-          {/* Camera overlay on hover so it's clear you can click it */}
           <span
             aria-hidden
             className="absolute inset-0 flex items-center justify-center bg-background/70 text-foreground opacity-0 transition-opacity duration-(--dur-2) ease-(--ease) group-hover:opacity-100"
@@ -102,7 +99,6 @@ export default function ProfileImageEditor({
         </div>
       </label>
 
-      {/* Controls */}
       <div className="flex min-w-0 flex-col items-start gap-2">
         <div className="flex items-center gap-2">
           <label
@@ -118,7 +114,7 @@ export default function ProfileImageEditor({
               type="button"
               onClick={handleRemove}
               disabled={isPending}
-              className="btn btn-danger-ghost btn-sm"
+              className="btn btn-danger-ghost btn-danger-ghost-label btn-sm"
             >
               <Trash2 size={13} strokeWidth={2.2} />
               Remove

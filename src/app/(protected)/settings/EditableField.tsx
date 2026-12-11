@@ -19,7 +19,6 @@ type EditableFieldProps = {
   placeholder?: string; // optional placeholder for the input field
 };
 
-// Fade and slide for the cancel/save buttons
 const FADE = "transition-[opacity,transform] duration-(--dur-2) ease-(--ease)";
 
 const ICON_BUTTON =
@@ -79,9 +78,15 @@ export default function EditableField({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
-        {prefix && <span className="text-muted-fg">{prefix}</span>}
-
         <div className="relative w-full sm:w-64">
+          {prefix && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[13px] text-subtle-fg"
+            >
+              {prefix}
+            </span>
+          )}
           <input
             ref={inputRef}
             type="text"
@@ -93,12 +98,11 @@ export default function EditableField({
             }}
             placeholder={placeholder}
             maxLength={maxLength}
-            className={`h-8 w-full border pl-2.5 text-sm ${
+            className={`h-8 w-full border text-[13px] ${prefix ? "pl-6" : "pl-2.5"} ${
               isDirty ? "pr-16" : "pr-2.5"
             }`}
           />
 
-          {/* Cancel and save only show up when the value changed */}
           <div
             inert={!isDirty}
             className={`absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5 ${FADE} ${

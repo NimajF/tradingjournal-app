@@ -42,7 +42,6 @@ const SORTERS: Record<
     }),
 };
 
-// One check per filter, so adding a filter is just one more line here.
 const FILTER_TESTS: Record<NewsletterFilter, (n: Newsletter) => boolean> = {
   all: () => true,
   public: (n) => n.is_public,
@@ -88,7 +87,7 @@ export default function NewslettersList({ newsletters }: NewslettersListProps) {
   if (newsletters.length === 0) {
     return (
       <div>
-        <div className="mx-auto flex max-w-7xl items-center gap-3 pt-6 md:pt-8 pb-6">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 mt-2.5 pt-6 md:pt-8 pb-6">
           <h1 className="text-[1.875rem] text-foreground">Newsletters</h1>
         </div>
         <EmptyState
@@ -103,13 +102,15 @@ export default function NewslettersList({ newsletters }: NewslettersListProps) {
 
   return (
     <div>
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 pt-6 md:pt-8 pb-6">
-        <h1 className="text-[1.875rem] text-foreground">Newsletters</h1>
-        <span className="chip font-mono tabular-nums">
-          {isFiltering
-            ? `${visible.length} of ${newsletters.length}`
-            : newsletters.length}
-        </span>
+      <div className="mx-auto mt-2.5 flex max-w-7xl flex-wrap items-center gap-3 pt-6 md:pt-8 pb-6">
+        <div className="flex items-center gap-3">
+          <h1 className="text-[1.875rem] text-foreground">Newsletters</h1>
+          <span className="chip translate-y-0.5 font-mono tabular-nums">
+            {isFiltering
+              ? `${visible.length} of ${newsletters.length}`
+              : newsletters.length}
+          </span>
+        </div>
         <Link
           href="/newsletters/new"
           className="btn btn-primary btn-sm ml-auto"

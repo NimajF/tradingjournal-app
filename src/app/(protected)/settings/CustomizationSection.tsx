@@ -11,11 +11,16 @@ export default function CustomizationSection() {
   return (
     <>
       <div className="pb-4 mb-6 border-b border-border">
-        <h2 data-slot="section-title" className="text-sm font-semibold text-foreground">Customization</h2>
+        <h2
+          data-slot="section-title"
+          className="text-sm font-semibold text-foreground"
+        >
+          Customization
+        </h2>
         <p className="text-xs text-muted-fg mt-0.5">Appearance preferences</p>
       </div>
 
-      <div className="space-y-8">
+      <div className="space-y-6">
         <div>
           <p className="text-xs font-semibold text-muted-fg mb-1">Appearance</p>
 
@@ -33,7 +38,7 @@ export default function CustomizationSection() {
             <ThemeToggle />
           </div>
 
-          <div className="py-4">
+          <div className="pt-4">
             <div>
               <p className="text-sm font-medium text-foreground">Color theme</p>
               <p className="text-xs text-muted-fg mt-0.5">
@@ -47,16 +52,12 @@ export default function CustomizationSection() {
                   <button
                     key={t.id}
                     type="button"
-                    // Each swatch carries its own palette, so the three dots
-                    // read their colours from themes.css rather than from hex
-                    // duplicated here.
+                    // The dots read their colours from themes.css, no hex duplicated here.
                     data-theme={t.id}
                     aria-label={`${t.label} theme`}
                     aria-pressed={active}
                     onClick={() => setColorTheme(t.id)}
                     disabled={mounted && theme !== "dark"}
-                    // The chip is painted in its own palette's canvas, edge and
-                    // ink, so each option previews the whole theme.
                     className={[
                       "inline-flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-[box-shadow,border-color] duration-150",
                       "bg-(--p-surface) text-(--p-foreground) border-(--p-border-base)",
@@ -66,7 +67,10 @@ export default function CustomizationSection() {
                         : "hover:border-(--p-muted-fg)",
                     ].join(" ")}
                   >
-                    <span className="flex items-center gap-1" aria-hidden="true">
+                    <span
+                      className="flex items-center gap-1"
+                      aria-hidden="true"
+                    >
                       <span className="h-3 w-3 rounded-full bg-(--p-accent)" />
                       <span className="h-2 w-2 rounded-full bg-(--p-profit)" />
                       <span className="h-2 w-2 rounded-full bg-(--p-loss)" />

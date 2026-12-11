@@ -4,9 +4,6 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, ArrowUp, Star, TrendingDown, TrendingUp } from "lucide-react";
 
-// Toy version of the journal page, made of blocks instead of text. It only
-// uses theme tokens, so it repaints with whatever palette is picked.
-
 type Row = {
   id: number;
   win: boolean;
@@ -15,7 +12,6 @@ type Row = {
   long: boolean;
 };
 
-// The loop goes through these and adds one to the top of the table each time.
 const SPECS: Omit<Row, "id">[] = [
   { win: true, sym: "w-7", pnl: "w-9", long: true },
   { win: false, sym: "w-9", pnl: "w-6", long: false },
@@ -35,14 +31,13 @@ export default function MiniAppThemeViewer() {
   const [tick, setTick] = useState(0);
   const active = hovered && !reduced;
 
-  // Only plays while the pointer is over it.
   useEffect(() => {
     if (!active) return;
     const id = setInterval(() => setTick((t) => t + 1), 2200);
     return () => clearInterval(id);
   }, [active]);
 
-  // Newest first. Row ids keep growing so each new one animates in.
+  // Row ids keep growing so each new one animates in.
   const rows: Row[] = Array.from({ length: VISIBLE }, (_, i) => {
     const id = tick + VISIBLE - 1 - i;
     return { id, ...SPECS[id % SPECS.length] };
@@ -55,17 +50,15 @@ export default function MiniAppThemeViewer() {
       aria-hidden
       onPointerEnter={() => {
         setHovered(true);
-        // First trade comes in right away so the hover feels like it did something.
         if (!reduced) setTick((t) => t + 1);
       }}
       onPointerLeave={() => setHovered(false)}
-      className="select-none rounded-2xl border border-border bg-background p-1.5 shadow-[0_24px_48px_-28px_rgb(0_0_0/0.55)]"
+      className="select-none rounded-2xl border border-border bg-background p-1.5 elevated-lg"
     >
       <div
         inert
         className="pointer-events-none flex h-72 gap-1.5 overflow-hidden rounded-xl border border-border bg-view p-1.5"
       >
-        {/* Sidebar */}
         <aside className="hidden w-30 shrink-0 flex-col rounded-xl border border-border bg-surface p-2 sm:flex">
           <div className="flex items-center gap-1.5 px-1 pt-1 pb-4">
             <span className="h-3.5 w-2.5 rounded-[3px] bg-muted-fg" />
@@ -93,30 +86,25 @@ export default function MiniAppThemeViewer() {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          {/* Header with breadcrumbs */}
           <header className="flex h-8 shrink-0 items-center justify-between rounded-xl border border-border bg-surface px-2.5">
             <div className="flex items-center gap-1.5">
-              <span className={`${bar} w-10 bg-subtle-fg/50`} />
-              <span className="h-2 w-px rotate-20 bg-subtle-fg/50" />
+              <span className={`${bar} w-10 bg-muted-fg/50`} />
+              <span className="h-2 w-px rotate-20 bg-subtle-fg/40" />
               <span className={`${bar} w-9 bg-muted-fg/50`} />
-              <span className="h-2 w-px rotate-20 bg-subtle-fg/50" />
-              <span className="flex h-4 items-center rounded-[5px] bg-(--nav-bg) px-1.5 shadow-[inset_0_0_0_1px_var(--nav-edge)]">
-                <span className={`${bar} w-10 bg-(--nav-fg)`} />
-              </span>
+              <span className="h-2 w-px rotate-20 bg-subtle-fg/40" />
+              <span className={`${bar} w-10 bg-foreground/85`} />
             </div>
             <span className="size-4 rounded-full bg-accent" />
           </header>
 
-          {/* Journal page */}
           <div className="min-h-0 flex-1 px-2 pt-2">
             <div className="flex items-center gap-1.5">
               <span className="h-2.5 w-24 rounded-full bg-foreground/85" />
               <span className="h-3 w-7 rounded-xs bg-foreground/6.5" />
-              <Star size={9} className="fill-accent text-accent" />
+              <Star size={9} className="fill-favorite text-favorite" />
             </div>
             <span className={`mt-1.5 block ${bar} w-40 bg-muted-fg/35`} />
 
-            {/* Stats */}
             <div className="mt-3 grid grid-cols-3 rounded-xl border border-border bg-surface">
               <Stat>
                 <span className="h-2.5 w-7 rounded-full bg-foreground/80" />
@@ -140,7 +128,6 @@ export default function MiniAppThemeViewer() {
               </Stat>
             </div>
 
-            {/* Trades table */}
             <div className="mt-2 overflow-hidden rounded-xl border border-border bg-surface">
               <div className="flex h-7 items-center gap-1.5 border-b border-border-muted px-3">
                 <span className={`${bar} w-9 bg-foreground/80`} />
