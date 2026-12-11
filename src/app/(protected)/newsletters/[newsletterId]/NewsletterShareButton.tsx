@@ -73,16 +73,13 @@ export default function NewsletterShareButton({
 
   return (
     <div ref={ref} className="relative">
-      {/* The button shows the current status, so you see it without opening */}
       <button
         onClick={() => {
           const r = ref.current?.getBoundingClientRect();
-          // The panel hangs from the button's right edge (it is the last
-          // control in the bar), 320px wide.
           if (r) setPos({ top: r.bottom + 8, left: Math.max(8, r.right - 320) });
           setOpen((v) => !v);
         }}
-        className="btn btn-wash btn-sm gap-1.5"
+        className="btn btn-wash btn-sm gap-1.5 px-2.5! text-xs! border-(--nav-edge)! hover:text-foreground!"
         aria-label={`Sharing: ${isPublic ? "public" : "private"}`}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -92,7 +89,7 @@ export default function NewsletterShareButton({
         ) : (
           <Lock size={13} aria-hidden />
         )}
-        {isPublic ? "Public" : "Private"}
+        <span className="hidden sm:inline">{isPublic ? "Public" : "Private"}</span>
         <ChevronDown
           size={13}
           aria-hidden
@@ -108,9 +105,6 @@ export default function NewsletterShareButton({
           role="dialog"
           aria-label="Share newsletter"
           style={{ position: "fixed", top: pos.top, left: pos.left, zIndex: 9999 }}
-          // Tinted with the app canvas and filled to 85%: this panel holds
-          // text and a link, and over a cover photo a 60% fill let the
-          // photo's colours show through as a smudge behind them.
           className="panel glass-menu glass-view glass-dense w-80 origin-top-right rounded-xl border border-border elevated-lg animate-in fade-in-0 zoom-in-95 duration-150 motion-reduce:animate-none"
         >
           <div className="flex items-start justify-between gap-4 p-4">
@@ -159,7 +153,7 @@ export default function NewsletterShareButton({
                 </span>
                 <button
                   onClick={handleCopy}
-                  className="btn btn-sm btn-muted w-21 shrink-0"
+                  className="btn btn-sm btn-muted w-24 shrink-0 [&_svg]:shrink-0"
                 >
                   {copied ? (
                     <Check size={13} className="text-accent" aria-hidden />

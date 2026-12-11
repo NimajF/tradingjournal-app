@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo, useCallback, useLayoutEffect } from "react";
 import { useSetBreadcrumbs } from "@/lib/nav/nav-context";
 import RichTextEditor, {
   type RichTextEditorHandle,
@@ -8,7 +8,15 @@ import RichTextEditor, {
 import SaveButton from "@/app/components/SaveButton";
 import { Newsletter } from "@/lib/types/newsletter";
 import { useNewsletterEditor } from "@/lib/hooks/useNewsletterEditor";
-import { getReadingTime, formatPublishedOn } from "@/lib/utils/newsletter";
+import { useRememberScroll } from "@/lib/hooks/useRememberScroll";
+import {
+  getReadingTime,
+  formatPublishedOn,
+  buildNewsletterToc,
+} from "@/lib/utils/newsletter";
+import { getContentHeadings, getScrollParent } from "@/lib/utils/headings";
+import { ACTIVE_LINE } from "@/lib/hooks/useActiveHeading";
+import NewsletterToc from "@/app/components/NewsletterToc";
 import DeleteNewsletterModal from "../_components/DeleteNewsletterModal";
 import NewsletterCoverImage from "./NewsletterCoverImage";
 import NewsletterContentView, {
@@ -39,7 +47,7 @@ export default function NewsletterDetailClient({
     status,
     isDirty,
   } = useNewsletterEditor(newsletter);
-  useSetBreadcrumbs([{ label: title }]);
+  useSetBreadcrumbs([{ label: title.trim() || "Untitled" }]);
 
   const richTextEditorRef = useRef<RichTextEditorHandle>(null);
   const readingTime = getReadingTime(content);
@@ -50,20 +58,63 @@ export default function NewsletterDetailClient({
 
   const isEditing = previewMode === "edit";
 
+  const { toc } = useMemo(() => buildNewsletterToc(content), [content]);
+  const showToc = toc.length >= 2;
+  const resolveHeading = useCallback(
+    (id: string) =>
+      getContentHeadings()[toc.findIndex((t) => t.id === id)] ?? null,
+    [toc],
+  );
+
+  const anchorRef = useRef<{ index: number; top: number } | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useRememberScroll(rootRef, newsletter.id);
+  function changeMode(next: "edit" | "preview") {
+    if (next === previewMode) return;
+    // Anchor on the top heading, not pixels. Write and Preview have different heights.
+    const headings = getContentHeadings();
+    let index = -1;
+    for (let i = 0; i < headings.length; i++) {
+      if (headings[i].getBoundingClientRect().top <= ACTIVE_LINE) index = i;
+      else break; // headings are in document order
+    }
+    anchorRef.current =
+      index >= 0
+        ? { index, top: headings[index].getBoundingClientRect().top }
+        : null;
+    setPreviewMode(next);
+  }
+
+  useLayoutEffect(() => {
+    const anchor = anchorRef.current;
+    if (!anchor) return;
+    let tries = 0;
+    let frame = 0;
+    // Editor can take a few frames to redraw its nodes, so we keep trying until we find anchor heading.
+    const restore = () => {
+      const heading = getContentHeadings()[anchor.index];
+      if (!heading) {
+        if (tries++ < 20) frame = requestAnimationFrame(restore);
+        return;
+      }
+      const scroller = getScrollParent(heading);
+      if (scroller) {
+        scroller.scrollTop += heading.getBoundingClientRect().top - anchor.top;
+      }
+      anchorRef.current = null;
+    };
+    restore();
+    return () => cancelAnimationFrame(frame);
+  }, [previewMode]);
+
   return (
-    <div className="flex min-h-full flex-col">
-      {/* Sticky so Save is always reachable on a long newsletter. It sits in
-          the same column as the piece, with no rule under it: the blur is
-          what separates it when text scrolls beneath. */}
+    <div ref={rootRef} className="flex min-h-full flex-col">
       <header className="sticky -top-2 z-20 -mt-2 bg-[color-mix(in_srgb,var(--view)_85%,transparent)] pt-2 backdrop-blur-xl backdrop-saturate-150">
-        {/* Everything here is 32px tall, the height of a btn-sm, so the row
-            reads as one family. What you are doing (Write / Preview) is on
-            the left; what you do with the piece is on the right. */}
         <div className="mx-auto flex h-12 w-full max-w-158 items-center gap-2">
           <div
             role="group"
             aria-label="View mode"
-            className="segmented segmented-wash [&_.segmented-item]:h-6.5"
+            className="segmented segmented-sm segmented-wash border-(--nav-edge)"
           >
             {(
               [
@@ -76,9 +127,9 @@ export default function NewsletterDetailClient({
                 <button
                   key={mode}
                   type="button"
-                  onClick={() => setPreviewMode(mode)}
+                  onClick={() => changeMode(mode)}
                   aria-pressed={active}
-                  className="segmented-item"
+                  className="segmented-item h-5.5 px-2.5 text-xs"
                 >
                   {label}
                 </button>
@@ -87,7 +138,6 @@ export default function NewsletterDetailClient({
           </div>
 
           <div className="ml-auto flex items-center gap-1">
-            {/* Nothing to save while previewing, unless a change is pending. */}
             {(isEditing || isDirty) && (
               <SaveButton
                 quiet
@@ -102,7 +152,7 @@ export default function NewsletterDetailClient({
             )}
             <button
               onClick={() => setIsFavorite((f) => !f)}
-              className="btn btn-icon"
+              className="btn btn-icon size-8 p-0"
               aria-label={
                 isFavorite ? "Remove from favorites" : "Add to favorites"
               }
@@ -111,18 +161,20 @@ export default function NewsletterDetailClient({
             >
               <Star
                 size={16}
-                className={isFavorite ? "fill-accent text-accent" : undefined}
+                className={
+                  isFavorite ? "fill-favorite text-favorite" : undefined
+                }
               />
             </button>
             <button
               onClick={() => setIsDeleting(true)}
-              className="btn btn-icon"
+              className="btn btn-danger-ghost size-8 min-h-0! p-0!"
               aria-label="Delete newsletter"
               title="Delete"
             >
               <Trash2 size={16} />
             </button>
-            <span aria-hidden className="mx-1.5 h-4 w-px bg-border" />
+            <span aria-hidden className="mx-0.5 h-4 w-px bg-border sm:mx-1.5" />
             <NewsletterShareButton
               newsletterId={newsletter.id}
               initialIsPublic={newsletter.is_public}
@@ -132,53 +184,70 @@ export default function NewsletterDetailClient({
       </header>
 
       {isEditing ? (
-        // Same layout as NewsletterContentView, but editable.
-        <div className="mx-auto w-full max-w-158 flex-1 pb-24 pt-16">
-          <NewsletterCoverImage
-            newsletterId={newsletter.id}
-            initialCoverImageUrl={newsletter.cover_image_url}
-          />
+        <div className="@container w-full flex-1">
+          <div className="@6xl:grid @6xl:grid-cols-[1fr_minmax(0,39.5rem)_1fr]">
+            <div className="mx-auto w-full max-w-158 pb-24 pt-16 @6xl:col-start-2">
+              <NewsletterCoverImage
+                newsletterId={newsletter.id}
+                initialCoverImageUrl={newsletter.cover_image_url}
+              />
 
-          {/* `field-bare` removes the default input styles from globals.css */}
-          <input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Newsletter title"
-            aria-label="Title"
-            className="field-bare block w-full p-0 text-[2.25rem] font-semibold leading-[1.08] tracking-[-0.022em]
+              <input
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Newsletter title"
+                aria-label="Title"
+                className="field-bare block w-full p-0 text-[2.25rem] font-semibold leading-[1.08] tracking-[-0.022em]
                      text-foreground placeholder:text-subtle-fg"
-          />
+              />
 
-          {/* Subtitle, also used as the email preview text. Grows with its content. */}
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Add a lede — shown as preview text in email"
-            aria-label="Subtitle"
-            rows={1}
-            className="field-bare mt-3 block w-full resize-none p-0 text-lg leading-normal text-pretty
+              {/* Also the email preview text. */}
+              <textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Add a lede — shown as preview text in email"
+                aria-label="Subtitle"
+                rows={1}
+                className="field-bare mt-3 block w-full resize-none p-0 text-lg leading-normal text-pretty
                      text-muted-fg placeholder:text-subtle-fg field-sizing-content"
-          />
+              />
 
-          <NewsletterMeta publishedOn={publishedOn} readingTime={readingTime} />
+              <NewsletterMeta
+                publishedOn={publishedOn}
+                readingTime={readingTime}
+              />
 
-          {/* `newsletter-edit` uses the same typography as the read view */}
-          <div className="newsletter-edit">
-            <RichTextEditor
-              ref={richTextEditorRef} // ref for parent component to access editor methods
-              content={content}
-              onChange={setContent}
-              onInsertImage={registerPendingImage}
-              onDeleteSavedImage={handleDeleteImage}
-              placeholder="Write your newsletter…"
-            />
+              {showToc && (
+                <NewsletterToc
+                  items={toc}
+                  variant="inline"
+                  resolve={resolveHeading}
+                  className="mb-8 @6xl:hidden"
+                />
+              )}
+
+              <div className="newsletter-edit">
+                <RichTextEditor
+                  ref={richTextEditorRef} // ref for parent component to access editor methods
+                  content={content}
+                  onChange={setContent}
+                  onInsertImage={registerPendingImage}
+                  onDeleteSavedImage={handleDeleteImage}
+                  placeholder="Write your newsletter…"
+                />
+              </div>
+            </div>
+            {showToc && (
+              <aside className="hidden @6xl:block pl-10 pt-16">
+                <div className="sticky top-20">
+                  <NewsletterToc items={toc} resolve={resolveHeading} />
+                </div>
+              </aside>
+            )}
           </div>
         </div>
       ) : (
         <>
-          {/* Write and Preview share their typography on purpose (what you
-              write is what is published), so the difference has to come from
-              the context: this note says where you are and how to get back. */}
           <div className="mx-auto w-full max-w-158 pt-4">
             <div
               role="status"
@@ -191,7 +260,7 @@ export default function NewsletterDetailClient({
               </span>
               <button
                 type="button"
-                onClick={() => setPreviewMode("edit")}
+                onClick={() => changeMode("edit")}
                 className="btn btn-ghost btn-xs shrink-0"
               >
                 Back to editing

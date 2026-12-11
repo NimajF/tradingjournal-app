@@ -22,14 +22,17 @@ export default function SaveButton({
   const failed = status === "error";
   const canSave = !isSaving && (isDirty || failed);
 
-  // e.g "Saving…", "Retry save", "Save changes", "Saved"
-  const label = isSaving
-    ? "Saving…"
-    : failed
-      ? "Retry save"
-      : isDirty
-        ? "Save changes"
-        : "Saved";
+  const label = isSaving ? (
+    "Saving…"
+  ) : failed ? (
+    "Retry save"
+  ) : isDirty ? (
+    <>
+      Save<span className="hidden sm:inline"> changes</span>
+    </>
+  ) : (
+    "Saved"
+  );
 
   if (quiet && !isDirty && !failed && !isSaving) {
     return (
@@ -38,7 +41,8 @@ export default function SaveButton({
         className={`inline-flex h-8 items-center gap-1.5 px-2 text-[13px] text-subtle-fg ${className}`}
       >
         <Check size={13} aria-hidden />
-        Saved
+        {/* Icon only on phones, the label is still read aloud. */}
+        <span className="sr-only sm:not-sr-only">Saved</span>
       </span>
     );
   }
@@ -49,6 +53,7 @@ export default function SaveButton({
       onClick={onSave}
       className={`btn btn-sm ${isDirty || failed || isSaving ? "btn-primary" : "btn-muted"} ${className}`}
       disabled={!canSave}
+      aria-busy={isSaving}
       aria-live="polite"
     >
       {isSaving && <Loader2 size={13} className="animate-spin" aria-hidden />}

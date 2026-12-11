@@ -1,32 +1,35 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
-// Just below where a clicked heading is, we want to highlight the heading that is currently in view. This hook will return the id of the heading that is currently in view.
-const ACTIVE_LINE = 96;
+export const ACTIVE_LINE = 96;
 
-export function useActiveHeading(ids: string[]) {
+export type HeadingResolver = (id: string) => HTMLElement | null;
+const byId: HeadingResolver = (id) => document.getElementById(id);
+
+export function useActiveHeading(
+  ids: string[],
+  resolve: HeadingResolver = byId,
+) {
   const [activeId, setActiveId] = useState<string | null>(null);
-  // A new array every render would re-run the effect, so convert the array to a string so it can be used as a dependency.
-  // The joined ids only change when the outline does.
+  // Joined ids so the effect only re-runs when the outline changes.
   const idsKey = ids.join(" ");
+  // The editor redraws its nodes, so headings are resolved on every frame, not once.
+  const resolveRef = useRef(resolve);
+  useEffect(() => {
+    resolveRef.current = resolve;
+  });
 
   useEffect(() => {
-    const headings = idsKey
-      .split(" ")
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
-
-    if (headings.length === 0) return;
-
     let frame = 0;
     const update = () => {
       frame = 0;
       let current: string | null = null;
-      for (const heading of headings) {
-        if (heading.getBoundingClientRect().top <= ACTIVE_LINE)
-          current = heading.id;
-        else break; // headings are in document order, so we can stop looking once we find one that is below the active line
+      for (const id of idsKey.split(" ")) {
+        const el = resolveRef.current(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= ACTIVE_LINE) current = id;
+        else break; // headings are in document order
       }
       setActiveId(current);
     };

@@ -1,7 +1,10 @@
 "use client";
 
 import type { TocItem } from "@/lib/utils/newsletter";
-import { useActiveHeading } from "@/lib/hooks/useActiveHeading";
+import {
+  useActiveHeading,
+  type HeadingResolver,
+} from "@/lib/hooks/useActiveHeading";
 import { ChevronDown } from "lucide-react";
 
 type NewsletterTocProps = {
@@ -9,28 +12,37 @@ type NewsletterTocProps = {
   /** rail -> Sticky column beside the article. inline -> collapsed block inside it. */
   variant?: "rail" | "inline";
   className?: string;
+  // The editor has no heading ids in the DOM, so it passes its own lookup.
+  // The published view finds them by id.
+  resolve?: HeadingResolver;
 };
 
 // Indent by depth relative to the shallowest heading present, so a piece
 // written only in h2/h3 doesn't start one step in.
 const INDENT = ["", "pl-3", "pl-6"];
 
-function scrollToHeading(e: React.MouseEvent<HTMLAnchorElement>, id: string) {
-  const el = document.getElementById(id);
+function scrollToHeading(
+  e: React.MouseEvent<HTMLAnchorElement>,
+  id: string,
+  resolve?: HeadingResolver,
+) {
+  const el = resolve ? resolve(id) : document.getElementById(id);
   if (!el) return; // let browser handle the plain #hash
   e.preventDefault();
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-  // replace, not push. Jumping around a piece shouldn not fill Back history
+  // replace, not push, so jumping around doesn't fill the Back history.
   history.replaceState(null, "", `#${id}`);
 }
 
 function TocList({
   items,
   activeId,
+  resolve,
 }: {
   items: TocItem[];
   activeId: string | null;
+  resolve?: HeadingResolver;
 }) {
   const minLevel = Math.min(...items.map((i) => i.level));
   return (
@@ -41,7 +53,7 @@ function TocList({
           <li key={item.id} className={INDENT[item.level - minLevel]}>
             <a
               href={`#${item.id}`}
-              onClick={(e) => scrollToHeading(e, item.id)}
+              onClick={(e) => scrollToHeading(e, item.id, resolve)}
               aria-current={active ? "location" : undefined}
               className={[
                 "block rounded-xs text-pretty outline-none",
@@ -61,26 +73,33 @@ function TocList({
   );
 }
 
-// The docs-site "On this page".
-function RailToc({ items, className }: Omit<NewsletterTocProps, "variant">) {
-  const activeId = useActiveHeading(items.map((i) => i.id));
+function RailToc({
+  items,
+  className,
+  resolve,
+}: Omit<NewsletterTocProps, "variant">) {
+  const activeId = useActiveHeading(
+    items.map((i) => i.id),
+    resolve,
+  );
   return (
     <nav aria-label="On this page" className={className}>
       <p className="mb-3 text-[13px] font-medium text-foreground">
         On this page
       </p>
-      {/* A long piece (a month of daily entries) outgrows the viewport;
-          the rail scrolls on its own instead of running off-screen. */}
       <div className="max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain pb-2">
-        <TocList items={items} activeId={activeId} />
+        <TocList items={items} activeId={activeId} resolve={resolve} />
       </div>
     </nav>
   );
 }
 
-// Narrow containers. Same outline, folded, between the byline and the
-// body. Native <details> so it opens by keyboard with no state.
-function InlineToc({ items, className }: Omit<NewsletterTocProps, "variant">) {
+// Native <details> so it opens by keyboard with no state.
+function InlineToc({
+  items,
+  className,
+  resolve,
+}: Omit<NewsletterTocProps, "variant">) {
   return (
     <nav aria-label="On this page" className={className}>
       <details className="group rounded-lg border border-border-muted">
@@ -104,7 +123,7 @@ function InlineToc({ items, className }: Omit<NewsletterTocProps, "variant">) {
           />
         </summary>
         <div className="border-t border-border-muted px-4 py-3">
-          <TocList items={items} activeId={null} />
+          <TocList items={items} activeId={null} resolve={resolve} />
         </div>
       </details>
     </nav>
