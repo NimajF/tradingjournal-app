@@ -23,7 +23,6 @@ export default function Modal({
   const surfaceRef = useRef<HTMLDivElement>(null);
   useDialog(onClose);
 
-  // Move focus into the dialog so Tab and screen readers start inside it.
   // Runs after useDialog's effect, which already saved the trigger to restore on close.
   useEffect(() => {
     surfaceRef.current?.focus();
@@ -38,10 +37,9 @@ export default function Modal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      {/* Dark overlay behind the modal */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-overlay"
+        className="backdrop-veil pointer-events-none absolute inset-0 bg-overlay"
       />
       <motion.div
         ref={surfaceRef}

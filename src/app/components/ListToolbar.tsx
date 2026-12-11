@@ -21,7 +21,6 @@ type ListToolbarProps<F extends string, S extends string> = {
   onSortChange: (sort: S) => void;
 };
 
-// Search with filter and sort selects next to it, all 36px tall.
 export default function ListToolbar<F extends string, S extends string>({
   query,
   onQueryChange,
@@ -39,7 +38,7 @@ export default function ListToolbar<F extends string, S extends string>({
         <Search
           size={14}
           aria-hidden
-          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-subtle-fg"
+          className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-subtle-fg"
         />
         <input
           type="search"
@@ -53,7 +52,7 @@ export default function ListToolbar<F extends string, S extends string>({
           }}
           placeholder={searchPlaceholder}
           aria-label={searchPlaceholder}
-          className="h-9 w-full border pl-9 pr-9 text-[13px] text-foreground placeholder:text-subtle-fg [&::-webkit-search-cancel-button]:appearance-none"
+          className="h-8 w-full border pl-8 pr-9 text-[13px] placeholder:text-subtle-fg [&::-webkit-search-cancel-button]:appearance-none"
         />
         {query && (
           <button

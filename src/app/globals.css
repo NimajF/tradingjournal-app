@@ -2,11 +2,10 @@
 @import "./themes.css";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./ui-compact.css";
 
-/* Dark mode is class based, toggled with .dark on <html> */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Shared across modes */
 :root {
   --font-ui: var(--font-geist), Inter, ui-sans-serif, system-ui, -apple-system,
                "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -14,7 +13,7 @@
                Consolas, monospace;
   --font-title: var(--font-ui);
 
-  --radius-btn:       6px;
+  --radius-btn:       8px;
   --radius-xs:        4px;
   --radius-sm:        8px;
   --radius:           10px;
@@ -25,7 +24,6 @@
   --radius-3xl:       20px;
   --radius-full:      9999px;
 
-  /* Easing curves and durations used across the app. */
   --ease:             cubic-bezier(0.22, 1, 0.36, 1);
   --ease-emphasized:  cubic-bezier(0.32, 0.72, 0, 1);
   --ease-in-out:      cubic-bezier(0.65, 0, 0.35, 1);
@@ -39,14 +37,10 @@
   --sheen:            transparent;
   --btn-glow:         transparent;
 
-  /* Hover is a neutral overlay, not the accent, so it also works under a red
-     Delete button. Alpha so it works on any background. */
   --hover:            color-mix(in srgb, var(--foreground) 6%, transparent);
-  /* Same idea, a bit stronger than hover. An accent mix looked muddy on
-     saturated palettes. */
   --selected:         color-mix(in srgb, var(--foreground) 9%, transparent);
+  --stripe:           color-mix(in srgb, var(--foreground) 3%, transparent);
 
-  /* shadcn aliases. They resolve on <html>, so they follow the active mode. */
   --card: var(--surface);
   --card-foreground: var(--foreground);
   --popover: var(--surface-overlay);
@@ -76,25 +70,22 @@
   --sidebar-ring: var(--accent);
 }
 
-/* Light mode, the same for every palette. */
 :root {
   color-scheme: light;
 
-  /* Warm neutrals, and the action color is dark ink instead of a hue. */
-  --background:       #F3F2F0;   /* page background, behind the sidebar */
-  --view:             #FBFAF9;   /* the content panel */
-  --shell:            #FBFAF9;   /* mobile drawer */
-  --surface:          #FFFFFF;   /* cards and tables */
-  --surface-alt:      #F6F5F4;   /* nested tile, row hover */
-  --surface-raised:   #EFEEED;   /* landing muted button hover */
-  --surface-overlay:  #FFFFFF;   /* popovers, dialogs */
-  --surface-inset:    #F3F2F0;   /* inputs */
+  --background:       #F3F2F0;
+  --view:             #FBFAF9;
+  --shell:            #FBFAF9;
+  --surface:          #FFFFFF;
+  --surface-alt:      #F6F5F4;
+  --surface-raised:   #EFEEED;
+  --surface-overlay:  #FFFFFF;
+  --surface-inset:    #F3F2F0;
 
-  --border-muted:     #EFEEED;   /* dividers inside a card */
-  --border:           #E4E3E1;   /* card border */
-  --border-base:      #D2D1CE;   /* controls */
+  --border-muted:     #EFEEED;
+  --border:           #E4E3E1;
+  --border-base:      #D2D1CE;
 
-  /* subtle-fg keeps 4.5:1 contrast on --background. */
   --foreground:       #1D1C20;
   --muted-fg:         #575453;
   --subtle-fg:        #6B6865;
@@ -114,18 +105,22 @@
   --add-muted-fg:     var(--accent-muted-fg);
   --add-muted-hover:  #EAE9E7;
 
-  --profit:           #0A7A52;
+  --profit:           #357426;
   --profit-fg:        #FFFFFF;
-  --profit-muted:     #E7F6EF;
-  --profit-muted-fg:  #07704A;
-  --loss:             #6D4BC9;
+  --profit-muted:     #E8FAE3;
+  --profit-muted-fg:  #316A23;
+  --loss:             #833EA7;
   --loss-fg:          #FFFFFF;
-  --loss-muted:       #F1ECFB;
-  --loss-muted-fg:    #5B3BB5;
+  --loss-muted:       #F9ECFF;
+  --loss-muted-fg:    #753597;
 
-  --danger:           #C9372C;
-  --danger-hover:     #B02E24;
-  --danger-fg:        #FFFFFF;
+  --favorite:         #C28500;
+
+  /* --danger is for text, borders and rings. --danger-solid fills the confirm button. */
+  --danger:             #C9372C;
+  --danger-solid:       #C9372C;
+  --danger-solid-hover: #B02E24;
+  --danger-solid-fg:    #FFFFFF;
   --warning:          #8A5600;
   --warning-muted:    #FEF1E3;
   --warning-muted-fg: #7E4F00;
@@ -140,49 +135,43 @@
   --shadow-lg:        0 14px 36px -12px rgb(17 17 19 / 0.16);
   --shadow-xl:        0 22px 50px -16px rgb(17 17 19 / 0.18);
   --shadow-2xl:       0 32px 72px -24px rgb(17 17 19 / 0.22);
-  /* Cards are flat. Only clickable cards get a shadow, on hover. */
   --shadow-card:      0 0 #0000;   /* can't be "none", utilities combine it with other shadows */
   --shadow-lift:      0 10px 22px -14px rgb(20 20 24 / 0.22);
   --lift-edge:        #D2D1CE;
   --glow:             0 0 0 4px rgba(29, 28, 32, 0.1);
 
-  /* Kept light, a darker overlay shows through the frosted dialog and
-     makes it look grey. */
   --overlay:          rgba(29, 28, 32, 0.12);
   --hero-glow:        rgba(61, 127, 30, 0.06);
   --hero-glow-2:      rgba(61, 127, 30, 0.03);
 
-  /* Primary button, a bit lighter than the text color. Hover mixes 8% of
-     the label color into the fill, same as dark. */
   --btn-bg:           #2F2D33;
-  --btn-bg-hover:     color-mix(in srgb, var(--btn-bg) 92%, var(--btn-fg));
+  --btn-bg-hover:     color-mix(in oklab, var(--btn-bg) 82%, white);
   --btn-fg:           #FFFFFF;
-  --btn-border:       transparent;
-  /* Active nav row, same as in dark mode. */
+  --btn-border:       color-mix(in srgb, var(--btn-bg) 80%, var(--btn-fg));
+  --btn-border-hover: color-mix(in srgb, var(--btn-bg-hover) 80%, var(--btn-fg));
   --nav-bg:           var(--surface-alt);
   --nav-fg:           var(--foreground);
   --nav-edge:         var(--border);
   --nav-icon:         var(--accent);
   --ring-color:       var(--accent);
 
-  /* In light mode fields are white with a border. */
   --field-bg:           var(--surface);
   --field-border:       var(--border-base);
   --field-border-hover: color-mix(in srgb, var(--foreground) 40%, var(--border-base));
 }
 
-/* Dark mode. Colors come from the active palette (--p-* in themes.css),
-   the tints are mixed here so palettes only list their colors. */
+/* Dark mode. Colors come from the active palette (--p-* in themes.css). */
 .dark {
   color-scheme: dark;
 
   --background:       var(--p-background);
   --view:             var(--p-view, color-mix(in srgb, var(--p-surface) 30%, var(--p-background)));
   --shell:            var(--p-shell, var(--p-surface));
+  --sheet:            var(--p-sheet, var(--view));
   --surface:          var(--p-surface);
   --surface-alt:      var(--p-surface-alt);
   --surface-raised:   var(--p-surface-raised);
-  --surface-overlay:  var(--p-surface-overlay); /* dialogs, popovers */
+  --surface-overlay:  var(--p-surface-overlay);
   --surface-inset:    var(--p-surface-inset);
 
   --border-muted:     var(--p-border-muted);
@@ -217,10 +206,13 @@
   --loss-muted:       color-mix(in srgb, var(--p-loss) 14%, transparent);
   --loss-muted-fg:    var(--p-loss-muted-fg);
 
+  --favorite:         var(--p-favorite);
+
   /* Deleting a trade is not a loss, so danger never follows the palette. */
-  --danger:           #F0736A;
-  --danger-hover:     #F58A82;
-  --danger-fg:        #1F0503;
+  --danger:             #EC5D5E;
+  --danger-solid:       #D13B3F;
+  --danger-solid-hover: #DA4246;
+  --danger-solid-fg:    #FFFFFF;
   --warning:          #D9C24A;
   --warning-muted:    rgba(217, 194, 74, 0.12);
   --warning-muted-fg: #E3CF6A;
@@ -244,38 +236,33 @@
   --hero-glow:        color-mix(in srgb, var(--p-accent) 10%, transparent);
   --hero-glow-2:      color-mix(in srgb, var(--p-accent) 5%, transparent);
 
-  /* A palette can set its own primary button, current page row and focus
-     color. If it doesn't, the accent is used. */
-  --btn-bg:           var(--p-btn-bg, var(--accent));
-  /* Hover mixes the fill toward its label color, not white. That darkens
-     light fills and lightens dark ones, so it works on every palette. */
+  --btn-bg:           var(--p-btn-bg, color-mix(in oklab, var(--accent) 90%, black));
   --btn-bg-hover:     var(--p-btn-bg-hover, color-mix(in srgb, var(--btn-bg) 92%, var(--btn-fg)));
   --btn-fg:           var(--p-btn-fg, var(--accent-fg));
-  --btn-border:       var(--p-btn-border, transparent);
+  --btn-border:       var(--p-btn-border, color-mix(in srgb, var(--btn-bg) 66%, var(--btn-fg)));
+  --btn-border-hover: var(--p-btn-border-hover, var(--p-btn-border, color-mix(in srgb, var(--btn-bg-hover) 66%, var(--btn-fg))));
   --nav-bg:           var(--p-nav-bg, var(--surface-alt));
   --nav-fg:           var(--p-nav-fg, var(--foreground));
   --nav-edge:         var(--p-nav-edge, var(--border));
   --nav-icon:         var(--p-nav-icon, var(--accent));
   --ring-color:       var(--p-ring, var(--accent));
 
-  /* Fields are a bit lighter than the surface. */
   --field-bg:           color-mix(in srgb, var(--foreground) 4%, transparent);
   --field-border:       color-mix(in srgb, var(--foreground) 13%, transparent);
   --field-border-hover: color-mix(in srgb, var(--foreground) 22%, transparent);
 }
 
-/* Tailwind theme mapping */
 @theme inline {
-  /* Colours */
   --color-background:       var(--background);
   --color-view:             var(--view);
   --color-shell:            var(--shell);
+  --color-sheet:            var(--sheet);
   --color-surface:          var(--surface);
   --color-surface-alt:      var(--surface-alt);
   --color-surface-raised:   var(--surface-raised);
   --color-surface-inset:    var(--surface-inset);
   --color-surface-overlay:  var(--surface-overlay);
-  --color-overlay:          var(--overlay);   /* dialog scrim */
+  --color-overlay:          var(--overlay);
   --color-border:           var(--border);
   --color-border-base:      var(--border-base);
   --color-border-muted:     var(--border-muted);
@@ -298,6 +285,7 @@
   --color-loss-fg:          var(--loss-fg);
   --color-loss-muted:       var(--loss-muted);
   --color-loss-muted-fg:    var(--loss-muted-fg);
+  --color-favorite:         var(--favorite);
   --color-danger:           var(--danger);
   --color-warning:          var(--warning);
   --color-warning-muted:    var(--warning-muted);
@@ -305,15 +293,14 @@
   --color-info-muted:       var(--info-muted);
   --color-hover:            var(--hover);
   --color-selected:         var(--selected);
+  --color-stripe:           var(--stripe);
 
-  /* Fonts, one family for the three roles */
   --font-sans:              var(--font-ui);
   --font-display:           var(--font-ui);
   --font-heading:           var(--font-ui);
   --font-mono:              var(--font-numeric);
   --font-serif:             var(--font-title);
 
-  /* Radius */
   --radius-xs:              var(--radius-xs);
   --radius-sm:              var(--radius-sm);
   --radius-DEFAULT:         var(--radius);
@@ -325,13 +312,11 @@
   --radius-4xl:             32px;
   --radius-full:            var(--radius-full);
 
-  /* Default curve for every plain `transition-*` utility. */
   --default-transition-duration:        160ms;
   --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out-quart:         cubic-bezier(0.22, 1, 0.36, 1);
   --ease-emphasized:        cubic-bezier(0.32, 0.72, 0, 1);
 
-  /* shadcn aliases */
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -361,7 +346,6 @@
   --color-card: var(--card);
 }
 
-/* Base */
 *,
 *::before,
 *::after {
@@ -371,8 +355,6 @@
 html {
   scroll-behavior: smooth;
   text-size-adjust: 100%;
-  /* Native checkboxes, radios and range inputs use the accent instead of
-     the browser blue. */
   accent-color: var(--accent);
 }
 
@@ -387,13 +369,9 @@ body {
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-ui);
-    /* 1.5 for UI text, prose sets its own. */
     line-height: 1.5;
-    /* Geist is already tight, negative tracking makes it look cramped.
-       Headings still get some below. */
     letter-spacing: 0;
     font-optical-sizing: auto;
-    /* The old cv05/ss03 tags were for Inter, Geist doesn't have them. */
     font-feature-settings: "calt" 1, "rlig" 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -438,7 +416,6 @@ body {
     @apply border-border outline-ring/50;
   }
 
-  /* Autofill override */
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus {
@@ -468,8 +445,6 @@ button,
   cursor: pointer;
 }
 
-/* Browser surfaces */
-
 ::selection {
   background-color: color-mix(in srgb, var(--ring-color) 30%, transparent);
   color: var(--foreground);
@@ -481,8 +456,6 @@ textarea,
   caret-color: var(--accent);
 }
 
-/* Keyboard focus only. outline follows the border radius, so round
-   elements keep a round ring. */
 :focus-visible {
   outline: 2px solid var(--ring-color);
   outline-offset: 2px;
@@ -530,7 +503,6 @@ textarea,
   }
 }
 
-/* Thin scrollbar, transparent track. */
 ::-webkit-scrollbar {
   width: 11px;
   height: 11px;
@@ -541,7 +513,6 @@ textarea,
   background: transparent;
 }
 
-/* Neutral thumb so it doesn't compete with the accent. */
 ::-webkit-scrollbar-thumb {
   background-color: color-mix(in srgb, var(--foreground) 14%, transparent);
   border: 3px solid transparent;
@@ -562,7 +533,6 @@ textarea,
   scrollbar-color: color-mix(in srgb, var(--foreground) 16%, transparent) transparent;
 }
 
-/* Panel */
 @layer components {
   .panel {
     background-color: var(--surface);
@@ -570,7 +540,6 @@ textarea,
   }
 }
 
-/* Clickable panels lift a bit on hover. Only transform, so no reflow. */
 a.panel {
   transition:
     transform var(--dur-3) var(--ease),
@@ -589,8 +558,7 @@ a.panel:hover {
   border: 1px solid var(--border);
 }
 
-/* The calendar's day popover grows downward from the cell's own height (6.75rem).
-   Phones show it as a sheet instead, which has its own animation. */
+/* Grows from the day cell's height (6.75rem). */
 @keyframes day-unfold {
   from { clip-path: inset(0 0 calc(100% - 6.75rem) 0); }
   to   { clip-path: inset(-2rem); } /* negative so the shadow isn't clipped */
@@ -598,13 +566,19 @@ a.panel:hover {
 @media (min-width: 40rem) {
   .day-unfold { animation: day-unfold 220ms var(--ease) both; }
 }
-/* More fill and blur than a menu, so the cards behind don't show through the rows. */
+@keyframes crumb-in {
+  from { opacity: 0; transform: translateX(-4px); }
+}
+.crumb-in { animation: crumb-in var(--dur-3) var(--ease) both; }
+@media (prefers-reduced-motion: reduce) {
+  .crumb-in { animation: none; }
+}
+
 .glass-menu.day-unfold {
   --glass-fill: 86%;
   backdrop-filter: blur(28px);
 }
 
-/* Surface elevation utilities */
 .elevated-xs  { box-shadow: var(--shadow-xs); }
 .elevated-sm  { box-shadow: var(--shadow-sm); }
 .elevated-md  { box-shadow: var(--shadow-md); }
@@ -612,7 +586,6 @@ a.panel:hover {
 .elevated-xl  { box-shadow: var(--shadow-xl); }
 .elevated-2xl { box-shadow: var(--shadow-2xl); }
 
-/* Glass, for sticky bars that content scrolls under */
 .glass {
   background-color: color-mix(in srgb, var(--background) 88%, transparent);
   /* Only the standard property. With both, Lightning CSS kept just the
@@ -635,6 +608,13 @@ a.panel:hover {
   z-index: -1;
   background-color: color-mix(in srgb, var(--background) 88%, transparent);
   backdrop-filter: blur(16px);
+  transition: opacity 200ms var(--ease);
+}
+.glass-bar[data-clear]::before {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-bar::before { transition: none; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass-bar::before {
@@ -647,21 +627,23 @@ a.panel:hover {
   backdrop-filter: blur(15px);
 }
 
-/* Dialogs are a bit more opaque than menus so forms stay readable. The
-   backdrop doesn't blur, otherwise the glass has nothing sharp to blur. */
 .glass-view {
   --glass-base: color-mix(in srgb, var(--surface-overlay) 75%, var(--view));
   --glass-fill: 66%;
 }
 
-/* For a popover that holds text and a link and can open over a photo (the
-   newsletter share panel). Two classes so it beats .glass-view's 66%. */
+.backdrop-veil {
+  backdrop-filter: blur(3px);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .backdrop-veil { backdrop-filter: none; }
+}
+
+/* Two classes so it beats .glass-view's 66%. */
 .glass-menu.glass-dense {
   --glass-fill: 85%;
 }
 
-/* In light mode the glass is almost opaque, otherwise the page shows
-   through as grey. */
 :root:not(.dark) .glass-menu {
   --glass-fill: 82%;
   backdrop-filter: blur(20px) saturate(1.4);
@@ -680,7 +662,6 @@ a.panel:hover {
   }
 }
 
-/* Solid background if the OS asks for less transparency. */
 @media (prefers-reduced-transparency: reduce) {
   .glass-menu,
   :root:not(.dark) .glass-menu {
@@ -689,7 +670,6 @@ a.panel:hover {
   }
 }
 
-/* Buttons. Flat fills, no shadows. */
 :root,
 .dark {
   --btn-edge:       var(--border-base);
@@ -727,11 +707,6 @@ a.panel:hover {
   transition-duration: 60ms;
 }
 
-/* Small press effect on every button. */
-.btn:not(:disabled):active {
-  transform: scale(0.97);
-}
-
 .btn:disabled,
 .btn[aria-disabled="true"] {
   opacity: 0.5;
@@ -741,21 +716,17 @@ a.panel:hover {
   filter: saturate(0.3);
 }
 
-/* A loading button keeps its color, the spinner shows it's busy. */
 .btn[aria-busy="true"]:disabled {
   opacity: 1;
   filter: none;
   cursor: progress;
 }
 
-/* Primary and create look the same. */
 .btn-primary,
 .btn-add {
   background-color: var(--btn-bg);
   color: var(--btn-fg);
-  /* Border mixed from the fill and label colors, so it's always one step
-     away from the fill. */
-  border-color: color-mix(in srgb, var(--btn-bg) 80%, var(--btn-fg));
+  border-color: var(--btn-border);
   box-shadow: none;
   font-weight: 500;
 }
@@ -763,20 +734,18 @@ a.panel:hover {
 .btn-primary:not(:disabled):hover,
 .btn-add:not(:disabled):hover {
   background-color: var(--btn-bg-hover);
-  border-color: color-mix(in srgb, var(--btn-bg-hover) 80%, var(--btn-fg));
+  border-color: var(--btn-border-hover);
 }
 
 .btn-primary:not(:disabled):active,
 .btn-add:not(:disabled):active {
-  background-color: color-mix(in srgb, var(--btn-bg) 84%, var(--btn-fg));
+  background-color: color-mix(in oklab, var(--btn-bg) 88%, black);
 }
 
-/* Disabled filled buttons go neutral: a faint grey fill and muted text.
-   Dimming the fill to 50% over a dark page looked muddy in every palette.
-   Loading keeps its colour (the aria-busy rule below is more specific). */
-.btn-primary:disabled,
-.btn-add:disabled,
-.btn-danger:disabled {
+/* aria-busy is left out so a saving button keeps its color. */
+.btn-primary:disabled:not([aria-busy="true"]),
+.btn-add:disabled:not([aria-busy="true"]),
+.btn-danger:disabled:not([aria-busy="true"]) {
   background-color: color-mix(in srgb, var(--foreground) 8%, transparent);
   border-color: transparent;
   color: var(--subtle-fg);
@@ -784,27 +753,10 @@ a.panel:hover {
   filter: none;
 }
 
-/* Darker green for login, register and the landing CTAs, so the label can
-   be white. Built from the accent, opt-in per button. Hover and border are
-   redefined because the inherited ones come from the lime. */
-.btn-deep {
-  --btn-bg: #1F8233;
-  --btn-bg-hover: #2D8E3E;
-  --btn-fg: #FFFFFF;
-}
-.btn-deep.btn-primary,
-.btn-deep.btn-primary:not(:disabled):hover {
-  border-color: color-mix(in srgb, var(--btn-fg) 16%, transparent);
-}
-@supports (color: oklch(from red l c h)) {
-  .btn-deep {
-    --btn-bg: oklch(from var(--accent) 0.53 calc(c * 1.08) calc(h + 9));
-    --btn-bg-hover: oklch(from var(--accent) 0.58 calc(c * 1.08) calc(h + 9));
-    --btn-fg: oklch(from var(--accent) 0.99 0.01 h);
-  }
+.btn-primary.btn-cta {
+  font-weight: 600;
 }
 
-/* Ghost has no border, just the hover overlay. */
 .btn-ghost {
   background-color: transparent;
   color: var(--foreground);
@@ -819,8 +771,6 @@ a.panel:hover {
   background-color: color-mix(in srgb, var(--foreground) 11%, transparent);
 }
 
-/* Faint grey fill and no border, same as the chips and the preview notice.
-   For controls placed next to them. */
 .btn-wash {
   background-color: color-mix(in srgb, var(--foreground) 6.5%, transparent);
   color: var(--muted-fg);
@@ -837,7 +787,6 @@ a.panel:hover {
   background-color: color-mix(in srgb, var(--foreground) 13%, transparent);
 }
 
-/* Muted is the secondary control. */
 .btn-muted {
   background-color: color-mix(in srgb, var(--foreground) 3%, transparent);
   color: var(--foreground);
@@ -853,25 +802,31 @@ a.panel:hover {
   background-color: color-mix(in srgb, var(--foreground) 8%, var(--surface-alt));
 }
 
-/* Danger doesn't depend on the palette's loss color, on purpose. */
 .btn-danger {
-  background-color: var(--danger);
-  color: var(--danger-fg);
-  border-color: transparent;
+  --danger-solid-border: color-mix(in srgb, var(--danger-solid) 80%, white);
+}
+@supports (color: oklch(from red l c h)) {
+  .btn-danger {
+    --danger-solid: oklch(from var(--btn-bg) clamp(0.47, l, 0.55) clamp(0.15, c, 0.19) 27);
+    --danger-solid-hover: oklch(from var(--btn-bg) calc(clamp(0.47, l, 0.55) + 0.03) clamp(0.15, c, 0.19) 27);
+    --danger-solid-border: oklch(from var(--btn-bg) calc(clamp(0.47, l, 0.55) + 0.08) clamp(0.15, c, 0.19) 27);
+  }
+}
+
+.btn-danger {
+  background-color: var(--danger-solid);
+  color: var(--danger-solid-fg);
+  border-color: var(--danger-solid-border);
 }
 
 .btn-danger:not(:disabled):hover {
-  background-color: var(--danger-hover);
+  background-color: var(--danger-solid-hover);
 }
 
 .btn-danger:not(:disabled):active {
-  background-color: color-mix(in srgb, var(--danger) 88%, var(--danger-fg));
+  background-color: color-mix(in srgb, var(--danger-solid) 88%, black);
 }
 
-/* Quiet destructive button ("Delete journal", "Remove"). Neutral at rest,
-   so it doesn't ask to be pressed before it's read; the danger colour shows
-   up on hover, on the label only, over the same ink wash every ghost uses.
-   The filled .btn-danger is for the confirm step. */
 .btn-danger-ghost {
   background-color: transparent;
   color: var(--muted-fg);
@@ -884,11 +839,56 @@ a.panel:hover {
 }
 
 .btn-danger-ghost:not(:disabled):active {
-  background-color: color-mix(in srgb, var(--foreground) 10%, transparent);
+  background-color: color-mix(in srgb, var(--foreground) 11%, transparent);
+}
+
+.btn-danger-ghost.btn-danger-ghost-label {
   color: var(--danger);
 }
 
-/* Icon button */
+.btn-danger-ghost.btn-danger-ghost-label:not(:disabled):hover {
+  color: color-mix(in oklab, var(--danger) 82%, var(--foreground));
+}
+
+.btn-danger-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--danger);
+  transition: color 80ms ease-out;
+}
+
+.btn-danger-text svg {
+  position: relative;
+  top: -0.5px;
+}
+
+.btn-danger-text:not(:disabled):hover {
+  color: color-mix(in oklab, var(--danger) 82%, var(--foreground));
+}
+
+.btn-danger-text:not(:disabled):active {
+  color: color-mix(in oklab, var(--danger) 65%, var(--foreground));
+}
+
+.btn-danger-text:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-danger-text:focus-visible {
+  outline: 2px solid var(--danger);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.btn-danger:focus-visible,
+.btn-danger-ghost:focus-visible {
+  outline-color: var(--danger);
+}
+
 .btn-icon {
   min-height: 0;
   padding: 0.375rem;
@@ -903,7 +903,6 @@ a.panel:hover {
   color: var(--foreground);
 }
 
-/* A finger needs ~40px, a cursor doesn't, so desktop keeps the tight size. */
 @media (pointer: coarse) {
   .btn-icon {
     min-width: 2.5rem;
@@ -911,23 +910,75 @@ a.panel:hover {
   }
 }
 
-.btn-icon:not(:disabled):active {
-  transform: scale(0.92);
+.icon-chip {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease),
+    color var(--dur-2) var(--ease);
 }
 
-/* Sidebar and settings nav rows. data-active marks the current page. The
-   current row is a flat fill with no ring, like the chips and segments. */
+.icon-chip:hover {
+  background-color: color-mix(in srgb, var(--foreground) 12%, var(--surface));
+}
+
+@media (pointer: coarse) {
+  .icon-chip {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+/* --nav-row-fg and --nav-row-icon let a container lift the rows, the
+   inset sidebar does it in dark. Unset they fall back to the usual roles. */
 .nav-link {
-  color: var(--muted-fg);
+  color: var(--nav-row-fg, var(--muted-fg));
+  font-weight: 400;
   transition:
     background-color var(--dur-2) var(--ease),
     color var(--dur-2) var(--ease);
 }
 
-/* Hover state for nav links and their parent rows. */
+.nav-link svg {
+  color: var(--nav-row-icon, var(--subtle-fg));
+  transition: color var(--dur-2) var(--ease);
+}
+
 .nav-link:hover,
 .nav-row:hover > .nav-link {
   background-color: var(--hover);
+  color: var(--foreground);
+}
+
+.nav-link:hover svg,
+.nav-row:hover > .nav-link svg {
+  color: var(--nav-row-fg, var(--muted-fg));
+}
+
+.nav-add {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--muted-fg);
+  transition:
+    background-color var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease),
+    color var(--dur-2) var(--ease);
+}
+
+.nav-add:hover {
+  background-color: color-mix(in srgb, var(--foreground) 6%, var(--surface));
+  border-color: color-mix(in srgb, var(--foreground) 12%, transparent);
   color: var(--foreground);
 }
 
@@ -940,15 +991,13 @@ a.panel:hover {
 .nav-link[data-active="true"]:hover {
   background-color: var(--nav-bg);
   color: var(--nav-fg);
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .nav-link[data-active="true"] svg {
   color: var(--nav-icon);
 }
 
-/* Segmented control for small toggles (list/calendar, filters, export
-   format). State comes from aria-pressed. Layered so call sites can resize it. */
 @layer components {
   .segmented {
     display: inline-flex;
@@ -967,9 +1016,9 @@ a.panel:hover {
     gap: 0.375rem;
     height: 1.875rem;
     padding: 0 0.75rem;
-    border-radius: var(--radius-xs);
+    /* Outer radius minus the 2px padding and 1px border, so the corners are concentric. */
+    border-radius: calc(var(--radius-btn) - 3px);
     font-size: 0.8125rem;
-    /* Same weight pressed or not, so the label never shifts width. */
     font-weight: 500;
     color: var(--muted-fg);
     transition:
@@ -983,7 +1032,6 @@ a.panel:hover {
     background-color: color-mix(in srgb, var(--foreground) 4%, transparent);
   }
 
-  /* Compact version for card headers, same height as btn-xs. */
   .segmented-sm .segmented-item {
     height: 1.25rem;
     padding: 0 0.625rem;
@@ -995,9 +1043,6 @@ a.panel:hover {
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 6%, transparent);
   }
 
-  /* Wash variant, same material as .btn-wash: a veil instead of a field
-     edge, for a toolbar on the page rather than a row of form controls.
-     The current segment is one step stronger, with no hairline. */
   .segmented.segmented-wash {
     border-color: transparent;
     border-radius: var(--radius-sm);
@@ -1018,43 +1063,43 @@ a.panel:hover {
   }
 }
 
-/* Size modifiers, 24 / 32 / 36 / 40 / 48px tall. */
+.kbd-hint {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1rem;
+  height: 1rem;
+  margin-left: 0.125rem;
+  padding: 0 0.25rem;
+  border-radius: 4px;
+  font-family: var(--font-numeric);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
+}
+
 .btn-xs { min-height: 1.5rem;  padding: 0.125rem 0.625rem; font-size: 0.75rem; }
-.btn-sm { min-height: 2rem;    padding: 0.375rem 0.875rem; }
+.btn-sm { min-height: 2rem;    padding: 0.375rem 0.875rem; font-size: 0.8125rem; }
 .btn-lg { min-height: 2.5rem;  padding: 0.5rem 1.25rem; }
 .btn-xl { min-height: 3rem;    padding: 0.75rem 1.625rem;  font-size: 1rem; }
 
-/* Fields. Layered so a call site styling its own input still wins. */
 @layer components {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
   textarea,
   select {
     background-color: var(--field-bg);
+    color: color-mix(in srgb, var(--foreground) 88%, transparent);
     border-color: var(--field-border);
     border-radius: var(--radius-md);
   }
 
-  /* Stronger border on hover. */
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):hover:not(:focus),
   textarea:hover:not(:focus),
   select:hover:not(:focus) {
     border-color: var(--field-border-hover);
   }
 
-  /* Focus only changes the border and ring, a tinted fill looked like a
-     colored block. */
-}
-
-/* Trade table rows use stripes instead of borders. Layered so hover,
-   selected and editing styles still win. */
-[data-slot="journal-trades-table"] tbody tr {
-  border-bottom-color: transparent;
-}
-
-@layer components {
-  [data-slot="journal-trades-table"] tbody tr:nth-child(even) {
-    background-color: color-mix(in srgb, var(--foreground) 2.5%, transparent);
-  }
 }
 
 [data-slot="select-popup"],
@@ -1062,16 +1107,39 @@ a.panel:hover {
   border: 1px solid var(--border);
 }
 
-/* Solid background unless it uses .glass-menu. */
 [data-slot="select-popup"]:not(.glass-menu),
 [data-slot="dialog-surface"]:not(.glass-menu) {
   background-color: var(--surface-overlay);
 }
 
-/* Small shared pieces (labels, chips, figures). Layered so call sites can
-   override them. */
+/* Unlayered on purpose, the .btn rules are too. */
+.form-sheet {
+  --field-bg:           color-mix(in srgb, var(--foreground) 3.5%, transparent);
+  --field-border:       color-mix(in srgb, var(--foreground) 9%, transparent);
+  --field-border-hover: color-mix(in srgb, var(--foreground) 16%, transparent);
+}
+
+.dark .form-sheet {
+  --field-bg:           color-mix(in srgb, var(--foreground) 5%, transparent);
+  --field-border:       color-mix(in srgb, var(--foreground) 7%, transparent);
+  --field-border-hover: color-mix(in srgb, var(--foreground) 14%, transparent);
+}
+
+.form-sheet .btn:not(.btn-icon),
+.form-sheet .segmented {
+  border-radius: var(--radius-md);
+}
+
+.form-sheet .segmented-item {
+  border-radius: calc(var(--radius-md) - 3px);
+}
+
+.form-sheet .btn-primary,
+.form-sheet .btn-primary:not(:disabled):hover {
+  border-color: transparent;
+}
+
 @layer components {
-  /* Sidebar group labels. Not uppercase because tickers already are (XAUUSD). */
   .label-micro {
     font-size: 12px;
     font-weight: 500;
@@ -1079,8 +1147,6 @@ a.panel:hover {
     color: var(--subtle-fg);
   }
 
-  /* Same neutral chip for every badge, call sites don't add bg/text classes.
-     Color only goes on a real icon inside it. */
   .chip {
     display: inline-flex;
     align-items: center;
@@ -1095,14 +1161,12 @@ a.panel:hover {
     background-color: color-mix(in srgb, var(--foreground) 6.5%, transparent);
   }
 
-  /* Dims the sign, currency and unit next to a number. */
   .figure-affix {
     color: color-mix(in srgb, currentColor 58%, transparent);
     font-weight: 500;
   }
 }
 
-/* Date and time picker icon in dark mode */
 .dark input[type="date"]::-webkit-calendar-picker-indicator,
 .dark input[type="time"]::-webkit-calendar-picker-indicator {
   filter: invert(0.75) brightness(0.95);
@@ -1115,7 +1179,6 @@ a.panel:hover {
   opacity: 1;
 }
 
-/* Hide the native number spinners. */
 input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
@@ -1126,14 +1189,11 @@ input[type="number"]::-webkit-inner-spin-button {
   margin: 0;
 }
 
-/* No focus ring on the editor body, the caret is enough and the card shows
-   the focus state. */
 .tiptap:focus-visible {
   outline: none;
 }
 
-/* Card you write in (trade analysis), the border gets stronger on hover and
-   focus. Unlayered on purpose, .panel's border would beat a Tailwind utility. */
+/* Unlayered on purpose, .panel's border would beat a Tailwind utility. */
 .writing-surface {
   transition: border-color var(--dur-2) var(--ease);
 }
@@ -1144,7 +1204,6 @@ input[type="number"]::-webkit-inner-spin-button {
   border-color: color-mix(in srgb, var(--foreground) 26%, var(--border));
 }
 
-/* Analysis is prose, so slightly bigger text and more line height. */
 .writing-surface .tiptap {
   font-size: 0.9375rem;
   line-height: 1.7;
@@ -1153,7 +1212,6 @@ input[type="number"]::-webkit-inner-spin-button {
   margin-top: 0.75em;
 }
 
-/* Editor content (Tiptap) */
 .tiptap p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
   color: var(--subtle-fg);
@@ -1235,14 +1293,11 @@ input[type="number"]::-webkit-inner-spin-button {
   margin: 1em 0;
 }
 
-/* Newsletter text. The editor uses `.newsletter-edit` so it looks the same
-   as the read view. Trade notes keep the smaller sizing. */
 .newsletter-read,
 .newsletter-edit .tiptap {
-  font-size: 1.0625rem;   /* 17px */
+  font-size: 1.0625rem;
   line-height: 1.72;
   letter-spacing: 0;
-  /* Body text a bit softer than the headings. */
   color: color-mix(in srgb, var(--foreground) 88%, var(--background));
 }
 
@@ -1257,10 +1312,11 @@ input[type="number"]::-webkit-inner-spin-button {
   letter-spacing: -0.015em;
   margin: 1.8em 0 0.6em;
 }
-/* So TOC links land below the sticky bar (56px), in line with the TOC (top-20). */
-.newsletter-read :is(h1, h2, h3)[id] { scroll-margin-top: 5rem; }
+/* Clears the sticky bar (56px). */
+.newsletter-read :is(h1, h2, h3)[id],
+.newsletter-edit :is(h1, h2, h3) { scroll-margin-top: 5rem; }
 :is(.newsletter-read.tiptap, .newsletter-edit .tiptap) h1 { font-size: 1.55em; letter-spacing: -0.02em; }
-:is(.newsletter-read.tiptap, .newsletter-edit .tiptap) h2 { font-size: 1.3em; }   /* 22px */
+:is(.newsletter-read.tiptap, .newsletter-edit .tiptap) h2 { font-size: 1.3em; }
 :is(.newsletter-read.tiptap, .newsletter-edit .tiptap) h3 { font-size: 1.1em; }
 
 :is(.newsletter-read.tiptap, .newsletter-edit .tiptap) :is(ul, ol) {
@@ -1271,7 +1327,6 @@ input[type="number"]::-webkit-inner-spin-button {
 /* Tiptap wraps list item text in a <p>, its margin would double the spacing. */
 :is(.newsletter-read.tiptap, .newsletter-edit .tiptap) li > p { margin: 0; }
 
-/* Links keep the text color, only the underline is accent. */
 :is(.newsletter-read.tiptap, .newsletter-edit .tiptap) a {
   color: var(--foreground);
   text-decoration-color: var(--accent);
@@ -1309,7 +1364,6 @@ input[type="number"]::-webkit-inner-spin-button {
   padding: 0;
 }
 
-/* Short centered rule instead of the full-width one in trade notes. */
 :is(.newsletter-read.tiptap, .newsletter-edit .tiptap) hr {
   width: 3.5rem;
   margin: 2.4em auto;
@@ -1324,7 +1378,6 @@ input[type="number"]::-webkit-inner-spin-button {
   margin: 1.6em 0;
 }
 
-/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -1,15 +1,13 @@
-/* Dark mode palettes (light mode is fixed, in globals.css). Each one only
-   sets raw --p-* colors, globals.css mixes the tints. Optional keys under
-   "signature" override the primary button, active nav row or focus ring.
-   Text, accent, profit and loss all keep 4.5:1 contrast on the surfaces. */
+/* Dark mode palettes. Each sets raw --p-* colors, globals.css mixes the tints. */
 
 /* Terminal, the default. Also the fallback while <html> has no data-theme.
    Not plain :root, or keys another palette leaves out would stay Terminal's. */
 :root:not([data-theme]),
 [data-theme="terminal"] {
-  --p-background:       #09090B;   /* page background, behind the sidebar */
-  --p-view:             #131316;   /* the content panel */
-  --p-shell:            #131316;   /* mobile drawer */
+  --p-background:       #09090B;
+  --p-view:             #131316;
+  --p-shell:            #131316;
+  --p-sheet:            #18181C;
   --p-surface:          #1C1C20;
   --p-surface-alt:      #242428;
   --p-surface-raised:   #303036;
@@ -25,15 +23,20 @@
   --p-accent-hover:     #BDF2A3;
   --p-accent-fg:        #0E1A07;
   --p-accent-muted:     #17230F;
-  --p-profit:           #5FD4A4;
-  --p-profit-fg:        #03170F;
-  --p-profit-muted-fg:  #7FE0B8;
-  --p-loss:             #A283E8;
-  --p-loss-fg:          #140A26;
-  --p-loss-muted-fg:    #BCA3F2;
+  --p-profit:           #A8E78C;
+  --p-profit-fg:        #0E1A07;
+  --p-profit-muted-fg:  #BDF2A3;
+  --p-loss:             #C493E8;
+  --p-loss-fg:          #1D0B26;
+  --p-loss-muted-fg:    #DAB2F3;
+  --p-favorite:         #EBC05A;
+  --p-btn-bg:           #4F7A3E;
+  --p-btn-bg-hover:     #578445;
+  --p-btn-fg:           #F9F9F9;
+  --p-btn-border:       #6A9656;
+  --p-btn-border-hover: #74A060;
 }
 
-/* Mint */
 [data-theme="mint"] {
   --p-background:       #070709;
   --p-view:             #0B0B0E;
@@ -53,15 +56,20 @@
   --p-accent-hover:     #A7F3C4;
   --p-accent-fg:        #052E16;
   --p-accent-muted:     #0F1F17;
-  --p-profit:           #4ADE80;
+  --p-profit:           #75D291;
   --p-profit-fg:        #03170A;
-  --p-profit-muted-fg:  #7BE8A0;
-  --p-loss:             #FF3D6E;
+  --p-profit-muted-fg:  #96E3AA;
+  --p-loss:             #EC7385;
   --p-loss-fg:          #2A0410;
-  --p-loss-muted-fg:    #FF7C9C;
+  --p-loss-muted-fg:    #FA96A3;
+  --p-favorite:         #E8BF5E;
+  --p-btn-bg:           #22763F;
+  --p-btn-bg-hover:     #247A44;
+  --p-btn-fg:           #f0f0f0;
+  --p-btn-border:       #36AC62;
+  --p-btn-border-hover: #46B86E;
 }
 
-/* Graphite */
 [data-theme="graphite"] {
   --p-background:       #0F0F0F;
   --p-view:             #171717;
@@ -81,20 +89,20 @@
   --p-accent-hover:     #5BDBA2;
   --p-accent-fg:        #00170C;
   --p-accent-muted:     #0D2F1F;
-  --p-profit:           #70B8FF;
-  --p-profit-fg:        #031629;
-  --p-profit-muted-fg:  #9CCDFF;
-  --p-loss:             #FF9B5C;
-  --p-loss-fg:          #2B1100;
-  --p-loss-muted-fg:    #FFB98C;
-  /* signature */
-  --p-btn-bg:           #006239;
-  --p-btn-bg-hover:     #00744A;
+  --p-profit:           #3ECF8E;
+  --p-profit-fg:        #00170C;
+  --p-profit-muted-fg:  #5BDBA2;
+  --p-loss:             #E57DB1;
+  --p-loss-fg:          #26071A;
+  --p-loss-muted-fg:    #F4A0C8;
+  --p-favorite:         #EDC04F;
+  --p-btn-bg:           #00744A;
+  --p-btn-bg-hover:     #007B4F;
   --p-btn-fg:           #FFFFFF;
-  --p-btn-border:       #34B27B;
+  --p-btn-border:       #27845b;
+  --p-btn-border-hover: #2F8E63;
 }
 
-/* Amber */
 [data-theme="amber"] {
   --p-background:       #0B0907;
   --p-view:             #16130F;
@@ -120,14 +128,13 @@
   --p-loss:             #EF7CAC;
   --p-loss-fg:          #270B17;
   --p-loss-muted-fg:    #FAA3C4;
-  /* signature */
+  --p-favorite:         #F0DA7A;
   --p-nav-bg:           #311F08;
   --p-nav-fg:           #FFBB49;
   --p-nav-icon:         #FFBB49;
   --p-nav-edge:         #593808;
 }
 
-/* Nocturne */
 [data-theme="nocturne"] {
   --p-background:       #191A21;
   --p-view:             #21222C;
@@ -142,7 +149,7 @@
   --p-border-base:      #4D5066;
   --p-foreground:       #F8F8F2;
   --p-muted-fg:         #CBCDDB;
-  --p-subtle-fg:        #A2B0D8;   /* Comment #6272A4, lifted to 4.5:1 */
+  --p-subtle-fg:        #A2B0D8;
   --p-accent:           #BD93F9;
   --p-accent-hover:     #CFAEFB;
   --p-accent-fg:        #1A0B33;
@@ -153,14 +160,13 @@
   --p-loss:             #FF79C6;
   --p-loss-fg:          #2A0619;
   --p-loss-muted-fg:    #FFA3D8;
-  /* signature */
+  --p-favorite:         #F1FA8C;
   --p-nav-bg:           #44475A;
   --p-nav-fg:           #F8F8F2;
   --p-nav-icon:         #BD93F9;
   --p-nav-edge:         #525670;
 }
 
-/* Fjord */
 [data-theme="fjord"] {
   --p-background:       #242933;
   --p-view:             #292E39;
@@ -186,6 +192,6 @@
   --p-loss:             #C9A2C2;  
   --p-loss-fg:          #241A22;
   --p-loss-muted-fg:    #DDBDD7;
-  /* signature */
+  --p-favorite:         #EBCB8B;
   --p-ring:             #81A1C1;  
 }
