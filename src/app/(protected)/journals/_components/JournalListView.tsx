@@ -11,13 +11,11 @@ import {
 } from "@tanstack/react-table";
 import TradeDescriptionModal from "@/app/(protected)/journals/_components/TradeDescriptionModal";
 import DeleteTradesModal from "@/app/(protected)/journals/_components/DeleteTradesModal";
-import TradePositionBadge from "@/app/components/TradePositionBadge";
-import TradeResultBadge from "@/app/components/TradeResultBadge";
 import SymbolIcon from "@/app/components/SymbolIcon";
-import StyledSelect, {
-  DIRECTION_OPTIONS,
-  RESULT_OPTIONS,
-} from "@/app/components/StyledSelect";
+import StyledSelect, { DIRECTION_OPTIONS } from "@/app/components/StyledSelect";
+import { Trade, Direction, TradeResult } from "@/lib/types/trade";
+import { updateTrade, deleteTradesBulk } from "@/app/actions/trade";
+import { toast } from "sonner";
 import {
   NotebookPen,
   Pencil,
@@ -30,8 +28,6 @@ import {
   Trash2,
   RotateCcw,
 } from "lucide-react";
-import { Trade, Direction, TradeResult } from "@/lib/types/trade";
-import { updateTrade, deleteTradesBulk } from "@/app/actions/trade";
 
 const columnHelper = createColumnHelper<Trade>();
 
@@ -70,8 +66,8 @@ const DEFAULT_COLUMN_ORDER = [
   "date",
   "symbol",
   "direction",
+  "title",
   "profit",
-  "result",
   "actions",
 ];
 
@@ -90,12 +86,12 @@ type TableMeta = {
   toggleRow: (id: string) => void;
 };
 
-// Inputs for the row being edited. 32px tall so the row keeps its height
-// and nothing jumps when you start editing.
-const cellInput =
-  "w-full h-8 px-2 text-[13px] border rounded-md text-foreground";
+// The field box sticks out 9px on each side (8px padding + 1px border) into
+// the cell padding, so the text inside stays where the plain text was.
+const cellFieldOffset = "-mx-[9px] w-[calc(100%+18px)]";
 
-// Custom checkbox. Hides the native input and draws a box with a check or dash
+const cellInput = `${cellFieldOffset} h-8 px-2 text-[13px] border rounded-md text-foreground`;
+
 function Checkbox({
   checked,
   indeterminate = false,
@@ -135,11 +131,10 @@ function Checkbox({
   );
 }
 
-// Hidden on mobile. Result can go because the P&L already shows it.
 const MOBILE_HIDDEN_COLUMNS = new Set([
   "select",
+  "title",
   "direction",
-  "result",
   "actions",
 ]);
 
@@ -195,7 +190,7 @@ const createColumns = ({
   }),
   columnHelper.accessor("date", {
     id: "date",
-    size: 130,
+    size: 160, // the date input needs room for its text and calendar icon
     header: "Date",
     cell: ({ row, table }) => {
       const meta = table.options.meta as TableMeta;
@@ -206,12 +201,12 @@ const createColumns = ({
             aria-label="Trade date"
             value={(meta.draft.date ?? row.original.date) as string}
             onChange={(e) => meta.updateDraft("date", e.target.value)}
-            className={`${cellInput} font-mono tabular-nums`}
+            className={cellInput}
           />
         );
       }
       return (
-        <span className="font-mono text-[13px] tabular-nums text-muted-fg">
+        <span className="text-[13px] text-subtle-fg">
           {formatDate(row.original.date)}
         </span>
       );
@@ -219,30 +214,34 @@ const createColumns = ({
   }),
   columnHelper.accessor("symbol", {
     id: "symbol",
+    size: 160, // fits a long ticker plus its icon
     header: "Symbol",
     cell: ({ row, table }) => {
       const meta = table.options.meta as TableMeta;
       if (meta.editingId === row.original.id) {
+        const symbol = (meta.draft.symbol ?? row.original.symbol) as string;
+        // 33px = 9px offset + 16px icon + 8px gap.
         return (
-          <input
-            type="text"
-            value={(meta.draft.symbol ?? row.original.symbol) as string}
-            onChange={(e) =>
-              meta.updateDraft("symbol", e.target.value.toUpperCase())
-            }
-            aria-label="Symbol"
-            autoComplete="off"
-            spellCheck={false}
-            className={`${cellInput} font-medium`}
-          />
+          <span className={`relative flex items-center ${cellFieldOffset}`}>
+            <span className="pointer-events-none absolute left-2.25 flex">
+              <SymbolIcon symbol={symbol} size={16} />
+            </span>
+            <input
+              type="text"
+              value={symbol}
+              onChange={(e) =>
+                meta.updateDraft("symbol", e.target.value.toUpperCase())
+              }
+              aria-label="Symbol"
+              autoComplete="off"
+              spellCheck={false}
+              className="h-8 w-full rounded-md border pr-2 pl-8 font-mono text-[12px] font-semibold text-foreground"
+            />
+          </span>
         );
       }
       return (
-        // Ticker uses the normal font, mono is only for numbers. Slightly
-        // dimmer than white and 13px like the rest of the row. A long name
-        // truncates instead of pushing the columns, the full name is in the
-        // tooltip.
-        <span className="inline-flex max-w-full items-center gap-1.5 text-[13px] font-medium text-foreground/85">
+        <span className="inline-flex max-w-full items-center gap-2 font-mono text-[12px] font-semibold text-foreground">
           <SymbolIcon symbol={row.original.symbol} size={16} />
           <span className="truncate" title={row.original.symbol}>
             {row.original.symbol}
@@ -251,9 +250,25 @@ const createColumns = ({
       );
     },
   }),
+  columnHelper.accessor("title", {
+    id: "title",
+    header: "Title",
+    cell: ({ row }) => {
+      const title = row.original.title;
+      if (!title) return null;
+      return (
+        <span
+          className="min-w-0 truncate text-[13px] text-muted-fg"
+          title={title}
+        >
+          {title}
+        </span>
+      );
+    },
+  }),
   columnHelper.accessor("direction", {
     id: "direction",
-    size: 100,
+    size: 120,
     header: "Side",
     cell: ({ row, table }) => {
       const meta = table.options.meta as TableMeta;
@@ -264,10 +279,23 @@ const createColumns = ({
             options={DIRECTION_OPTIONS}
             onChange={(v) => meta.updateDraft("direction", v as Direction)}
             variant="cell"
+            className={cellFieldOffset}
           />
         );
       }
-      return <TradePositionBadge position={row.original.direction} />;
+      const isLong = row.original.direction === "long";
+      const Arrow = isLong ? ArrowUp : ArrowDown;
+      return (
+        <span className="inline-flex items-center gap-1.5 text-[13px] text-muted-fg">
+          <Arrow
+            size={12}
+            strokeWidth={2.25}
+            aria-hidden
+            className="text-subtle-fg"
+          />
+          {isLong ? "Long" : "Short"}
+        </span>
+      );
     },
   }),
   columnHelper.accessor("profit", {
@@ -290,7 +318,7 @@ const createColumns = ({
             aria-label="P&L"
             inputMode="decimal"
             step="0.01"
-            className={`${cellInput} text-right font-mono tabular-nums`}
+            className={`${cellInput} text-right tabular-nums`}
           />
         );
       }
@@ -299,37 +327,18 @@ const createColumns = ({
       );
     },
   }),
-  columnHelper.accessor("result", {
-    id: "result",
-    size: 100,
-    header: "Result",
-    cell: ({ row, table }) => {
-      const meta = table.options.meta as TableMeta;
-      if (meta.editingId === row.original.id) {
-        return (
-          <StyledSelect
-            value={(meta.draft.result ?? row.original.result) as string}
-            options={RESULT_OPTIONS}
-            onChange={(v) => meta.updateDraft("result", v as TradeResult)}
-            variant="cell"
-          />
-        );
-      }
-      return <TradeResultBadge result={row.original.result} short />;
-    },
-  }),
   columnHelper.display({
     id: "actions",
-    size: 70,
+    size: 96, // two icon buttons
     header: () => null,
     cell: ({ row, table }) => {
       const meta = table.options.meta as TableMeta;
       if (meta.editingId === row.original.id) {
         return (
-          <div className="flex justify-end gap-1">
+          <div className="flex w-full justify-end gap-1">
             <button
               onClick={meta.cancelEdit}
-              className="btn btn-icon"
+              className="icon-chip text-muted-fg hover:text-foreground"
               aria-label="Cancel edit"
             >
               <X size={14} />
@@ -337,26 +346,27 @@ const createColumns = ({
             <button
               onClick={meta.saveEdit}
               disabled={meta.isSaving}
-              className="btn btn-primary size-8 min-h-0! p-0!"
+              aria-busy={meta.isSaving}
+              className="icon-chip text-accent disabled:cursor-default disabled:opacity-50"
               aria-label="Save"
             >
-              <Check size={14} />
+              <Check size={14} strokeWidth={2.5} />
             </button>
           </div>
         );
       }
       return (
-        <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+        <div className="flex w-full justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity duration-150">
           <button
             onClick={() => onShowTradeDescription(row.original)}
-            className="btn btn-icon -my-1"
-            aria-label="View notes"
+            className="icon-chip text-muted-fg hover:text-accent"
+            aria-label="Open trade"
           >
             <NotebookPen size={14} />
           </button>
           <button
             onClick={() => meta.startEdit(row.original)}
-            className="btn btn-icon -my-1"
+            className="icon-chip text-muted-fg hover:text-accent"
             aria-label="Edit trade"
           >
             <Pencil size={14} />
@@ -453,19 +463,26 @@ export default function JournalListView({ trades }: { trades: Trade[] }) {
       setEditDraft({});
     },
     saveEdit: async () => {
-      if (!editingId) return;
+      if (!editingId || isSaving) return;
       setIsSaving(true);
-      const res = await updateTrade(editingId, {
-        date: editDraft.date,
-        symbol: editDraft.symbol,
-        direction: editDraft.direction,
-        profit: editDraft.profit,
-      });
-      setIsSaving(false);
-      if (!res.error) {
+      try {
+        const res = await updateTrade(editingId, {
+          date: editDraft.date,
+          symbol: editDraft.symbol,
+          direction: editDraft.direction,
+          profit: editDraft.profit,
+        });
+        if (res.error) {
+          toast.error("Couldn't save the trade.");
+          return;
+        }
         setEditingId(null);
         setEditDraft({});
         router.refresh();
+      } catch {
+        toast.error("Couldn't reach the server.");
+      } finally {
+        setIsSaving(false);
       }
     },
     selectedIds,
@@ -510,17 +527,22 @@ export default function JournalListView({ trades }: { trades: Trade[] }) {
       >
         <thead>
           {table.getHeaderGroups().map((headerGroup) => (
-            // relative so the selection bar below is positioned against the row.
             <tr key={headerGroup.id} className="relative">
               {headerGroup.headers.map((header) => {
                 const isSelectCol = header.id === "select";
-                // Numbers align right, so the header does too.
                 const alignEnd = header.id === "profit";
                 const mobileHidden = MOBILE_HIDDEN_COLUMNS.has(header.id);
                 return (
                   <th
                     key={header.id}
-                    style={{ width: header.column.columnDef.size }}
+                    // Title has no width so it takes what is left (TanStack
+                    // would otherwise default it to 150px).
+                    style={{
+                      width:
+                        header.id === "title"
+                          ? undefined
+                          : header.column.columnDef.size,
+                    }}
                     draggable={!isSelectCol}
                     onDragStart={
                       isSelectCol
@@ -572,7 +594,7 @@ export default function JournalListView({ trades }: { trades: Trade[] }) {
                         ? ""
                         : draggingIdx === header.index
                           ? "opacity-40 cursor-grabbing"
-                          : "cursor-grab",
+                          : "cursor-pointer",
                       !isSelectCol &&
                       dragOverIdx === header.index &&
                       draggingIdx !== header.index
@@ -598,13 +620,12 @@ export default function JournalListView({ trades }: { trades: Trade[] }) {
                       return (
                         <span
                           className={`inline-flex items-center gap-1.5 ${
-                            // The select-all box stays above the selection bar.
                             isSelectCol ? "relative z-10" : ""
                           }`}
                         >
                           {header.isPlaceholder ? null : (
                             <span
-                              className={`text-[12.5px] font-medium transition-colors duration-150 ${labelColor}`}
+                              className={`text-[12px] font-medium transition-colors duration-150 ${labelColor}`}
                             >
                               {flexRender(
                                 header.column.columnDef.header,
@@ -628,16 +649,14 @@ export default function JournalListView({ trades }: { trades: Trade[] }) {
                         </span>
                       );
                     })()}
-                    {/* Selection bar. It covers the header row so selecting
-                        doesn't push the rows down. */}
                     {isSelectCol && selectedIds.size > 0 && (
                       <div className="absolute inset-0 flex items-center gap-4 border-b border-border-muted bg-surface pl-15 pr-4 font-normal animate-in fade-in-0 duration-150 motion-reduce:animate-none">
-                        <span className="text-[12.5px] font-medium text-foreground">
+                        <span className="text-[12px] font-medium text-foreground">
                           {selectedIds.size} selected
                         </span>
                         <button
                           onClick={() => setSelectedIds(new Set())}
-                          className="text-[12.5px] text-muted-fg transition-colors duration-150 hover:text-foreground"
+                          className="text-[12px] text-muted-fg transition-colors duration-150 hover:text-foreground"
                         >
                           Clear
                         </button>
@@ -646,31 +665,30 @@ export default function JournalListView({ trades }: { trades: Trade[] }) {
                             setDeleteError(null);
                             setIsConfirmingDelete(true);
                           }}
-                          className="btn btn-danger-ghost btn-xs"
+                          className="btn-danger-text"
                         >
                           <Trash2 size={12} strokeWidth={2} />
-                          Delete{" "}
-                          {selectedIds.size === 1
-                            ? "trade"
-                            : `${selectedIds.size} trades`}
+                          Delete
                         </button>
                       </div>
                     )}
-                    {/* Reset column order. Hidden while the selection bar is showing. */}
                     {header.id === "actions" &&
                       isReordered &&
                       selectedIds.size === 0 && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setColumnOrder(DEFAULT_COLUMN_ORDER);
-                          }}
-                          className="absolute inset-y-0 right-4 inline-flex cursor-pointer items-center gap-1.5 text-[12.5px] font-medium text-subtle-fg transition-colors duration-150 hover:text-foreground animate-in fade-in-0 motion-reduce:animate-none"
-                        >
-                          <RotateCcw size={12} strokeWidth={2} aria-hidden />
-                          Reset column order
-                        </button>
+                        <div className="flex justify-end">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setColumnOrder(DEFAULT_COLUMN_ORDER);
+                            }}
+                            title="Reset column order"
+                            aria-label="Reset column order"
+                            className="icon-chip cursor-pointer text-subtle-fg hover:text-foreground animate-in fade-in-0 motion-reduce:animate-none"
+                          >
+                            <RotateCcw size={12} strokeWidth={2} aria-hidden />
+                          </button>
+                        </div>
                       )}
                   </th>
                 );
@@ -708,6 +726,16 @@ export default function JournalListView({ trades }: { trades: Trade[] }) {
             table.getRowModel().rows.map((row) => (
               <tr
                 key={row.id}
+                // Enter and Esc come up from the inputs of the row being edited
+                onKeyDown={
+                  editingId === row.original.id
+                    ? (e) => {
+                        if (!(e.target instanceof HTMLInputElement)) return;
+                        if (e.key === "Enter") tableMeta.saveEdit();
+                        if (e.key === "Escape") tableMeta.cancelEdit();
+                      }
+                    : undefined
+                }
                 data-state={
                   editingId === row.original.id
                     ? "editing"
@@ -716,22 +744,44 @@ export default function JournalListView({ trades }: { trades: Trade[] }) {
                       : "default"
                 }
                 className={[
-                  "group border-b border-border-muted last:border-0 transition-colors duration-100",
+                  "group transition-colors duration-100",
                   editingId === row.original.id
                     ? "bg-surface-alt"
                     : selectedIds.has(row.original.id)
                       ? "bg-selected"
-                      : "hover:bg-hover",
+                      : "even:bg-stripe hover:bg-hover",
                 ].join(" ")}
               >
-                {row.getVisibleCells().map((cell) => (
-                  <td
-                    key={cell.id}
-                    className={`whitespace-nowrap px-4 ${editingId === row.original.id ? "py-2" : "py-3.5"} text-foreground ${cell.column.id === "profit" ? "text-right" : ""} ${MOBILE_HIDDEN_COLUMNS.has(cell.column.id) ? "hidden sm:table-cell" : ""}`}
-                  >
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </td>
-                ))}
+                {row.getVisibleCells().map((cell) => {
+                  const opensTrade =
+                    editingId !== row.original.id &&
+                    cell.column.id !== "select" &&
+                    cell.column.id !== "actions";
+                  return (
+                    <td
+                      key={cell.id}
+                      onClick={
+                        opensTrade
+                          ? () => {
+                              // Selecting text to copy it shouldn't open the modal
+                              if (window.getSelection()?.toString()) return;
+                              setSelectedTrade(row.original);
+                            }
+                          : undefined
+                      }
+                      className={`whitespace-nowrap px-4 py-1 text-foreground ${opensTrade ? "cursor-pointer" : ""} ${MOBILE_HIDDEN_COLUMNS.has(cell.column.id) ? "hidden sm:table-cell" : ""}`}
+                    >
+                      <div
+                        className={`flex h-8 items-center ${cell.column.id === "profit" ? "justify-end" : ""}`}
+                      >
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
+                      </div>
+                    </td>
+                  );
+                })}
               </tr>
             ))
           )}

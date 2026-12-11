@@ -17,18 +17,16 @@ import { formatCurrency } from "@/lib/utils/format";
 import { Maximize2, X } from "lucide-react";
 import TradeAnalysisCard from "./TradeAnalysisCard";
 
-// Same glass background as the UserMenu.
 const cardCls =
-  "panel glass-menu glass-view flex min-w-0 flex-col rounded-xl border border-border elevated-xl";
-const sectionCls = "border-t border-border-muted p-4";
-// Read-only value, styled like the URL box in the share popover.
+  "panel bg-surface-overlay dark:bg-(--view) flex min-w-0 flex-col rounded-xl border border-border elevated-xl";
+const sectionCls = "border-t border-border-muted px-4 py-3.5";
 const wellCls =
-  "flex h-9 items-center rounded-md border border-border bg-(--field-bg) px-3 font-mono text-[13px] tabular-nums";
+  "flex h-7.5 items-center rounded-md border border-transparent bg-(--field-bg) px-2.5 font-mono text-[13px] tabular-nums";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <span className="mb-1.5 block text-xs font-medium text-muted-fg">
+      <span className="mb-1.5 block text-[12.5px] font-medium text-muted-fg">
         {label}
       </span>
       {children}
@@ -98,7 +96,7 @@ export default function TradeDescriptionModal({
           blur would only see the overlay (see Modal.tsx). */}
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 bg-overlay"
+        className="backdrop-veil pointer-events-none fixed inset-0 bg-overlay"
       />
       <motion.div
         initial={{ opacity: 0, y: 10, scale: 0.985 }}
@@ -108,11 +106,9 @@ export default function TradeDescriptionModal({
         tabIndex={-1}
         className="relative flex h-fit w-full max-w-5xl flex-col gap-3 outline-none md:h-full md:max-h-208 md:flex-row md:items-start"
       >
-        {/* Trade */}
         <aside
-          className={`${cardCls} shrink-0 md:max-h-full md:w-80 md:overflow-y-auto`}
+          className={`${cardCls} form-sheet shrink-0 md:max-h-full md:w-80 md:overflow-y-auto`}
         >
-          {/* Same height as the Analysis card header next to it. */}
           <div className="flex h-13 shrink-0 items-center justify-between gap-3 pl-4 pr-2.5">
             <div className="flex min-w-0 items-center gap-2">
               <h2
@@ -151,8 +147,25 @@ export default function TradeDescriptionModal({
             </div>
           </div>
 
-          <div className={`${sectionCls} grid grid-cols-2 gap-x-3 gap-y-3.5`}>
+          <div className={`${sectionCls} grid grid-cols-2 gap-x-3 gap-y-3`}>
             <div className="col-span-2">
+              <Field label="Title">
+                <input
+                  type="text"
+                  maxLength={80}
+                  value={tradeFormData.title ?? ""}
+                  onChange={(e) =>
+                    setTradeFormData((prev) => ({
+                      ...prev,
+                      title:
+                        e.target.value.trim() === "" ? null : e.target.value,
+                    }))
+                  }
+                  placeholder="Untitled"
+                  className="h-8 w-full rounded-md border border-(--field-border) bg-(--field-bg) px-2.5 text-[13px] transition-colors duration-100 placeholder:text-subtle-fg hover:border-(--field-border-hover)"
+                />
+              </Field>
+
               <Field label="Date">
                 <input
                   type="date"
@@ -163,7 +176,7 @@ export default function TradeDescriptionModal({
                       date: e.target.value,
                     }))
                   }
-                  className="h-9 w-full cursor-pointer rounded-md border border-(--field-border) bg-(--field-bg) px-3 font-mono text-[13px] text-foreground transition-colors duration-100 hover:border-(--field-border-hover)"
+                  className="h-8 w-full cursor-pointer rounded-md border border-(--field-border) bg-(--field-bg) px-2.5 text-[13px] tabular-nums transition-colors duration-100 hover:border-(--field-border-hover)"
                 />
               </Field>
             </div>
@@ -193,7 +206,7 @@ export default function TradeDescriptionModal({
             </Field>
           </div>
 
-          <div className={`${sectionCls} grid grid-cols-2 gap-x-3 gap-y-3.5`}>
+          <div className={`${sectionCls} grid grid-cols-2 gap-x-3 gap-y-3`}>
             <Field label="Entry">
               <span className={`${wellCls} text-foreground`}>
                 {formatCurrency(
@@ -240,10 +253,9 @@ export default function TradeDescriptionModal({
           onChange={setNotes}
           onInsertImage={registerPendingImage}
           onDeleteSavedImage={handleDeleteImage}
-          className="glass-menu glass-view min-h-[60dvh] flex-1 self-stretch rounded-xl elevated-xl md:min-h-0"
+          className="bg-surface-overlay dark:bg-(--view) min-h-[60dvh] flex-1 self-stretch rounded-xl elevated-xl md:min-h-0"
           bodyClassName="md:min-h-0 md:overflow-y-auto"
         />
-
       </motion.div>
     </div>
   );

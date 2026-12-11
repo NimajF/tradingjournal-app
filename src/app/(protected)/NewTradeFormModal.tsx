@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Modal from "../components/Modal";
 import { registerTrade } from "../actions/trade";
-import StyledSelect, { DIRECTION_OPTIONS } from "../components/StyledSelect";
+import { DIRECTION_OPTIONS } from "../components/StyledSelect";
 import { toDateKey } from "@/lib/utils/date";
-import { X } from "lucide-react";
+import TradeResultBadge from "../components/TradeResultBadge";
+import { ArrowDown, ArrowUp, X } from "lucide-react";
 
 type Props = {
   onClose: () => void;
@@ -24,6 +25,7 @@ export default function NewTradeFormModal({
   const [date, setDate] = useState<string>(
     () => defaultDate ?? toDateKey(new Date()), // default to today's date if no defaultDate prop is provided
   );
+  const [title, setTitle] = useState("");
   const [symbol, setSymbol] = useState("");
   const [direction, setDirection] = useState<"long" | "short">("long");
   const [profit, setProfit] = useState<number | "">("");
@@ -38,12 +40,22 @@ export default function NewTradeFormModal({
         ? "text-profit"
         : "text-loss";
 
+  const result =
+    profit === ""
+      ? null
+      : profit > 0
+        ? "win"
+        : profit < 0
+          ? "loss"
+          : "breakeven";
+
   const onSubmit = async (e: { preventDefault(): void }) => {
     e.preventDefault();
     setError(null);
     setIsSaving(true);
     const response = await registerTrade({
       date,
+      title: title.trim() || null,
       symbol,
       direction,
       profit: Number(profit),
@@ -59,185 +71,267 @@ export default function NewTradeFormModal({
       setError(response.error);
       return;
     }
-    // router.refresh();
     onClose();
   };
 
-  // Fill, border, hover and focus come from the field styles in globals.css.
   const fieldCls =
-    "w-full h-9 px-3 text-[13px] border rounded-md text-foreground placeholder:text-subtle-fg";
-  const labelCls = "block text-[13px] font-medium text-foreground mb-1.5";
+    "w-full h-8 px-2.5 text-[13px] border rounded-md placeholder:text-subtle-fg";
+  const numCls = `${fieldCls} tabular-nums`;
+  const labelCls = "block text-[12.5px] font-medium text-muted-fg mb-1.5";
+  const optional = (
+    <span className="ml-1 font-normal text-subtle-fg">optional</span>
+  );
 
   return (
-    <Modal onClose={onClose} titleId="new-trade-title">
-      {/* Header */}
-      <div className="px-6 pt-5 flex items-start justify-between gap-4">
-        <div>
-          <h2
-            data-slot="dialog-title"
-            id="new-trade-title"
-            className="text-[15px] font-semibold text-foreground tracking-tight"
-          >
-            New trade
-          </h2>
-          <p className="text-[13px] text-muted-fg mt-0.5">
-            Record a completed trade in your journal
-          </p>
-        </div>
-        <button
-          type="button"
-          aria-label="Close"
-          onClick={onClose}
-          className="btn btn-icon shrink-0 mt-0.5"
-        >
-          <X size={15} strokeWidth={2} />
-        </button>
-      </div>
-
-      {/* Body */}
-      <form onSubmit={onSubmit}>
-        <div className="px-6 py-5 space-y-4">
-          {/* Error */}
-          {error && (
-            <div className="px-3 py-2.5 rounded-md bg-loss-muted border border-loss/20 text-loss-muted-fg text-[13px]">
-              {error}
-            </div>
-          )}
-
-          {/* Row 1: Date · Symbol */}
-          <div className="grid grid-cols-6 gap-3">
-            <div className="col-span-2">
-              <label className={labelCls}>Date</label>
-              <input
-                required
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className={fieldCls}
-              />
-            </div>
-            <div className="col-span-4">
-              <label className={labelCls}>Symbol</label>
-              <input
-                required
-                type="text"
-                value={symbol}
-                onChange={(e) => setSymbol(e.target.value.toUpperCase())}
-                placeholder="e.g. BTCUSDT"
-                className={fieldCls}
-              />
-            </div>
+    <Modal
+      onClose={onClose}
+      titleId="new-trade-title"
+      maxWidth="max-w-104"
+      glass={false}
+    >
+      <div className="form-sheet bg-foreground/2 dark:bg-sheet">
+        <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-1">
+          <div>
+            <h2
+              data-slot="dialog-title"
+              id="new-trade-title"
+              className="text-[14px] font-semibold text-foreground"
+            >
+              New trade
+            </h2>
+            <p className="text-[12.5px] text-muted-fg mt-0.5">
+              Record a completed trade in your journal
+            </p>
           </div>
-
-          {/* Row 2: Side · PnL */}
-          <div className="grid grid-cols-6 gap-3">
-            <div className="col-span-2">
-              <label className={labelCls}>Side</label>
-              <StyledSelect
-                value={direction}
-                options={DIRECTION_OPTIONS}
-                onChange={(v) => setDirection(v as "long" | "short")}
-                variant="field"
-              />
-            </div>
-            <div className="col-span-4">
-              <label className={labelCls}>
-                P&L{" "}
-                <span className="font-mono text-[11px] text-subtle-fg">
-                  USD
-                </span>
-              </label>
-              <input
-                required
-                type="number"
-                step="0.01"
-                value={profit === "" ? "" : profit}
-                onChange={(e) =>
-                  setProfit(e.target.value === "" ? "" : Number(e.target.value))
-                }
-                placeholder="0.00"
-                className={`${fieldCls} font-mono font-medium ${pnlColor}`}
-              />
-            </div>
-          </div>
-
-          {/* Row 3: Entry · Exit · Quantity */}
-          <div className="grid grid-cols-3 gap-3">
-            <div>
-              <label className={labelCls}>
-                Entry price{" "}
-                <span className="font-normal text-subtle-fg">optional</span>
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                value={entryPrice === "" ? "" : entryPrice}
-                onChange={(e) =>
-                  setEntryPrice(
-                    e.target.value === "" ? "" : Number(e.target.value),
-                  )
-                }
-                placeholder="0.00"
-                className={`${fieldCls} font-mono tabular-nums`}
-              />
-            </div>
-            <div>
-              <label className={labelCls}>
-                Exit price{" "}
-                <span className="font-normal text-subtle-fg">optional</span>
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                value={exitPrice === "" ? "" : exitPrice}
-                onChange={(e) =>
-                  setExitPrice(
-                    e.target.value === "" ? "" : Number(e.target.value),
-                  )
-                }
-                placeholder="0.00"
-                className={`${fieldCls} font-mono tabular-nums`}
-              />
-            </div>
-            <div>
-              <label className={labelCls}>
-                Quantity{" "}
-                <span className="font-normal text-subtle-fg">optional</span>
-              </label>
-              <input
-                type="number"
-                step="any"
-                value={quantity === "" ? "" : quantity}
-                onChange={(e) =>
-                  setQuantity(
-                    e.target.value === "" ? "" : Number(e.target.value),
-                  )
-                }
-                placeholder="0"
-                className={`${fieldCls} font-mono tabular-nums`}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="mt-1 px-6 pb-5 pt-3 flex items-center justify-end gap-2">
           <button
             type="button"
+            aria-label="Close"
             onClick={onClose}
-            className="btn btn-muted btn-sm"
+            className="btn btn-icon shrink-0 mt-0.5"
           >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={isSaving}
-            className="btn btn-primary btn-sm"
-          >
-            {isSaving ? "Saving…" : "Save trade"}
+            <X size={15} strokeWidth={2} />
           </button>
         </div>
-      </form>
+
+        <form onSubmit={onSubmit}>
+          <div className="px-5 py-5 space-y-3.5">
+            {error && (
+              <div className="px-3 py-2.5 rounded-md bg-loss-muted border border-loss/20 text-loss-muted-fg text-[13px]">
+                {error}
+              </div>
+            )}
+            <div>
+              <label htmlFor="nt-title" className={labelCls}>
+                Title
+                {optional}
+              </label>
+              <input
+                id="nt-title"
+                type="text"
+                maxLength={80}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className={fieldCls}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-x-3 gap-y-3.5">
+              <div>
+                <label htmlFor="nt-symbol" className={labelCls}>
+                  Symbol
+                </label>
+                <input
+                  id="nt-symbol"
+                  required
+                  autoFocus
+                  type="text"
+                  value={symbol}
+                  onChange={(e) => setSymbol(e.target.value.toUpperCase())}
+                  placeholder="BTCUSDT"
+                  className={`${fieldCls} font-medium`}
+                />
+              </div>
+              <div>
+                <span id="nt-side" className={labelCls}>
+                  Side
+                </span>
+                <div
+                  role="group"
+                  aria-labelledby="nt-side"
+                  className="segmented flex h-8 w-full items-stretch dark:border-(--field-border)!"
+                >
+                  {DIRECTION_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      aria-pressed={direction === opt.value}
+                      onClick={() =>
+                        setDirection(opt.value as "long" | "short")
+                      }
+                      className="segmented-item h-auto flex-1 px-0"
+                    >
+                      {opt.value === "long" ? (
+                        <ArrowUp
+                          size={12}
+                          strokeWidth={2.5}
+                          aria-hidden
+                          className={`-mx-0.5 ${direction === "long" ? "text-accent" : ""}`}
+                        />
+                      ) : (
+                        <ArrowDown
+                          size={12}
+                          strokeWidth={2.5}
+                          aria-hidden
+                          className={`-mx-0.5 ${direction === "short" ? "text-loss" : ""}`}
+                        />
+                      )}
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <label htmlFor="nt-date" className={labelCls}>
+                  Date
+                </label>
+                <input
+                  id="nt-date"
+                  required
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className={fieldCls}
+                />
+              </div>
+              <div>
+                <label htmlFor="nt-pnl" className={labelCls}>
+                  P&L
+                </label>
+                <div className="relative flex">
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 font-mono text-[12.5px] text-subtle-fg"
+                  >
+                    $
+                  </span>
+                  <input
+                    id="nt-pnl"
+                    required
+                    type="number"
+                    step="0.01"
+                    value={profit === "" ? "" : profit}
+                    onChange={(e) =>
+                      setProfit(
+                        e.target.value === "" ? "" : Number(e.target.value),
+                      )
+                    }
+                    placeholder="0.00"
+                    aria-describedby="nt-pnl-currency"
+                    className={`${numCls} min-w-0 rounded-r-none! pl-5.5! font-medium ${pnlColor}`}
+                  />
+                  <span
+                    id="nt-pnl-currency"
+                    className="grid shrink-0 place-items-center rounded-r-md border border-l-0 border-(--field-border) bg-(--field-bg) px-2 text-[10.5px] font-medium text-muted-fg"
+                  >
+                    USD
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="border-t border-border-muted pt-3.5 dark:border-foreground/6">
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label htmlFor="nt-entry" className={labelCls}>
+                    Entry
+                    {optional}
+                  </label>
+                  <input
+                    id="nt-entry"
+                    type="number"
+                    step="0.01"
+                    value={entryPrice === "" ? "" : entryPrice}
+                    onChange={(e) =>
+                      setEntryPrice(
+                        e.target.value === "" ? "" : Number(e.target.value),
+                      )
+                    }
+                    className={numCls}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="nt-exit" className={labelCls}>
+                    Exit
+                    {optional}
+                  </label>
+                  <input
+                    id="nt-exit"
+                    type="number"
+                    step="0.01"
+                    value={exitPrice === "" ? "" : exitPrice}
+                    onChange={(e) =>
+                      setExitPrice(
+                        e.target.value === "" ? "" : Number(e.target.value),
+                      )
+                    }
+                    className={numCls}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="nt-qty" className={labelCls}>
+                    Quantity
+                    {optional}
+                  </label>
+                  <input
+                    id="nt-qty"
+                    type="number"
+                    step="any"
+                    value={quantity === "" ? "" : quantity}
+                    onChange={(e) =>
+                      setQuantity(
+                        e.target.value === "" ? "" : Number(e.target.value),
+                      )
+                    }
+                    className={numCls}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 px-5 pt-1 pb-5">
+            {/* Always there so the footer doesn't jump, a dash until there's a P&L. */}
+            <div
+              aria-live="polite"
+              className="mr-auto flex items-center gap-2 text-xs text-muted-fg"
+            >
+              Result
+              {result ? (
+                <TradeResultBadge result={result} />
+              ) : (
+                <span className="chip text-subtle-fg">
+                  <span aria-hidden>—</span>
+                  <span className="sr-only">none yet</span>
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="btn btn-muted btn-sm"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSaving}
+              className="btn btn-primary btn-sm"
+            >
+              {isSaving ? "Saving…" : "Save trade"}
+            </button>
+          </div>
+        </form>
+      </div>
     </Modal>
   );
 }

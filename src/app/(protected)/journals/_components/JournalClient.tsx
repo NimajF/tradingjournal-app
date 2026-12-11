@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useSetBreadcrumbs } from "@/lib/nav/nav-context";
 import JournalListView from "../_components/JournalListView";
 import JournalCalendarView from "./JournalCalendarView";
@@ -15,7 +15,6 @@ import { LayoutList, CalendarDays, Plus, Pencil } from "lucide-react";
 
 type View = "list" | "calendar";
 
-// Same card as the list pages, used for both views.
 const CARD =
   "overflow-hidden rounded-2xl border border-border bg-surface shadow-(--shadow-card)";
 
@@ -32,7 +31,20 @@ export default function JournalClient({
 
   useSetBreadcrumbs([{ label: journalName }]);
 
-  // Active if there's a trade in the last two weeks, otherwise Idle.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== "n" || e.repeat) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const el = e.target as HTMLElement;
+      if (el.closest("input, textarea, [contenteditable]")) return;
+      if (document.querySelector("[aria-modal='true']")) return;
+      e.preventDefault();
+      setModalDate(toDateKey(new Date()));
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
   const lastTrade = trades.reduce<string | null>(
     (max, t) => (max === null || t.date > max ? t.date : max),
     null,
@@ -83,19 +95,16 @@ export default function JournalClient({
           onClose={() => setIsEditingJournal(false)}
         />
       )}
-      {/* Page header. It's a block and not flex, because flex made the stats
-          grid shrink to its content instead of taking the full width. */}
-      <div className="mx-auto w-full max-w-7xl shrink-0 pt-6 md:pt-8 pb-4">
+      {/* Block, not flex, or the stats grid shrinks to its content. */}
+      <div className="mx-auto w-full max-w-7xl shrink-0 mt-2.5 pt-6 md:pt-8 pb-4">
         <div>
           <div className="flex items-center gap-1">
             <h1 className="text-[1.875rem] text-foreground">{journalName}</h1>
-            <span className="chip ml-1.5 mr-0.5">
-              {status}
-            </span>
+            <span className="chip ml-1.5 mr-0.5">{status}</span>
             <ToggleFavoriteStar journalId={journalId} isFavorite={isFavorite} />
             <button
               onClick={() => setIsEditingJournal(true)}
-              className="btn btn-icon"
+              className="icon-chip text-muted-fg hover:text-accent"
               aria-label="Edit journal"
             >
               <Pencil size={15} strokeWidth={2} />
@@ -108,24 +117,23 @@ export default function JournalClient({
         </div>
       </div>
 
-      {/* Trades card. Both views share the header, and only the body scrolls. */}
       <div className="mx-auto flex w-full max-w-7xl flex-1 min-h-0 flex-col pt-2 pb-6">
         <div className={`${CARD} flex min-h-80 max-h-full flex-col`}>
           <header className="flex h-13 shrink-0 items-center gap-2 border-b border-border-muted pl-5 pr-3">
-            <h2 className="text-[13.5px] font-semibold text-foreground">
+            <h2 className="text-[14px] font-semibold text-foreground">
               Trades
             </h2>
-            <span className="chip font-mono tabular-nums">
-              {trades.length}
-            </span>
+            <span className="chip font-mono tabular-nums">{trades.length}</span>
             <div className="ml-2">{viewToggle}</div>
-            {/* Opens with today's date pre-selected. */}
             <button
               onClick={() => setModalDate(toDateKey(new Date()))}
               className="btn btn-primary btn-xs ml-auto shrink-0"
             >
               <Plus size={13} strokeWidth={2.5} />
               Add trade
+              <kbd className="kbd-hint" aria-keyshortcuts="N">
+                N
+              </kbd>
             </button>
           </header>
           <div className="min-h-0 flex-1 overflow-y-auto">

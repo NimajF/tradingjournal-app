@@ -1,8 +1,6 @@
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { Trade } from "@/lib/types/trade";
 
-// A trade inside a calendar day. Only the P&L has color, so a busy day
-// doesn't turn into a wall of color.
 export default function CalendarTradeCard({
   trade,
   onClick,
@@ -27,7 +25,7 @@ export default function CalendarTradeCard({
       onClick={onClick}
       className="flex w-full min-w-0 flex-col gap-0.5 rounded-xs border border-border bg-surface-alt px-2 py-1.5 text-left transition-colors duration-150 hover:border-border-base hover:bg-selected"
     >
-      <span className="flex min-w-0 items-baseline justify-between gap-1.5 text-[11.5px]">
+      <span className="flex min-w-0 items-baseline justify-between gap-1.5 text-[12px]">
         <b className="truncate font-medium text-foreground">
           {trade.symbol.replace("USDT", "")}
         </b>

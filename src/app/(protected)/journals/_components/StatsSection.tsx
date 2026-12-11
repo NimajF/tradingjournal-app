@@ -1,7 +1,8 @@
 import { Trade } from "@/lib/types/trade";
 import { formatDate } from "@/lib/utils/format";
 
-function Figure({
+// Also used by the trade page, so its figures match these.
+export function Figure({
   value,
   signClass,
 }: {
@@ -47,7 +48,7 @@ function Stat({
 }) {
   return (
     <div className="min-w-0 px-3.5 py-3.5 sm:px-5.5 sm:py-4.5 not-first:border-l not-first:border-border-muted">
-      <dt className="text-[12.5px] text-muted-fg">{label}</dt>
+      <dt className="text-[12px] text-muted-fg">{label}</dt>
       <dd className="mt-1.5 sm:mt-2 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
         <b
           data-slot="metric-value"
@@ -55,7 +56,7 @@ function Stat({
         >
           <Figure value={figure} signClass={signClass} />
         </b>
-        <span className="sr-only sm:not-sr-only text-[12.5px] text-muted-fg">
+        <span className="sr-only sm:not-sr-only text-[12px] text-muted-fg">
           {meta}
         </span>
       </dd>
@@ -85,7 +86,6 @@ export default function StatsSection({ trades }: { trades: Trade[] }) {
   const profitSign =
     profitStatus === "loss" ? "-" : profitStatus === "profit" ? "+" : "";
 
-  // Wins in green and losses in red, same as the table. Zero stays neutral.
   const record = (
     <>
       <span className={wins > 0 ? "text-profit" : undefined}>

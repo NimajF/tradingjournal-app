@@ -16,35 +16,45 @@ export default function NewJournalPageClient() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useSetBreadcrumbs([{ label: "New" }]);
+  useSetBreadcrumbs([{ label: "New Journal" }]);
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!name.trim()) return;
     setIsLoading(true);
     setError(null);
-    const res = await createJournal({
-      name: name.trim(),
-      description: description.trim() || null,
-    });
-    setIsLoading(false);
+    try {
+      const res = await createJournal({
+        name: name.trim(),
+        description: description.trim() || null,
+      });
 
-    if (res.error) {
-      setError(res.error);
-    } else {
-      router.push(`/journals/${res.data.id}`);
+      if (res.error) {
+        setError(res.error);
+        setIsLoading(false);
+      } else {
+        router.push(`/journals/${res.data.id}`);
+      }
+    } catch {
+      setError("Something went wrong. Check your connection and try again.");
+      setIsLoading(false);
     }
   };
 
   return (
     <div className="flex flex-col min-h-screen">
-      <div className="mx-auto w-full max-w-2xl flex items-center gap-3 sm:px-8 pt-6 md:pt-8 pb-6">
-        <Link href="/journals" className="btn btn-icon">
-          <ArrowLeft size={16} />
-        </Link>
-        <h1 className="text-[1.875rem] text-foreground">
-          New journal
-        </h1>
+      <div className="mx-auto w-full max-w-2xl sm:px-8 mt-2.5 pt-6 md:pt-8 pb-6">
+        {/* On sm+ the arrow hangs in the gutter so the title lines up with the form */}
+        <div className="relative flex items-center gap-3">
+          <Link
+            href="/journals"
+            aria-label="Back to journals"
+            className="btn btn-icon sm:absolute! sm:right-full sm:mr-3 sm:top-1/2 sm:-translate-y-1/2"
+          >
+            <ArrowLeft size={16} />
+          </Link>
+          <h1 className="text-[1.875rem] text-foreground">New journal</h1>
+        </div>
       </div>
 
       <div className="mx-auto w-full max-w-2xl sm:px-8 pb-8">
@@ -59,7 +69,7 @@ export default function NewJournalPageClient() {
               onChange={(e) => setName(e.target.value)}
               placeholder={`e.g. ${currentMonth} Journal`}
               autoFocus
-              className="w-full px-3 py-2 text-sm border rounded-md text-foreground placeholder:text-subtle-fg"
+              className="w-full h-8 px-2.5 text-[13px] border rounded-md placeholder:text-subtle-fg"
             />
           </div>
 
@@ -73,11 +83,15 @@ export default function NewJournalPageClient() {
               onChange={(e) => setDescription(e.target.value)}
               placeholder="What this journal is for, and what you want to track"
               rows={3}
-              className="w-full px-3 py-2 text-sm border rounded-md text-foreground placeholder:text-subtle-fg resize-none"
+              className="w-full px-2.5 py-1.5 text-[13px] border rounded-md placeholder:text-subtle-fg resize-none"
             />
           </div>
 
-          {error && <p role="alert" className="text-[13px] text-danger">{error}</p>}
+          {error && (
+            <p role="alert" className="text-[13px] text-danger">
+              {error}
+            </p>
+          )}
 
           <div className="flex items-center gap-2 pt-1">
             <Link href="/journals" className="btn btn-muted btn-sm">
@@ -86,6 +100,7 @@ export default function NewJournalPageClient() {
             <button
               type="submit"
               disabled={!name.trim() || isLoading}
+              aria-busy={isLoading}
               className="btn btn-primary btn-sm"
             >
               {isLoading && <Loader2 size={13} className="animate-spin" />}

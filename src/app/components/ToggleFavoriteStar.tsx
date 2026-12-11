@@ -16,11 +16,9 @@ export default function ToggleFavoriteStar({
     <button
       onClick={() => toggleFavoriteJournal(journalId, !isFavorite)}
       className={[
-        // Accent color, same star the journal cards show.
-        "p-1.5 rounded-(--radius-btn) outline-none hover:bg-hover",
-        "motion-safe:transition-colors motion-safe:duration-150",
+        "icon-chip outline-none",
         isFavorite
-          ? "text-accent hover:text-accent-hover"
+          ? "text-favorite"
           : "text-muted-fg hover:text-foreground",
       ].join(" ")}
       aria-label={isFavorite ? "Unmark as favorite" : "Mark as favorite"}

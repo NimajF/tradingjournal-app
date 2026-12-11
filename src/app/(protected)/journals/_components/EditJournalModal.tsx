@@ -15,7 +15,7 @@ type Props = {
 };
 
 const fieldCls =
-  "w-full px-3 text-[13px] border rounded-md text-foreground placeholder:text-subtle-fg";
+  "w-full px-2.5 text-[13px] border rounded-md placeholder:text-subtle-fg";
 const labelCls = "block text-[13px] font-medium text-foreground mb-1.5";
 
 export default function EditJournalModal({
@@ -73,7 +73,7 @@ export default function EditJournalModal({
   if (isConfirmingDelete) {
     return (
       <Modal onClose={onClose} titleId={`${uid}-title`}>
-        <div className="px-6 pt-5">
+        <div className="px-4 pt-4">
           <h2
             id={`${uid}-title`}
             className="text-[15px] font-semibold text-foreground tracking-tight"
@@ -95,7 +95,7 @@ export default function EditJournalModal({
             </div>
           )}
         </div>
-        <div className="mt-5 px-6 pb-5 pt-3 flex items-center justify-end gap-2">
+        <div className="mt-4 flex items-center justify-end gap-2 border-t border-border-muted bg-foreground/3 px-4 py-4">
           <button
             type="button"
             onClick={() => setIsConfirmingDelete(false)}
@@ -119,7 +119,7 @@ export default function EditJournalModal({
 
   return (
     <Modal onClose={onClose} titleId={`${uid}-title`}>
-      <div className="px-6 pt-5 flex items-start justify-between gap-4">
+      <div className="flex items-center justify-between gap-4 border-b border-border-muted px-4 pt-4 pb-3">
         <h2
           id={`${uid}-title`}
           className="text-[15px] font-semibold text-foreground tracking-tight"
@@ -130,14 +130,14 @@ export default function EditJournalModal({
           type="button"
           aria-label="Close"
           onClick={onClose}
-          className="btn btn-icon shrink-0 -mt-0.5"
+          className="btn btn-icon shrink-0"
         >
           <X size={15} strokeWidth={2} />
         </button>
       </div>
 
       <form onSubmit={onSubmit}>
-        <div className="px-6 py-5 space-y-4">
+        <div className="px-4 py-4 space-y-4">
           {error && (
             <div
               role="alert"
@@ -158,7 +158,7 @@ export default function EditJournalModal({
               type="text"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              className={`${fieldCls} h-9`}
+              className={`${fieldCls} h-8`}
             />
           </div>
 
@@ -178,14 +178,14 @@ export default function EditJournalModal({
           </div>
         </div>
 
-        <div className="mt-1 px-6 pb-5 pt-3 flex items-center justify-end gap-2">
+        <div className="flex items-center justify-end gap-2 border-t border-border-muted bg-foreground/3 px-4 py-4">
           <button
             type="button"
             onClick={() => {
               setError(null);
               setIsConfirmingDelete(true);
             }}
-            className="btn btn-danger-ghost btn-sm mr-auto"
+            className="btn btn-danger-ghost btn-danger-ghost-label btn-sm mr-auto"
           >
             Delete journal
           </button>

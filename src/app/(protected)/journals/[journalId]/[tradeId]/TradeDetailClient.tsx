@@ -1,19 +1,25 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useTradeEditor } from "@/lib/hooks/useTradeEditor";
 import { Trade, TradeKind, Direction } from "@/lib/types/trade";
 import { type RichTextEditorHandle } from "@/app/components/RichTextEditor";
 import TradeAnalysisCard from "../../_components/TradeAnalysisCard";
+import { Figure } from "../../_components/StatsSection";
 import SaveButton from "@/app/components/SaveButton";
+import { deleteTrade } from "@/app/actions/trade";
 import { useSetBreadcrumbs } from "@/lib/nav/nav-context";
 import { getTradeDisplayTitle } from "@/lib/utils/trade";
+import { formatDate, formatSignedCurrency } from "@/lib/utils/format";
 import TradeResultBadge from "@/app/components/TradeResultBadge";
+import DeleteTradesModal from "../../_components/DeleteTradesModal";
 import StyledSelect, {
   DIRECTION_OPTIONS,
   TRADE_KIND_OPTIONS,
 } from "@/app/components/StyledSelect";
 import SymbolIcon from "@/app/components/SymbolIcon";
+import { Trash2 } from "lucide-react";
 
 type TradeDetailClientProps = {
   tradeData: Trade;
@@ -21,37 +27,44 @@ type TradeDetailClientProps = {
   journalName: string;
 };
 
-// Values look like plain text, not boxed inputs. The `!` overrides the
-// global field styles in globals.css.
-const rowValueCls =
-  "w-28 bg-transparent! border-0! text-right text-sm font-medium text-foreground outline-none focus:text-accent rounded px-0.5 transition-colors duration-100";
-const rowValueMono = `${rowValueCls} font-mono tabular-nums`;
-const rowValueDate = rowValueMono.replace("w-28", "w-38");
+// -ml-1.5 keeps the text in line with the others while the wash pads out to the left.
+const VALUE_BOX =
+  "-ml-1.5 inline-flex h-6.5 items-center gap-1.5 rounded-xs px-1.5 text-[13px] text-foreground transition-colors duration-100 hover:bg-hover focus-within:bg-hover";
+const VALUE_INPUT = `${VALUE_BOX} border-0 bg-transparent placeholder:text-subtle-fg focus:bg-hover`;
+// size is the fallback where field-sizing isn't supported.
+const NUMBER_INPUT = `${VALUE_INPUT} min-w-12 [font-variant-numeric:tabular-nums] field-sizing-content`;
 
-function formatDisplayDate(dateStr: string) {
-  if (!dateStr) return "—";
-  const parsed = new Date(`${dateStr}T00:00:00`);
-  if (Number.isNaN(parsed.getTime())) return dateStr;
-  return parsed.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+const SIGN_CLASS = { win: "text-profit", loss: "text-loss", breakeven: "" };
+
+const toNumber = (v: string) => (v === "" ? null : Number(v));
+
+// The currency is free text and Intl throws on a code it doesn't know.
+function formatPnL(value: number, currency: string) {
+  try {
+    return formatSignedCurrency(value, currency || "USD");
+  } catch {
+    return `${value > 0 ? "+" : ""}${value.toFixed(2)}`;
+  }
 }
 
-function Row({
+function Property({
   label,
+  htmlFor,
   children,
 }: {
   label: string;
+  htmlFor: string;
   children: React.ReactNode;
 }) {
   return (
-    // Fixed height instead of padding, because select rows are taller than
-    // input rows and both columns have to line up.
-    <div className="flex h-11 items-center justify-between gap-3">
-      <span className="text-sm text-muted-fg">{label}</span>
-      {children}
+    <div className="flex h-8 items-center">
+      <label
+        htmlFor={htmlFor}
+        className="w-30 shrink-0 text-[13px] text-muted-fg"
+      >
+        {label}
+      </label>
+      <div className="flex min-w-0 items-center gap-1.5">{children}</div>
     </div>
   );
 }
@@ -78,80 +91,86 @@ export default function TradeDetailClient({
     { label: getTradeDisplayTitle(tradeFormData) },
   ]);
 
-  const derivedResult =
-    tradeFormData.profit > 0
-      ? "win"
-      : tradeFormData.profit < 0
-        ? "loss"
-        : "breakeven";
+  const router = useRouter();
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  // P&L gets color but keeps the same size as the other rows, so it doesn't
-  // take over the page.
-  const pnlColorClass =
-    derivedResult === "win"
-      ? "text-profit"
-      : derivedResult === "loss"
-        ? "text-loss"
-        : "text-foreground";
+  const { profit } = tradeFormData;
+  const derivedResult = profit > 0 ? "win" : profit < 0 ? "loss" : "breakeven";
 
   const richTextEditorRef = useRef<RichTextEditorHandle>(null);
 
+  const handleDeleteTrade = async () => {
+    setIsDeleting(true);
+    setDeleteError(null);
+    try {
+      const res = await deleteTrade(tradeData.id);
+      if (res.error) {
+        setDeleteError(res.error);
+        setIsDeleting(false);
+        return;
+      }
+      router.replace(`/journals/${journalId}`);
+      router.refresh();
+    } catch {
+      setDeleteError(
+        "Couldn’t reach the server. Check your connection and try again.",
+      );
+      setIsDeleting(false);
+    }
+  };
+
   return (
     <div className="h-full flex flex-col overflow-hidden">
-      {/* Page header, same layout as the journal page */}
-      <div className="shrink-0 sm:px-8 pt-6 md:pt-8 pb-4">
-        <div className="mx-auto max-w-3xl flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2 text-xs mb-1.5">
-              <TradeResultBadge result={derivedResult} />
-              <span className="text-subtle-fg">·</span>
-              <span className="inline-flex items-center gap-1 text-muted-fg">
-                {tradeFormData.symbol && (
-                  <SymbolIcon symbol={tradeFormData.symbol} size={14} />
-                )}
-                {tradeFormData.symbol || "—"}
-              </span>
-              <span className="text-subtle-fg">·</span>
-              <span className="text-muted-fg">
-                {formatDisplayDate(tradeFormData.date)}
-              </span>
-            </div>
-            <input
-              value={tradeFormData.title ?? ""}
-              onChange={(e) =>
-                setTradeFormData((prev) => ({ ...prev, title: e.target.value }))
-              }
-              placeholder="Untitled trade"
-              className="text-[1.875rem]! text-foreground bg-transparent! border-none! outline-none w-full max-w-lg -ml-1.5 px-1.5 rounded-md focus:bg-surface-alt! placeholder:text-subtle-fg"
-            />
-          </div>
-
-          <SaveButton
-            status={status}
-            isDirty={isDirty}
-            onSave={() =>
-              handleSaveTrade(richTextEditorRef.current?.getLatestHTML())
+      <div className="mx-auto w-full max-w-3xl shrink-0 mt-2.5 pt-6 md:pt-8 pb-4">
+        <div className="flex items-start justify-between gap-3">
+          <input
+            value={tradeFormData.title ?? ""}
+            onChange={(e) =>
+              setTradeFormData((prev) => ({ ...prev, title: e.target.value }))
             }
-            className="shrink-0 mt-1"
+            placeholder="Untitled trade"
+            aria-label="Title"
+            // text-[1.875rem] picks up the page title size from ui-compact.css
+            className="field-bare block min-w-0 flex-1 p-0 text-[1.875rem] text-foreground placeholder:text-subtle-fg"
           />
+          <div className="flex items-center gap-2 shrink-0">
+            <SaveButton
+              quiet
+              status={status}
+              isDirty={isDirty}
+              onSave={() =>
+                handleSaveTrade(richTextEditorRef.current?.getLatestHTML())
+              }
+              className="shrink-0"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                setDeleteError(null);
+                setIsConfirmingDelete(true);
+              }}
+              aria-label="Delete trade"
+              className="btn btn-danger-ghost size-8 min-h-0! p-0!"
+            >
+              <Trash2 size={14} />
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Analysis takes the height Details leaves, so an empty note fits the
-          screen without scrolling. The bottom padding goes on the inner
-          column, otherwise it would overflow by itself. */}
-      <div className="flex-1 min-h-0 overflow-y-auto sm:px-8">
-        <div className="mx-auto flex min-h-full max-w-3xl flex-col pb-10">
-          {/* Details */}
-          <section className="mb-8">
-            <h2 className="mb-3 text-[13px] font-medium text-muted-fg">
-              Details
-            </h2>
-            {/* Two columns: the setup on the left, prices and result on the right. */}
-            <div className="panel rounded-lg border border-border bg-surface elevated-sm px-4 py-1 grid sm:grid-cols-2 sm:gap-x-8">
-              <div className="divide-y divide-border-muted">
-                <Row label="Date">
+      {/* Bottom padding goes on the inner column, otherwise it would overflow by itself. */}
+      <div className="flex-1 min-h-0 overflow-y-auto">
+        <div className="mx-auto flex min-h-full max-w-3xl flex-col pt-1 pb-6">
+          <section aria-label="Trade details" className="flex flex-col gap-3">
+            <div>
+              <Property label="Date" htmlFor="trade-date">
+                {/* The native date input sits on top, invisible, and opens its picker on click. */}
+                <span className={`${VALUE_BOX} relative cursor-pointer`}>
+                  {tradeFormData.date ? formatDate(tradeFormData.date) : "—"}
                   <input
+                    id="trade-date"
                     type="date"
                     value={tradeFormData.date}
                     onChange={(e) =>
@@ -160,12 +179,25 @@ export default function TradeDetailClient({
                         date: e.target.value,
                       }))
                     }
-                    className={rowValueDate}
+                    onClick={(e) => {
+                      try {
+                        e.currentTarget.showPicker();
+                      } catch {
+                        // Some browsers only open it from their own icon
+                      }
+                    }}
+                    className="absolute inset-0 cursor-pointer opacity-0"
                   />
-                </Row>
+                </span>
+              </Property>
 
-                <Row label="Symbol">
+              <Property label="Symbol" htmlFor="trade-symbol">
+                <span className={`${VALUE_BOX} cursor-text`}>
+                  {tradeFormData.symbol && (
+                    <SymbolIcon symbol={tradeFormData.symbol} size={14} />
+                  )}
                   <input
+                    id="trade-symbol"
                     type="text"
                     value={tradeFormData.symbol}
                     onChange={(e) =>
@@ -174,93 +206,129 @@ export default function TradeDetailClient({
                         symbol: e.target.value.toUpperCase(),
                       }))
                     }
-                    placeholder="Symbol"
-                    className={rowValueCls}
-                  />
-                </Row>
-
-                <Row label="Direction">
-                  <StyledSelect
-                    value={tradeFormData.direction}
-                    options={DIRECTION_OPTIONS}
-                    onChange={(v) =>
-                      setTradeFormData((prev) => ({
-                        ...prev,
-                        direction: v as Direction,
-                      }))
-                    }
-                    variant="inline"
-                  />
-                </Row>
-
-                <Row label="Type">
-                  <StyledSelect
-                    value={tradeFormData.trade_type ?? "impulsive"}
-                    options={TRADE_KIND_OPTIONS}
-                    onChange={(v) =>
-                      setTradeFormData((prev) => ({
-                        ...prev,
-                        trade_type: v as TradeKind,
-                      }))
-                    }
-                    variant="inline"
-                  />
-                </Row>
-              </div>
-
-              <div className="divide-y divide-border-muted border-t border-border-muted sm:border-t-0">
-                <Row label="Entry">
-                  <input
-                    type="number"
-                    step="0.01"
                     placeholder="—"
-                    value={tradeFormData.entry_price ?? ""}
-                    onChange={(e) =>
-                      setTradeFormData((prev) => ({
-                        ...prev,
-                        entry_price:
-                          e.target.value === "" ? null : Number(e.target.value),
-                      }))
-                    }
-                    className={rowValueMono}
+                    size={8}
+                    className="field-bare h-5 min-w-[4ch] p-0 font-mono text-[12px] font-semibold text-foreground field-sizing-content placeholder:font-sans placeholder:font-normal placeholder:text-subtle-fg"
                   />
-                </Row>
+                </span>
+              </Property>
 
-                <Row label="Exit">
-                  <input
-                    type="number"
-                    step="0.01"
-                    placeholder="—"
-                    value={tradeFormData.exit_price ?? ""}
-                    onChange={(e) =>
-                      setTradeFormData((prev) => ({
-                        ...prev,
-                        exit_price:
-                          e.target.value === "" ? null : Number(e.target.value),
-                      }))
-                    }
-                    className={rowValueMono}
-                  />
-                </Row>
+              <Property label="Direction" htmlFor="trade-direction">
+                <StyledSelect
+                  id="trade-direction"
+                  value={tradeFormData.direction}
+                  options={DIRECTION_OPTIONS}
+                  onChange={(v) =>
+                    setTradeFormData((prev) => ({
+                      ...prev,
+                      direction: v as Direction,
+                    }))
+                  }
+                  variant="property"
+                />
+              </Property>
 
-                <Row label="Quantity">
-                  <input
-                    type="number"
-                    step="any"
-                    placeholder="—"
-                    value={tradeFormData.quantity ?? ""}
-                    onChange={(e) =>
-                      setTradeFormData((prev) => ({
-                        ...prev,
-                        quantity:
-                          e.target.value === "" ? null : Number(e.target.value),
-                      }))
-                    }
-                    className={rowValueMono}
-                  />
-                </Row>
+              <Property label="Type" htmlFor="trade-type">
+                <StyledSelect
+                  id="trade-type"
+                  value={tradeFormData.trade_type ?? "impulsive"}
+                  options={TRADE_KIND_OPTIONS}
+                  onChange={(v) =>
+                    setTradeFormData((prev) => ({
+                      ...prev,
+                      trade_type: v as TradeKind,
+                    }))
+                  }
+                  variant="property"
+                />
+              </Property>
+            </div>
 
-                <Row label="Currency">
+            <div>
+              <Property label="Entry" htmlFor="trade-entry">
+                <input
+                  id="trade-entry"
+                  type="number"
+                  step="any"
+                  placeholder="—"
+                  value={tradeFormData.entry_price ?? ""}
+                  onChange={(e) =>
+                    setTradeFormData((prev) => ({
+                      ...prev,
+                      entry_price: toNumber(e.target.value),
+                    }))
+                  }
+                  size={8}
+                  className={NUMBER_INPUT}
+                />
+              </Property>
+
+              <Property label="Exit" htmlFor="trade-exit">
+                <input
+                  id="trade-exit"
+                  type="number"
+                  step="any"
+                  placeholder="—"
+                  value={tradeFormData.exit_price ?? ""}
+                  onChange={(e) =>
+                    setTradeFormData((prev) => ({
+                      ...prev,
+                      exit_price: toNumber(e.target.value),
+                    }))
+                  }
+                  size={8}
+                  className={NUMBER_INPUT}
+                />
+              </Property>
+
+              <Property label="Quantity" htmlFor="trade-quantity">
+                <input
+                  id="trade-quantity"
+                  type="number"
+                  step="any"
+                  placeholder="—"
+                  value={tradeFormData.quantity ?? ""}
+                  onChange={(e) =>
+                    setTradeFormData((prev) => ({
+                      ...prev,
+                      quantity: toNumber(e.target.value),
+                    }))
+                  }
+                  size={8}
+                  className={NUMBER_INPUT}
+                />
+              </Property>
+
+              <Property label="P&L" htmlFor="trade-pnl">
+                <span className={`${VALUE_BOX} cursor-text font-medium`}>
+                  {/* Both in the same grid cell, the formatted copy sets the width. */}
+                  <span className="grid">
+                    <input
+                      id="trade-pnl"
+                      type="number"
+                      step="0.01"
+                      value={profit}
+                      onChange={(e) =>
+                        setTradeFormData((prev) => ({
+                          ...prev,
+                          profit:
+                            e.target.value === "" ? 0 : Number(e.target.value),
+                        }))
+                      }
+                      // size 1 so the input doesn't widen the cell, the copy sets it
+                      size={1}
+                      className="field-bare peer col-start-1 row-start-1 w-full min-w-0 p-0 text-[13px] font-medium [font-variant-numeric:tabular-nums] text-transparent focus:text-foreground"
+                    />
+                    <span
+                      aria-hidden
+                      className="pointer-events-none col-start-1 row-start-1 whitespace-nowrap [font-variant-numeric:tabular-nums] peer-focus:invisible"
+                    >
+                      <Figure
+                        value={formatPnL(profit, tradeFormData.currency ?? "")}
+                        signClass={SIGN_CLASS[derivedResult]}
+                      />
+                    </span>
+                  </span>
                   <input
                     type="text"
                     maxLength={6}
@@ -272,48 +340,40 @@ export default function TradeDetailClient({
                         currency: e.target.value.toUpperCase(),
                       }))
                     }
-                    className={`${rowValueMono} uppercase`}
+                    aria-label="Currency"
+                    size={4}
+                    className="field-bare p-0 text-[13px] font-normal uppercase text-muted-fg field-sizing-content placeholder:text-subtle-fg"
                   />
-                </Row>
-
-                <Row label="P&L">
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={tradeFormData.profit}
-                    onChange={(e) =>
-                      setTradeFormData((prev) => ({
-                        ...prev,
-                        profit:
-                          e.target.value === "" ? 0 : Number(e.target.value),
-                      }))
-                    }
-                    className={`${rowValueMono} font-semibold ${pnlColorClass}`}
-                  />
-                </Row>
-              </div>
+                </span>
+                <TradeResultBadge result={derivedResult} />
+              </Property>
             </div>
           </section>
 
-          {/* Analysis */}
-          <section className="flex flex-1 flex-col">
-            <h2 className="mb-3 text-[13px] font-medium text-muted-fg">
-              Analysis
-            </h2>
-            {/* min-h-48 keeps some room to write on short screens. */}
+          {/* The hairline goes on a wrapper because writing-surface lights up its own border on focus. */}
+          <div className="mt-6 flex flex-1 flex-col border-t border-border-muted pt-5">
             <TradeAnalysisCard
+              variant="plain"
               editorRef={richTextEditorRef}
               content={notes}
               onChange={setNotes}
               onInsertImage={registerPendingImage}
               onDeleteSavedImage={handleDeleteImage}
-              heading={false}
-              className="flex-1 rounded-lg bg-surface elevated-sm"
+              className="flex-1"
               bodyClassName="min-h-48"
             />
-          </section>
+          </div>
         </div>
       </div>
+      {isConfirmingDelete && (
+        <DeleteTradesModal
+          count={1}
+          isDeleting={isDeleting}
+          error={deleteError}
+          onConfirm={handleDeleteTrade}
+          onClose={() => setIsConfirmingDelete(false)}
+        />
+      )}
     </div>
   );
 }

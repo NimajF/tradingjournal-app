@@ -31,14 +31,10 @@ export type TradeImage = {
   created_at: string;
 };
 
-// export type TipTapContent = {
-//   type: "doc";
-//   content: Record<string, unknown>[];
-// };
-
 export type RegisterTradeInput = {
   journal_id: string | null;
   date: string;
+  title?: string | null;
   symbol: string;
   direction: Direction;
   profit: number;

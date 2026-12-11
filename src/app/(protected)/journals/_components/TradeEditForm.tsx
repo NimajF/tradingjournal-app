@@ -15,7 +15,7 @@ type Props = {
 };
 
 const inputCls =
-  "w-full px-2.5 py-1.5 text-sm border border-border-base rounded bg-background text-foreground placeholder:text-subtle-fg transition-colors duration-100";
+  "w-full h-8 px-2.5 text-[13px] border border-border-base rounded bg-background placeholder:text-subtle-fg transition-colors duration-100";
 
 export default function TradeEditForm({ trade, onCancel, onSaved }: Props) {
   const router = useRouter();
@@ -66,7 +66,6 @@ export default function TradeEditForm({ trade, onCancel, onSaved }: Props) {
 
   return (
     <div className="panel mb-3 rounded-lg border border-accent/20 bg-background overflow-hidden elevated-sm">
-      {/* Header strip */}
       <div className="bg-surface border-b border-border-muted px-4 py-2.5 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="text-xs font-semibold text-foreground tracking-tight">
@@ -83,7 +82,6 @@ export default function TradeEditForm({ trade, onCancel, onSaved }: Props) {
         </button>
       </div>
 
-      {/* Form */}
       <form onSubmit={onSubmit} className="px-4 py-3">
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex flex-col gap-1 min-w-27.5">
@@ -133,7 +131,7 @@ export default function TradeEditForm({ trade, onCancel, onSaved }: Props) {
               onChange={(e) =>
                 setProfit(e.target.value === "" ? "" : Number(e.target.value))
               }
-              className={`${inputCls} font-mono tabular-nums font-medium ${pnlColor}`}
+              className={`${inputCls} tabular-nums font-medium ${pnlColor}`}
             />
           </div>
 
@@ -151,7 +149,7 @@ export default function TradeEditForm({ trade, onCancel, onSaved }: Props) {
                   e.target.value === "" ? "" : Number(e.target.value),
                 )
               }
-              className={`${inputCls} font-mono tabular-nums`}
+              className={`${inputCls} tabular-nums`}
             />
           </div>
 
@@ -169,7 +167,7 @@ export default function TradeEditForm({ trade, onCancel, onSaved }: Props) {
                   e.target.value === "" ? "" : Number(e.target.value),
                 )
               }
-              className={`${inputCls} font-mono tabular-nums`}
+              className={`${inputCls} tabular-nums`}
             />
           </div>
 
@@ -185,11 +183,10 @@ export default function TradeEditForm({ trade, onCancel, onSaved }: Props) {
               onChange={(e) =>
                 setQuantity(e.target.value === "" ? "" : Number(e.target.value))
               }
-              className={`${inputCls} font-mono tabular-nums`}
+              className={`${inputCls} tabular-nums`}
             />
           </div>
 
-          {/* Actions */}
           <div className="flex gap-1.5 ml-auto pb-0.5">
             <button
               type="button"

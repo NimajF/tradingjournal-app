@@ -33,10 +33,7 @@ type JournalComparator = (
   b: JournalWithTradeCount,
 ) => number;
 
-// Negative means a goes first. Dates are ISO strings ("2026-11-19"), which
-// sort correctly as plain text, so no Date parsing needed.
 const SORTERS: Record<JournalSort, JournalComparator> = {
-  // Journals with no trades go last. Ties fall back to newest.
   recent: (a, b) =>
     (b.last_trade_date ?? "").localeCompare(a.last_trade_date ?? "") ||
     b.created_at.localeCompare(a.created_at),
@@ -50,7 +47,6 @@ const SORTERS: Record<JournalSort, JournalComparator> = {
   created: (a, b) => b.created_at.localeCompare(a.created_at),
 };
 
-// How many symbol icons a card shows before collapsing the rest into "+N".
 const MAX_SYMBOLS = 3;
 
 function JournalCard({ journal }: { journal: JournalWithTradeCount }) {
@@ -74,7 +70,7 @@ function JournalCard({ journal }: { journal: JournalWithTradeCount }) {
         </h3>
         {journal.is_favorite && (
           <span className="inline-flex shrink-0">
-            <Star size={12} aria-hidden className="text-accent fill-accent" />
+            <Star size={12} aria-hidden className="text-favorite fill-favorite" />
             <span className="sr-only">Favorite</span>
           </span>
         )}
@@ -164,7 +160,7 @@ export default function JournalsList({ journals }: JournalsListProps) {
   if (journals.length === 0) {
     return (
       <div>
-        <div className="mx-auto flex max-w-7xl items-center gap-3 pt-6 md:pt-8 pb-6">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 mt-2.5 pt-6 md:pt-8 pb-6">
           <h1 className="text-[1.875rem] text-foreground">Journals</h1>
         </div>
         <EmptyState
@@ -179,19 +175,20 @@ export default function JournalsList({ journals }: JournalsListProps) {
 
   return (
     <div>
-      <div className="mx-auto flex max-w-7xl items-center gap-3 pt-6 md:pt-8 pb-6">
-        <h1 className="text-[1.875rem] text-foreground">Journals</h1>
-        <span className="chip font-mono tabular-nums">
-          {isFiltering
-            ? `${visible.length} of ${journals.length}`
-            : journals.length}
-        </span>
+      <div className="mx-auto mt-2.5 flex max-w-7xl items-center gap-3 pt-6 md:pt-8 pb-6">
+        <div className="flex items-center gap-3">
+          <h1 className="text-[1.875rem] text-foreground">Journals</h1>
+          <span className="chip translate-y-0.5 font-mono tabular-nums">
+            {isFiltering
+              ? `${visible.length} of ${journals.length}`
+              : journals.length}
+          </span>
+        </div>
         <Link href="/journals/new" className="btn btn-primary btn-sm ml-auto">
           <Plus size={14} /> New journal
         </Link>
       </div>
 
-      {/* Max 3 cols so cards don't stretch too wide on big screens. */}
       <div className="mx-auto max-w-7xl pb-8">
         <div className="pb-5">
           <ListToolbar
