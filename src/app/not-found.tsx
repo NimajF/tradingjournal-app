@@ -3,9 +3,10 @@ import styles from "./_not-found/not-found.module.css";
 import NotFoundTitle from "./_not-found/NotFoundTitle";
 import TradeEntry from "./_not-found/TradeEntry";
 
+// Always dark Terminal, like the landing, whatever palette the visitor picked.
 export default function NotFound() {
   return (
-    <div className={styles.overlay}>
+    <div className={`dark ${styles.overlay}`} data-theme="terminal">
       <NotFoundTitle />
       <main className={styles.content}>
         <p className={styles.code}>404</p>
@@ -14,10 +15,10 @@ export default function NotFound() {
           The link you followed is broken, or the page was moved or deleted.
         </p>
         <nav className={styles.actions} aria-label="Leave this page">
-          <Link href="/journals" className={`${styles.btn} ${styles.primary}`}>
+          <Link href="/journals" className="btn btn-primary btn-cta">
             Back to journal
           </Link>
-          <Link href="/" className={`${styles.btn} ${styles.secondary}`}>
+          <Link href="/" className="btn btn-muted">
             Go home
           </Link>
         </nav>

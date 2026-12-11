@@ -1,35 +1,16 @@
-/* Terminal's colors copied as literals, not theme tokens, so the 404 looks
-   the same in every palette and in light mode. */
+/* Colors come from the Terminal tokens, scoped by data-theme on .overlay. */
 
 .overlay {
-  --ground: #08090a;
-  --plane: #0e1011;
-  --edge: #24272a;
-  --control-edge: #30343a;
-  --ink: #f4f5f5;
-  --muted: #999ea1;
-  --subtle: #82878c;
-  --lime: #a8e88b;
-  --lime-hover: #bdf2a3;
-  --lime-ink: #0c1a06;
-  --loss: #a283e8;
-
   position: fixed;
   inset: 0;
   z-index: 60;
   display: flex;
   overflow-y: auto;
   padding: 48px 20px;
-  background: var(--ground);
-  color: var(--ink);
-  font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  background: var(--view);
+  color: var(--foreground);
   color-scheme: dark;
-  scrollbar-color: var(--control-edge) transparent;
-}
-
-.overlay ::selection {
-  background: rgb(168 232 139 / 0.28);
-  color: var(--ink);
+  scrollbar-color: var(--border-base) transparent;
 }
 
 /* Auto margins center it without cutting off the top on short screens. */
@@ -46,7 +27,6 @@
   line-height: 0.9;
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
-  color: var(--ink);
 }
 
 .title {
@@ -55,7 +35,6 @@
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.02em;
-  color: var(--ink);
 }
 
 .lede {
@@ -63,7 +42,7 @@
   max-width: 34ch;
   font-size: 15px;
   line-height: 1.5;
-  color: var(--muted);
+  color: var(--muted-fg);
   text-wrap: balance;
 }
 
@@ -71,90 +50,22 @@
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   margin-top: 28px;
 }
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  padding: 0 14px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.25;
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    background-color 150ms ease-out,
-    border-color 150ms ease-out;
-}
-
-.btn:focus-visible {
-  outline: 2px solid var(--lime);
-  outline-offset: 2px;
-}
-
-.primary {
-  background: var(--lime);
-  color: var(--lime-ink);
-  font-weight: 600;
-}
-
-.primary:hover {
-  background: var(--lime-hover);
-}
-
-.secondary {
-  background: var(--plane);
-  border-color: var(--control-edge);
-  color: var(--ink);
-}
-
-.secondary:hover {
-  background: #15171a;
-  border-color: #4a4f55;
-}
-
-/* Fake trade row and its note */
 
 .entry {
   margin: 48px 0 0;
   padding-top: 20px;
-  border-top: 1px solid var(--edge);
+  border-top: 1px solid var(--border-muted);
   text-align: left;
 }
 
 .entryRow {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
-}
-
-.chip {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 8px;
-  border-radius: 4px;
-  /* Same as the app's .chip */
-  background: color-mix(in srgb, var(--ink) 6.5%, transparent);
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.4;
-}
-
-.chipDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--loss);
 }
 
 .symbol {
@@ -165,7 +76,6 @@
   white-space: nowrap;
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 13px;
-  color: var(--ink);
 }
 
 .pnl {
@@ -178,9 +88,8 @@
 }
 
 .note {
-  margin: 10px 0 0;
-  font-size: 14px;
-  font-style: italic;
+  margin: 8px 0 0;
+  font-size: 13px;
   line-height: 1.5;
-  color: var(--muted);
+  color: var(--subtle-fg);
 }
