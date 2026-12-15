@@ -63,7 +63,7 @@ export default async function NewsletterExportPage({ params }: Props) {
             // Images as blocks so break-inside works, and capped so each one
             // fits on a single page.
             <div
-              className="newsletter-read tiptap [&_img]:block [&_img]:h-auto [&_img]:max-h-[240mm] [&_img]:w-auto [&_img]:max-w-full [&_img]:break-inside-avoid"
+              className="newsletter-read tiptap [&_img]:block [&_img]:h-auto [&_img]:max-h-[240mm] [&_img]:object-contain [&_img]:max-w-full [&_img]:break-inside-avoid"
               dangerouslySetInnerHTML={{
                 __html: wrapImagesForPrint(cldImagesInHtml(content)),
               }}

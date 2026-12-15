@@ -142,7 +142,7 @@ function TradeBlock({ trade }: { trade: Trade }) {
 
       {trade.notes && !isEmptyNoteContent(trade.notes) && (
         <div
-          className="tiptap mt-4 border-l-2 border-border pl-4 [&_img]:block [&_img]:h-auto [&_img]:max-h-[240mm] [&_img]:w-auto [&_img]:max-w-full [&_img]:break-inside-avoid"
+          className="tiptap mt-4 border-l-2 border-border pl-4 [&_img]:block [&_img]:h-auto [&_img]:max-h-[240mm] [&_img]:object-contain [&_img]:max-w-full [&_img]:break-inside-avoid"
           dangerouslySetInnerHTML={{
             __html: wrapImagesForPrint(cldImagesInHtml(trade.notes)),
           }}
