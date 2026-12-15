@@ -101,6 +101,12 @@ export default memo(
       onDeleteSavedImageRef.current = onDeleteSavedImage;
     }, [onDeleteSavedImage]); // Update the ref whenever the prop changes
 
+    // Same for onChange, which is used in the debounced onUpdate callback.
+    const onChangeRef = useRef(onChange);
+    useEffect(() => {
+      onChangeRef.current = onChange;
+    }, [onChange]); // Update the ref whenever the prop changes
+
     const handleDeleteImage = useCallback((attrs: NoteImageAttrs) => {
       if (attrs["data-saved-id"] && attrs["data-public-id"]) {
         onDeleteSavedImageRef.current?.(
@@ -133,7 +139,9 @@ export default memo(
       onUpdate({ editor }) {
         clearTimeout(debounceRef.current);
         debounceRef.current = setTimeout(() => {
-          onChange(getInertHTML(editor));
+          debounceRef.current = undefined; // Clear the debounce ref after the timeout has executed
+          if (editor.isDestroyed) return; // The editor might have been destroyed while waiting for the debounce, so we check if it's still valid before proceeding.
+          onChangeRef.current(getInertHTML(editor));
         }, 300);
       },
       editorProps: {
@@ -160,6 +168,16 @@ export default memo(
         },
       },
     });
+
+    // Flush a pending edit so the last 300 ms of typing isn't lost on unmount.
+    useEffect(() => {
+      return () => {
+        if (debounceRef.current === undefined || !editor) return;
+        clearTimeout(debounceRef.current);
+        debounceRef.current = undefined;
+        if (!editor.isDestroyed) onChangeRef.current(getInertHTML(editor));
+      };
+    }, [editor]);
 
     useImperativeHandle(
       ref,
