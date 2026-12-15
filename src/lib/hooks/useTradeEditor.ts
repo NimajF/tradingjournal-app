@@ -47,6 +47,10 @@ export function useTradeEditor(initialTrade: Trade) {
   }, []); // Stable callback to register a pending image, returns the blob URL to insert into the doc immediately
 
   async function handleSaveTrade(latestNotes?: NoteContent) {
+    const trade = {
+      ...tradeFormData,
+      currency: tradeFormData.currency.trim() || "USD", // default to USD if empty
+    };
     setStatus("saving");
     try {
       const notesToSave = latestNotes ?? notes; // Use the latest notes from the editor if provided, otherwise use current state
@@ -80,7 +84,7 @@ export function useTradeEditor(initialTrade: Trade) {
         entry_price: tradeFormData.entry_price,
         exit_price: tradeFormData.exit_price,
         quantity: tradeFormData.quantity,
-        currency: tradeFormData.currency,
+        currency: trade.currency,
         notes: isEmptyNoteContent(resolved) ? null : resolved,
       });
       if (saveResult.error) {
@@ -89,7 +93,8 @@ export function useTradeEditor(initialTrade: Trade) {
       } else {
         toast.success("Trade saved successfully.");
         setStatus("saved");
-        setSavedSnapshot({ trade: tradeFormData, notes: resolved }); // what was actually persisted
+        setTradeFormData((prev) => ({ ...prev, currency: trade.currency }));
+        setSavedSnapshot({ trade, notes: resolved }); // what was actually persisted
 
         // Now delete the images the user removed. Failed ones stay queued
         // so the next save retries them.

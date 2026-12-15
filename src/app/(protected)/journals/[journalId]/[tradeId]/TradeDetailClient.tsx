@@ -11,7 +11,7 @@ import SaveButton from "@/app/components/SaveButton";
 import { deleteTrade } from "@/app/actions/trade";
 import { useSetBreadcrumbs } from "@/lib/nav/nav-context";
 import { getTradeDisplayTitle } from "@/lib/utils/trade";
-import { formatDate, formatSignedCurrency } from "@/lib/utils/format";
+import { formatDate, formatSignedAmount } from "@/lib/utils/format";
 import TradeResultBadge from "@/app/components/TradeResultBadge";
 import DeleteTradesModal from "../../_components/DeleteTradesModal";
 import StyledSelect, {
@@ -37,15 +37,6 @@ const NUMBER_INPUT = `${VALUE_INPUT} min-w-12 [font-variant-numeric:tabular-nums
 const SIGN_CLASS = { win: "text-profit", loss: "text-loss", breakeven: "" };
 
 const toNumber = (v: string) => (v === "" ? null : Number(v));
-
-// The currency is free text and Intl throws on a code it doesn't know.
-function formatPnL(value: number, currency: string) {
-  try {
-    return formatSignedCurrency(value, currency || "USD");
-  } catch {
-    return `${value > 0 ? "+" : ""}${value.toFixed(2)}`;
-  }
-}
 
 function Property({
   label,
@@ -324,7 +315,7 @@ export default function TradeDetailClient({
                       className="pointer-events-none col-start-1 row-start-1 whitespace-nowrap [font-variant-numeric:tabular-nums] peer-focus:invisible"
                     >
                       <Figure
-                        value={formatPnL(profit, tradeFormData.currency ?? "")}
+                        value={formatSignedAmount(profit)}
                         signClass={SIGN_CLASS[derivedResult]}
                       />
                     </span>

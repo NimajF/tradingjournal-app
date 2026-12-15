@@ -1,19 +1,39 @@
 import { parseDateKey } from "./date";
 
+function money(
+  value: number,
+  currency: string,
+  signDisplay: Intl.NumberFormatOptions["signDisplay"],
+) {
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 2,
+      signDisplay,
+    }).format(value);
+  } catch {
+    const amount = new Intl.NumberFormat("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+      signDisplay,
+    }).format(value);
+    return currency ? `${amount} ${currency}` : amount;
+  }
+}
+
 export const formatCurrency = (value: number, currency: string) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 2,
-  }).format(value);
+  money(value, currency, "auto");
 
 // "+$26.00" / "-$11.03" / "$0.00". The sign carries profit vs loss on its own,
 // so it survives a black-and-white print and never depends on colour alone.
-// Takes value and currency. Returns a string with the sign and currency symbol, but no trailing space or currency code. The sign is omitted for zero.
 export const formatSignedCurrency = (value: number, currency: string) =>
+  money(value, currency, "exceptZero");
+
+// Number only, for where the currency is already shown next to it.
+export const formatSignedAmount = (value: number) =>
   new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
+    minimumFractionDigits: 2,
     maximumFractionDigits: 2,
     signDisplay: "exceptZero",
   }).format(value);
