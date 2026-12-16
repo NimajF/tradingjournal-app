@@ -12,17 +12,42 @@ import {
 import { sanitizeNoteContent } from "@/lib/utils/noteSanitize";
 import { deleteImage } from "@/lib/cloudinary";
 
+const resultOf = (profit: number): TradeResult =>
+  profit > 0 ? "win" : profit < 0 ? "loss" : "breakeven";
+
 export async function registerTrade(tradeData: RegisterTradeInput) {
   const user = await requireUser();
   const supabase = await createClient();
 
-  const result: TradeResult =
-    tradeData.profit > 0 ? "win" : tradeData.profit < 0 ? "loss" : "breakeven";
+  const {
+    journal_id,
+    date,
+    title,
+    symbol,
+    direction,
+    profit,
+    entry_price,
+    exit_price,
+    quantity,
+    currency,
+    trade_type,
+  } = tradeData;
+  if (!Number.isFinite(profit)) return { error: "Invalid profit." };
 
   const { error } = await supabase.from("trades").insert({
-    ...tradeData,
+    journal_id,
+    date,
+    title,
+    symbol,
+    direction,
+    profit,
+    entry_price,
+    exit_price,
+    quantity,
+    currency,
+    trade_type,
     user_id: user.id,
-    result,
+    result: resultOf(profit),
     notes: null,
   });
 
@@ -55,22 +80,41 @@ export async function updateTrade(tradeId: string, data: UpdateTradeInput) {
   const user = await requireUser();
   const supabase = await createClient();
 
-  const result: TradeResult | undefined =
-    data.profit !== undefined
-      ? data.profit > 0
-        ? "win"
-        : data.profit < 0
-          ? "loss"
-          : "breakeven"
-      : undefined;
-
-  const sanitizedData: UpdateTradeInput = { ...data };
-  if (sanitizedData.notes != null) {
-    sanitizedData.notes = sanitizeNoteContent(sanitizedData.notes);
+  const {
+    title,
+    date,
+    symbol,
+    direction,
+    profit,
+    entry_price,
+    exit_price,
+    quantity,
+    currency,
+    trade_type,
+    notes,
+  } = data;
+  if (profit !== undefined && !Number.isFinite(profit)) {
+    return { error: "Invalid profit." };
   }
+
+  const patch = {
+    title,
+    date,
+    symbol,
+    direction,
+    profit,
+    entry_price,
+    exit_price,
+    quantity,
+    currency,
+    trade_type,
+    ...(profit !== undefined && { result: resultOf(profit) }),
+    notes: notes == null ? notes : sanitizeNoteContent(notes),
+  };
+
   const { error } = await supabase
     .from("trades")
-    .update({ ...sanitizedData, ...(result !== undefined && { result }) })
+    .update(patch)
     .eq("id", tradeId)
     .eq("user_id", user.id);
 

@@ -50,7 +50,6 @@ export type UpdateTradeInput = {
   date?: string;
   symbol?: string;
   direction?: Direction;
-  result?: TradeResult;
   profit?: number;
   entry_price?: number | null;
   exit_price?: number | null;
