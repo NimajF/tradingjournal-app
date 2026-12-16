@@ -35,8 +35,6 @@ export type UpdateNewsletterInput = {
   description?: string | null;
   content?: NoteContent | null;
   is_favorite?: boolean;
-  cover_image_url?: string | null;
-  cover_image_public_id?: string | null;
 };
 
 export type FavoriteNewsletter = { id: string; title: string };

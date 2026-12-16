@@ -66,14 +66,19 @@ export async function updateNewsletter(
   const user = await requireUser();
   const supabase = await createClient();
 
-  const sanitizedData: UpdateNewsletterInput = { ...input }; // store a copy of the input to avoid mutating the original object
-  if (sanitizedData.content != null) {
-    sanitizedData.content = sanitizeNoteContent(sanitizedData.content);
-  }
+  const { title, description, content, is_favorite } = input;
+  const patch = {
+    title,
+    description,
+    is_favorite,
+    ...(content !== undefined && {
+      content: content == null ? null : sanitizeNoteContent(content),
+    }),
+  };
 
   const { data, error } = await supabase
     .from("newsletters")
-    .update(sanitizedData)
+    .update(patch)
     .eq("id", id) // filter by the newsletter ID
     .eq("user_id", user.id) // filter by the user ID to ensure the user owns the newsletter.
     .select()
