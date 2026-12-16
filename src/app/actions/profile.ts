@@ -19,6 +19,12 @@ export async function uploadProfileImage(formData: FormData) {
   const fileError = validateAvatarFile(file);
   if (fileError) return { error: fileError, data: null };
 
+  const { data: current } = await supabase
+    .from("profiles")
+    .select("avatar_public_id")
+    .eq("id", user.id)
+    .single();
+
   let cloudinary: { url: string; public_id: string };
   try {
     cloudinary = await uploadUserAvatar(file, user.id);
@@ -39,6 +45,10 @@ export async function uploadProfileImage(formData: FormData) {
     await deleteImage(cloudinary.public_id).catch(() => {});
     console.error("Update failed:", error);
     return { error: "Couldn't save the image. Try again.", data: null };
+  }
+  // Best effort, an orphaned file is harmless and shouldn't fail the upload.
+  if (current?.avatar_public_id) {
+    await deleteImage(current.avatar_public_id).catch(() => {});
   }
   revalidatePath("/settings");
   return { error: null, data: { url: cloudinary.url } };
