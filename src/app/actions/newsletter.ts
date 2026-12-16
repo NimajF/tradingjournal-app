@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { validateCoverFile } from "@/lib/validations/validations";
 import {
   CreateNewsletterInput,
   UpdateNewsletterInput,
@@ -138,6 +139,16 @@ export async function uploadNewsletterCoverImage(
 
   const file = formData.get("file") as File | null;
   if (!file) return { error: "No file provided", data: null };
+  const fileError = validateCoverFile(file);
+  if (fileError) return { error: fileError, data: null };
+
+  const { data: current } = await supabase
+    .from("newsletters")
+    .select("cover_image_public_id")
+    .eq("id", newsletterId)
+    .eq("user_id", user.id)
+    .single();
+  if (!current) return { error: "Newsletter not found", data: null };
 
   let cloudinary: { url: string; public_id: string };
   try {
@@ -160,6 +171,9 @@ export async function uploadNewsletterCoverImage(
   if (error) {
     await deleteImage(cloudinary.public_id).catch(() => {});
     return { error: error.message, data: null };
+  }
+  if (current.cover_image_public_id) {
+    await deleteImage(current.cover_image_public_id).catch(() => {});
   }
   return {
     error: null,

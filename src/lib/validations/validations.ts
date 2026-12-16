@@ -39,3 +39,13 @@ export function validateAvatarFile(file: File): string | null {
   // If the file is valid, return null (no error)
   return null;
 }
+
+export const COVER_MAX_BYTES = 5 * 1024 * 1024; // matches serverActions.bodySizeLimit
+export const COVER_ALLOWED_TYPES = ["image/png", "image/jpeg", "image/webp"];
+
+export function validateCoverFile(file: File): string | null {
+  if (!COVER_ALLOWED_TYPES.includes(file.type))
+    return "Use a PNG, JPG or WEBP image";
+  if (file.size > COVER_MAX_BYTES) return "Image must be under 5MB";
+  return null;
+}
