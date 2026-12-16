@@ -41,7 +41,7 @@ export default function NewsletterDetailClient({
     setContent,
     registerPendingImage,
     isFavorite,
-    setIsFavorite,
+    toggleFavorite,
     handleSaveNewsletter,
     handleDeleteImage,
     status,
@@ -151,7 +151,7 @@ export default function NewsletterDetailClient({
               />
             )}
             <button
-              onClick={() => setIsFavorite((f) => !f)}
+              onClick={() => toggleFavorite()}
               className="btn btn-icon size-8 p-0"
               aria-label={
                 isFavorite ? "Remove from favorites" : "Add to favorites"

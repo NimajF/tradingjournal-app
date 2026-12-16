@@ -67,11 +67,10 @@ export async function updateNewsletter(
   const user = await requireUser();
   const supabase = await createClient();
 
-  const { title, description, content, is_favorite } = input;
+  const { title, description, content } = input;
   const patch = {
     title,
     description,
-    is_favorite,
     ...(content !== undefined && {
       content: content == null ? null : sanitizeNoteContent(content),
     }),
@@ -208,6 +207,21 @@ export async function deleteNewsletterCoverImage(newsletterId: string) {
     .eq("user_id", user.id);
 
   if (error) return { error: error.message };
+  return { error: null };
+}
+
+export async function toggleNewsletterFavorite(id: string, value: boolean) {
+  const user = await requireUser();
+  const supabase = await createClient();
+
+  const { error } = await supabase
+    .from("newsletters")
+    .update({ is_favorite: value })
+    .eq("id", id)
+    .eq("user_id", user.id);
+
+  if (error) return { error: error.message };
+  revalidatePath("/newsletters");
   return { error: null };
 }
 

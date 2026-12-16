@@ -34,7 +34,6 @@ export type UpdateNewsletterInput = {
   title?: string;
   description?: string | null;
   content?: NoteContent | null;
-  is_favorite?: boolean;
 };
 
 export type FavoriteNewsletter = { id: string; title: string };

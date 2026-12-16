@@ -5,7 +5,10 @@ import {
   resolveNoteImageUploads,
   isEmptyNoteContent,
 } from "@/lib/utils/noteContent";
-import { updateNewsletter } from "@/app/actions/newsletter";
+import {
+  updateNewsletter,
+  toggleNewsletterFavorite,
+} from "@/app/actions/newsletter";
 import {
   uploadNewsletterImage,
   deleteNewsletterImage,
@@ -27,11 +30,10 @@ export function useNewsletterEditor(initial: Newsletter) {
     title: initial.title,
     description: initial.description ?? "",
     content: initialContent,
-    isFavorite: initial.is_favorite,
   });
   const isDirty =
     JSON.stringify(savedSnapshot) !==
-    JSON.stringify({ title, description, content, isFavorite });
+    JSON.stringify({ title, description, content });
   useUnsavedChangesWarning(isDirty); // Warn the user if they try to leave with unsaved changes
 
   const pendingImagesRef = useRef(new Map<string, File>());
@@ -73,7 +75,6 @@ export function useNewsletterEditor(initial: Newsletter) {
         title: title.trim() || initial.title,
         description: description.trim() || null,
         content: isEmptyNoteContent(resolved) ? null : resolved,
-        is_favorite: isFavorite,
       });
       if (res.error) {
         toast.error(`Error saving newsletter: ${res.error}`);
@@ -81,7 +82,7 @@ export function useNewsletterEditor(initial: Newsletter) {
       } else {
         toast.success("Newsletter saved successfully!");
         setStatus("saved");
-        setSavedSnapshot({ title, description, content: resolved, isFavorite });
+        setSavedSnapshot({ title, description, content: resolved });
 
         // see useTradeEditor.ts for comments on this logic. Same idea applied here.
         if (pendingDeletesRef.current.size > 0) {
@@ -106,6 +107,18 @@ export function useNewsletterEditor(initial: Newsletter) {
     pendingDeletesRef.current.set(savedId, publicId);
   }, []);
 
+  async function toggleFavorite() {
+    const next = !isFavorite;
+    setIsFavorite(next);
+    try {
+      const res = await toggleNewsletterFavorite(initial.id, next);
+      if (res.error) throw new Error(res.error);
+    } catch {
+      setIsFavorite(!next); // revert on error
+      toast.error("Couldn't update the favorite.");
+    }
+  }
+
   return {
     title,
     setTitle,
@@ -115,7 +128,7 @@ export function useNewsletterEditor(initial: Newsletter) {
     setContent,
     registerPendingImage,
     isFavorite,
-    setIsFavorite,
+    toggleFavorite,
     status,
     handleSaveNewsletter,
     handleDeleteImage,
