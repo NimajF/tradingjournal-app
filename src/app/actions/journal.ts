@@ -17,9 +17,10 @@ export async function createJournal(input: CreateJournalInput) {
   const user = await requireUser();
   const supabase = await createClient();
 
+  const { name, description } = input;
   const { data, error } = await supabase
     .from("journals")
-    .insert({ ...input, user_id: user.id })
+    .insert({ name, description, user_id: user.id })
     .select()
     .single();
 
@@ -100,9 +101,12 @@ export async function updateJournal(
   const user = await requireUser();
   const supabase = await createClient();
 
+  const { name, description, is_favorite } = input;
+  if (name !== undefined && !name.trim()) return { error: "Name is required." };
+
   const { error } = await supabase
     .from("journals")
-    .update(input)
+    .update({ name, description, is_favorite })
     .eq("id", journalId)
     .eq("user_id", user.id);
 
