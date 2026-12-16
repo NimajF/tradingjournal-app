@@ -145,25 +145,37 @@ export async function deleteTradesBulk(tradeIds: string[]) {
   const user = await requireUser();
   const supabase = await createClient();
 
-  // 1. fetch images from these trades
+  // Only the trades that belong to the user, the ids come from the client.
+  const { data: owned, error: ownedError } = await supabase
+    .from("trades")
+    .select("id")
+    .in("id", tradeIds)
+    .eq("user_id", user.id);
+  if (ownedError) return { error: ownedError.message };
+  const ownedIds = (owned ?? []).map((t) => t.id);
+  if (ownedIds.length === 0) return { error: null };
+
+  // Read the file ids now. Cascade removes these rows with the trades.
   const { data: images } = await supabase
     .from("trade_images")
     .select("public_id")
-    .in("trade_id", tradeIds);
+    .in("trade_id", ownedIds);
 
-  // 1. delete from cloud
+  // Database first. If it fails, nothing was touched on Cloudinary.
+  const { error } = await supabase
+    .from("trades")
+    .delete()
+    .in("id", ownedIds)
+    .eq("user_id", user.id);
+  if (error) return { error: error.message };
+
+  // Best effort, an orphaned file is harmless, a failed delete shouldnt
+  // block the user.
   if (images?.length) {
     await Promise.allSettled(images.map((img) => deleteImage(img.public_id)));
   }
 
-  // delete trades
-  const { error } = await supabase
-    .from("trades")
-    .delete()
-    .in("id", tradeIds)
-    .eq("user_id", user.id);
-
-  if (error) return { error: error.message };
+  revalidatePath("/journals");
   return { error: null };
 }
 
