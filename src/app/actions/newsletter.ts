@@ -85,6 +85,7 @@ export async function updateNewsletter(
     .single();
 
   if (error) return { error: error.message, data: null };
+  revalidatePath("/newsletters");
   return { data, error: null };
 }
 
@@ -174,6 +175,7 @@ export async function uploadNewsletterCoverImage(
   if (current.cover_image_public_id) {
     await deleteImage(current.cover_image_public_id).catch(() => {});
   }
+  revalidatePath("/newsletters");
   return {
     error: null,
     data: { url: cloudinary.url, publicId: cloudinary.public_id },
@@ -207,6 +209,7 @@ export async function deleteNewsletterCoverImage(newsletterId: string) {
     .eq("user_id", user.id);
 
   if (error) return { error: error.message };
+  revalidatePath("/newsletters");
   return { error: null };
 }
 
@@ -238,6 +241,7 @@ export async function toggleNewsletterPublic(id: string, isPublic: boolean) {
     .single();
 
   if (error) return { error: error.message, data: null };
+  revalidatePath("/newsletters");
   return { data, error: null };
 }
 

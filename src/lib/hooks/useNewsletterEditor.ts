@@ -71,9 +71,13 @@ export function useNewsletterEditor(initial: Newsletter) {
       }
       pendingImagesRef.current.clear();
 
+      // An empty title falls back to the last saved one.
+      const titleToSave = title.trim() || savedSnapshot.title;
+      const descriptionToSave = description.trim();
+
       const res = await updateNewsletter(initial.id, {
-        title: title.trim() || initial.title,
-        description: description.trim() || null,
+        title: titleToSave,
+        description: descriptionToSave || null,
         content: isEmptyNoteContent(resolved) ? null : resolved,
       });
       if (res.error) {
@@ -82,7 +86,16 @@ export function useNewsletterEditor(initial: Newsletter) {
       } else {
         toast.success("Newsletter saved successfully!");
         setStatus("saved");
-        setSavedSnapshot({ title, description, content: resolved });
+        // Show what was saved, unless the user kept typing meanwhile.
+        setTitle((prev) => (prev === title ? titleToSave : prev));
+        setDescription((prev) =>
+          prev === description ? descriptionToSave : prev,
+        );
+        setSavedSnapshot({
+          title: titleToSave,
+          description: descriptionToSave,
+          content: resolved,
+        });
 
         // see useTradeEditor.ts for comments on this logic. Same idea applied here.
         if (pendingDeletesRef.current.size > 0) {
