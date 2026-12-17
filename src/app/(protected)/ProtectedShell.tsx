@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { NavProvider } from "@/lib/nav/nav-context";
 import { UserProvider } from "@/lib/auth/user-context";
 import type { CurrentUser } from "@/lib/types/user";
@@ -25,6 +26,14 @@ export default function ProtectedShell({
   initialSidebarCollapsed: boolean;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname();
+  const [lastPath, setLastPath] = useState(pathname);
+  // Close the drawer when the route changes. Adjusting state during render
+  // avoids an effect and a frame with the drawer still open.
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
+    setMobileOpen(false);
+  }
 
   // Modals and dropdowns render in <body>, outside this div, so <html> gets
   // the style too. Removed on the way out so login and the landing keep
