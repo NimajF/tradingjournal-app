@@ -40,12 +40,12 @@ export function validateAvatarFile(file: File): string | null {
   return null;
 }
 
-export const COVER_MAX_BYTES = 5 * 1024 * 1024; // matches serverActions.bodySizeLimit
+export const COVER_MAX_BYTES = 4 * 1024 * 1024; // Vercel rejects bodies over 4.5MB
 export const COVER_ALLOWED_TYPES = ["image/png", "image/jpeg", "image/webp"];
 
 export function validateCoverFile(file: File): string | null {
   if (!COVER_ALLOWED_TYPES.includes(file.type))
     return "Use a PNG, JPG or WEBP image";
-  if (file.size > COVER_MAX_BYTES) return "Image must be under 5MB";
+  if (file.size > COVER_MAX_BYTES) return "Image must be under 4MB";
   return null;
 }

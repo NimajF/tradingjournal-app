@@ -34,7 +34,7 @@ export default function NewsletterContentView({
             <div className="mb-9 h-45 w-full overflow-hidden rounded-lg border border-border bg-surface-alt">
               <img
                 src={cldImage(coverImageUrl)}
-                alt="Newsletter cover"
+                alt=""
                 className="h-full w-full object-cover"
               />
             </div>

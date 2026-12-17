@@ -1,44 +1,64 @@
 "use client";
 
-import { useState, useTransition, useRef } from "react";
+import { useTransition, useRef } from "react";
 import {
   uploadNewsletterCoverImage,
   deleteNewsletterCoverImage,
 } from "@/app/actions/newsletter";
 import { cldImage } from "@/lib/cloudinaryUrl";
+import { downscaleImage } from "@/lib/utils/downscaleImage";
+import { validateCoverFile } from "@/lib/validations/validations";
+import { toast } from "sonner";
 import { Camera, Trash2, ImageIcon, Loader2 } from "lucide-react";
 
 type NewsletterCoverImageProps = {
   newsletterId: string;
-  initialCoverImageUrl: string | null;
+  coverImageUrl: string | null;
+  onChange: (url: string | null) => void;
 };
 
 export default function NewsletterCoverImage({
   newsletterId,
-  initialCoverImageUrl,
+  coverImageUrl,
+  onChange,
 }: NewsletterCoverImageProps) {
-  const [coverImageUrl, setCoverImageUrl] = useState<string | null>(
-    initialCoverImageUrl,
-  );
   const [isPending, startTransition] = useTransition();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = ""; // so the same file can be picked again
     if (!file) return;
-    const formData = new FormData();
-    formData.append("file", file);
 
     startTransition(async () => {
-      const result = await uploadNewsletterCoverImage(newsletterId, formData);
-      if (result.data) setCoverImageUrl(result.data.url);
+      try {
+        const image = await downscaleImage(file);
+        const fileError = validateCoverFile(image);
+        if (fileError) {
+          toast.error(fileError);
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", image);
+        const result = await uploadNewsletterCoverImage(newsletterId, formData);
+        if (result.data) onChange(result.data.url);
+        else toast.error(result.error ?? "Couldn't upload the cover.");
+      } catch {
+        toast.error("Couldn't upload the cover. Try again.");
+      }
     });
   };
 
   const handleDeleteImage = () => {
     startTransition(async () => {
-      const { error } = await deleteNewsletterCoverImage(newsletterId);
-      if (!error) setCoverImageUrl(null);
+      try {
+        const { error } = await deleteNewsletterCoverImage(newsletterId);
+        if (error) toast.error(error);
+        else onChange(null);
+      } catch {
+        toast.error("Couldn't remove the cover. Try again.");
+      }
     });
   };
   return (
@@ -58,7 +78,7 @@ export default function NewsletterCoverImage({
         <div className="relative mb-9 h-45 w-full overflow-hidden rounded-lg border border-border bg-surface-alt">
           <img
             src={cldImage(coverImageUrl)}
-            alt="Newsletter cover"
+            alt=""
             className="h-full w-full object-cover"
           />
 

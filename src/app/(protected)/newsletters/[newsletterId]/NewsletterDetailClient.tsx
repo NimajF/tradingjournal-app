@@ -53,6 +53,9 @@ export default function NewsletterDetailClient({
   const readingTime = getReadingTime(content);
   const publishedOn = formatPublishedOn(newsletter.created_at);
 
+  const [coverImageUrl, setCoverImageUrl] = useState(
+    newsletter.cover_image_url,
+  );
   const [previewMode, setPreviewMode] = useState<"edit" | "preview">("edit");
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -189,7 +192,8 @@ export default function NewsletterDetailClient({
             <div className="mx-auto w-full max-w-158 pb-24 pt-16 @6xl:col-start-2">
               <NewsletterCoverImage
                 newsletterId={newsletter.id}
-                initialCoverImageUrl={newsletter.cover_image_url}
+                coverImageUrl={coverImageUrl}
+                onChange={setCoverImageUrl}
               />
 
               <input
@@ -271,7 +275,7 @@ export default function NewsletterDetailClient({
             content={content}
             title={title}
             description={description}
-            coverImageUrl={newsletter.cover_image_url}
+            coverImageUrl={coverImageUrl}
             createdAt={newsletter.created_at}
           />
         </>
