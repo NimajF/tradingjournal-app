@@ -23,9 +23,10 @@ export default function Modal({
   const surfaceRef = useRef<HTMLDivElement>(null);
   useDialog(onClose);
 
-  // Runs after useDialog's effect, which already saved the trigger to restore on close.
+  // Focus the surface when the modal opens, if focus isn't already inside it.
   useEffect(() => {
-    surfaceRef.current?.focus();
+    const surface = surfaceRef.current;
+    if (surface && !surface.contains(document.activeElement)) surface.focus();
   }, []);
 
   return createPortal(
