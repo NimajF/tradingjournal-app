@@ -8,6 +8,7 @@ import { type RichTextEditorHandle } from "@/app/components/RichTextEditor";
 import TradeAnalysisCard from "../../_components/TradeAnalysisCard";
 import { Figure } from "../../_components/StatsSection";
 import SaveButton from "@/app/components/SaveButton";
+import NumberDraftInput from "@/app/components/NumberDraftInput";
 import { deleteTrade } from "@/app/actions/trade";
 import { useSetBreadcrumbs } from "@/lib/nav/nav-context";
 import { getTradeDisplayTitle } from "@/lib/utils/trade";
@@ -294,19 +295,13 @@ export default function TradeDetailClient({
                 <span className={`${VALUE_BOX} cursor-text font-medium`}>
                   {/* Both in the same grid cell, the formatted copy sets the width. */}
                   <span className="grid">
-                    <input
+                    <NumberDraftInput
                       id="trade-pnl"
-                      type="number"
                       step="0.01"
                       value={profit}
-                      onChange={(e) =>
-                        setTradeFormData((prev) => ({
-                          ...prev,
-                          profit:
-                            e.target.value === "" ? 0 : Number(e.target.value),
-                        }))
+                      onValueChange={(v) =>
+                        setTradeFormData((prev) => ({ ...prev, profit: v }))
                       }
-                      // size 1 so the input doesn't widen the cell, the copy sets it
                       size={1}
                       className="field-bare peer col-start-1 row-start-1 w-full min-w-0 p-0 text-[13px] font-medium [font-variant-numeric:tabular-nums] text-transparent focus:text-foreground"
                     />

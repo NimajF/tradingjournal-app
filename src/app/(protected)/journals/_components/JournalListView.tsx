@@ -12,6 +12,7 @@ import {
 import TradeDescriptionModal from "@/app/(protected)/journals/_components/TradeDescriptionModal";
 import DeleteTradesModal from "@/app/(protected)/journals/_components/DeleteTradesModal";
 import SymbolIcon from "@/app/components/SymbolIcon";
+import NumberDraftInput from "@/app/components/NumberDraftInput";
 import StyledSelect, { DIRECTION_OPTIONS } from "@/app/components/StyledSelect";
 import { Trade, Direction, TradeResult } from "@/lib/types/trade";
 import { updateTrade, deleteTradesBulk } from "@/app/actions/trade";
@@ -306,15 +307,9 @@ const createColumns = ({
       const meta = table.options.meta as TableMeta;
       if (meta.editingId === row.original.id) {
         return (
-          <input
-            type="number"
+          <NumberDraftInput
             value={(meta.draft.profit ?? row.original.profit) as number}
-            onChange={(e) =>
-              meta.updateDraft(
-                "profit",
-                e.target.value === "" ? 0 : Number(e.target.value),
-              )
-            }
+            onValueChange={(v) => meta.updateDraft("profit", v)}
             aria-label="P&L"
             inputMode="decimal"
             step="0.01"
