@@ -4,13 +4,17 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export const requireUser = cache(async () => {
+// One network call to Supabase Auth per request, shared by the helpers below.
+const getAuthUser = cache(async () => {
   const supabase = await createClient();
   const {
     data: { user },
-    error,
   } = await supabase.auth.getUser();
-  if (error || !user) redirect("/login");
+  return user;
+});
+export const requireUser = cache(async () => {
+  const user = await getAuthUser();
+  if (!user) redirect("/login");
   return user;
 });
 
@@ -22,9 +26,7 @@ export const getCurrentUser = cache(async () => {
 
 export const getOptionalUser = cache(async () => {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthUser();
   if (!user) return null;
 
   const { data: profile } = await supabase
