@@ -88,7 +88,6 @@ export default memo(
   ) {
     const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined); // Ref to store the debounce timeout ID
     const fileInputRef = useRef<HTMLInputElement>(null); // Ref to the hidden file input for image uploads
-    const linkRangeRef = useRef<{ from: number; to: number } | null>(null);
 
     const [isEditingLink, setIsEditingLink] = useState(false); // Track if the user is currently editing a link
     const [linkUrlDraft, setLinkUrlDraft] = useState(""); // Draft URL for the link being edited
@@ -136,6 +135,8 @@ export default memo(
         }),
       ],
       content,
+      // The URL input belongs to the selected text, so it closes when that changes.
+      onSelectionUpdate: () => setIsEditingLink(false),
       onUpdate({ editor }) {
         clearTimeout(debounceRef.current);
         debounceRef.current = setTimeout(() => {
@@ -216,14 +217,14 @@ export default memo(
         raw && !/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(raw)
           ? `https://${raw}`
           : raw;
-      const range = linkRangeRef.current;
-      let chain = editor.chain().focus();
-      if (range) chain = chain.setTextSelection(range);
-      if (url) {
-        chain.extendMarkRange("link").setLink({ href: url }).run();
-      } else {
-        chain.extendMarkRange("link").unsetLink().run();
-      }
+      const chain = editor.chain().focus().extendMarkRange("link");
+      if (url) chain.setLink({ href: url }).run();
+      else chain.unsetLink().run();
+      setIsEditingLink(false);
+    };
+
+    const removeLink = () => {
+      editor.chain().focus().extendMarkRange("link").unsetLink().run();
       setIsEditingLink(false);
     };
 
@@ -249,6 +250,7 @@ export default memo(
                   } else if (e.key === "Escape") {
                     e.preventDefault();
                     setIsEditingLink(false);
+                    editor.commands.focus();
                   }
                 }}
                 placeholder="https://…"
@@ -258,13 +260,7 @@ export default memo(
                 <button
                   onMouseDown={(e) => {
                     e.preventDefault();
-                    const { from, to } = editor.state.selection;
-                    linkRangeRef.current = { from, to };
-                    const currentUrl = editor.getAttributes("link").href as
-                      | string
-                      | undefined;
-                    setLinkUrlDraft(currentUrl ?? "");
-                    setIsEditingLink(false);
+                    removeLink();
                   }}
                   className="p-1 rounded text-subtle-fg hover:text-foreground transition-colors"
                   title="Remove link"
