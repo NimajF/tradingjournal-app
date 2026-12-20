@@ -251,9 +251,12 @@ const createColumns = ({
       );
     },
   }),
-  columnHelper.accessor("title", {
+  columnHelper.accessor((t) => t.title?.trim() || undefined, {
     id: "title",
     header: "Title",
+    sortingFn: "alphanumeric",
+    sortUndefined: "last",
+    sortDescFirst: false,
     cell: ({ row }) => {
       const title = row.original.title;
       if (!title) return null;
