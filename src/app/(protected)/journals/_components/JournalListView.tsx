@@ -462,6 +462,10 @@ export default function JournalListView({ trades }: { trades: Trade[] }) {
     },
     saveEdit: async () => {
       if (!editingId || isSaving) return;
+      if (!editDraft.date) {
+        toast.error("Pick a date for the trade.");
+        return;
+      }
       setIsSaving(true);
       try {
         const res = await updateTrade(editingId, {
@@ -729,6 +733,7 @@ export default function JournalListView({ trades }: { trades: Trade[] }) {
                   editingId === row.original.id
                     ? (e) => {
                         if (!(e.target instanceof HTMLInputElement)) return;
+                        if (e.nativeEvent.isComposing) return; // IME composition in progress, don't handle Enter/Esc yet
                         if (e.key === "Enter") tableMeta.saveEdit();
                         if (e.key === "Escape") tableMeta.cancelEdit();
                       }

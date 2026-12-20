@@ -15,6 +15,7 @@ import { deleteImage } from "@/lib/cloudinary";
 
 const resultOf = (profit: number): TradeResult =>
   profit > 0 ? "win" : profit < 0 ? "loss" : "breakeven";
+const isDateKey = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v); // YYYY-MM-DD
 
 export async function registerTrade(tradeData: RegisterTradeInput) {
   const user = await requireUser();
@@ -33,6 +34,7 @@ export async function registerTrade(tradeData: RegisterTradeInput) {
     currency,
     trade_type,
   } = tradeData;
+  if (!isDateKey(date)) return { error: "Invalid date." };
   if (!Number.isFinite(profit)) return { error: "Invalid profit." };
 
   const code = normalizeCurrency(currency);
@@ -97,6 +99,7 @@ export async function updateTrade(tradeId: string, data: UpdateTradeInput) {
     trade_type,
     notes,
   } = data;
+  if (date !== undefined && !isDateKey(date)) return { error: "Invalid date." };
   if (profit !== undefined && !Number.isFinite(profit)) {
     return { error: "Invalid profit." };
   }

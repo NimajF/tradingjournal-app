@@ -48,6 +48,10 @@ export function useTradeEditor(initialTrade: Trade) {
   }, []); // Stable callback to register a pending image, returns the blob URL to insert into the doc immediately
 
   async function handleSaveTrade(latestNotes?: NoteContent) {
+    if (!tradeFormData.date) {
+      toast.error("Pick a date for the trade.");
+      return;
+    }
     const currency = normalizeCurrency(tradeFormData.currency);
     if (!currency) {
       toast.error("Currency must be 3 to 6 letters, like USD or USDT.");
