@@ -36,7 +36,8 @@ export default function JournalClient({
       if (e.key.toLowerCase() !== "n" || e.repeat) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const el = e.target as HTMLElement;
-      if (el.closest("input, textarea, [contenteditable]")) return;
+      if (el.closest("input, textarea, select, [contenteditable], [role=menu]"))
+        return;
       if (document.querySelector("[aria-modal='true']")) return;
       e.preventDefault();
       setModalDate(toDateKey(new Date()));

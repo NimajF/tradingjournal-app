@@ -195,7 +195,7 @@ export default function StyledSelect({
     else if (e.key === "Home") focusAt(0);
     else if (e.key === "End") focusAt(list.length - 1);
     else if (e.key === "Escape") close();
-    else if (e.key === "Tab") return close(false);
+    else if (e.key === "Tab") return close();
     else if (/^[1-9]$/.test(e.key) && options[Number(e.key) - 1])
       pick(options[Number(e.key) - 1].value);
     else return;
