@@ -6,3 +6,10 @@ export function getTradeDisplayTitle(
 ): string {
   return trade.title?.trim() || trade.symbol || "Trade";
 }
+
+// Empty means USD. Letters only, 3 to 6, so ISO codes and tickers like USDT both fit.
+export function normalizeCurrency(raw: string): string | null {
+  const code = raw.trim().toUpperCase();
+  if (code === "") return "USD";
+  return /^[A-Z]{3,6}$/.test(code) ? code : null; // Invalid currency code, return null to indicate error
+}

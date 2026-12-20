@@ -119,8 +119,12 @@ export default function TradeDetailClient({
         <div className="flex items-start justify-between gap-3">
           <input
             value={tradeFormData.title ?? ""}
+            maxLength={80}
             onChange={(e) =>
-              setTradeFormData((prev) => ({ ...prev, title: e.target.value }))
+              setTradeFormData((prev) => ({
+                ...prev,
+                title: e.target.value.trim() === "" ? null : e.target.value,
+              }))
             }
             placeholder="Untitled trade"
             aria-label="Title"

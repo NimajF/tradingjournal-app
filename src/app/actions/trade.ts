@@ -9,6 +9,7 @@ import {
   UpdateTradeInput,
   TradeResult,
 } from "@/lib/types/trade";
+import { normalizeCurrency } from "@/lib/utils/trade";
 import { sanitizeNoteContent } from "@/lib/utils/noteSanitize";
 import { deleteImage } from "@/lib/cloudinary";
 
@@ -34,6 +35,9 @@ export async function registerTrade(tradeData: RegisterTradeInput) {
   } = tradeData;
   if (!Number.isFinite(profit)) return { error: "Invalid profit." };
 
+  const code = normalizeCurrency(currency);
+  if (!code) return { error: "Invalid currency." };
+
   const { error } = await supabase.from("trades").insert({
     journal_id,
     date,
@@ -44,7 +48,7 @@ export async function registerTrade(tradeData: RegisterTradeInput) {
     entry_price,
     exit_price,
     quantity,
-    currency,
+    currency: code,
     trade_type,
     user_id: user.id,
     result: resultOf(profit),
@@ -97,6 +101,10 @@ export async function updateTrade(tradeId: string, data: UpdateTradeInput) {
     return { error: "Invalid profit." };
   }
 
+  // undefined means the patch leaves the currency alone
+  const code = currency === undefined ? undefined : normalizeCurrency(currency);
+  if (code === null) return { error: "Invalid currency." };
+
   const patch = {
     title,
     date,
@@ -106,7 +114,7 @@ export async function updateTrade(tradeId: string, data: UpdateTradeInput) {
     entry_price,
     exit_price,
     quantity,
-    currency,
+    currency: code,
     trade_type,
     ...(profit !== undefined && { result: resultOf(profit) }),
     notes: notes == null ? notes : sanitizeNoteContent(notes),

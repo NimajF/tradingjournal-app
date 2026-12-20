@@ -10,6 +10,7 @@ import {
   deleteTradeImage,
   uploadTradeImage,
 } from "@/app/actions/trade-note-images";
+import { normalizeCurrency } from "@/lib/utils/trade";
 import useUnsavedChangesWarning from "@/lib/hooks/useUnsavedChangesWarning";
 import { toast } from "sonner";
 
@@ -47,9 +48,15 @@ export function useTradeEditor(initialTrade: Trade) {
   }, []); // Stable callback to register a pending image, returns the blob URL to insert into the doc immediately
 
   async function handleSaveTrade(latestNotes?: NoteContent) {
+    const currency = normalizeCurrency(tradeFormData.currency);
+    if (!currency) {
+      toast.error("Currency must be 3 to 6 letters, like USD or USDT.");
+      return;
+    }
     const trade = {
       ...tradeFormData,
-      currency: tradeFormData.currency.trim() || "USD", // default to USD if empty
+      title: tradeFormData.title?.trim() || null,
+      currency,
     };
     setStatus("saving");
     try {
@@ -75,7 +82,7 @@ export function useTradeEditor(initialTrade: Trade) {
 
       // remove empty text blocks before saving
       const saveResult = await updateTrade(tradeFormData.id, {
-        title: tradeFormData.title,
+        title: trade.title,
         symbol: tradeFormData.symbol,
         date: tradeFormData.date,
         direction: tradeFormData.direction,
@@ -93,7 +100,11 @@ export function useTradeEditor(initialTrade: Trade) {
       } else {
         toast.success("Trade saved successfully.");
         setStatus("saved");
-        setTradeFormData((prev) => ({ ...prev, currency: trade.currency }));
+        setTradeFormData((prev) => ({
+          ...prev,
+          currency: trade.currency,
+          title: trade.title,
+        })); // update state with the trimmed title and currency
         setSavedSnapshot({ trade, notes: resolved }); // what was actually persisted
 
         // Now delete the images the user removed. Failed ones stay queued
