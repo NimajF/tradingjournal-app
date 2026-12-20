@@ -6,10 +6,7 @@ import {
   resolveNoteImageUploads,
 } from "@/lib/utils/noteContent";
 import { updateTrade } from "@/app/actions/trade";
-import {
-  deleteTradeImage,
-  uploadTradeImage,
-} from "@/app/actions/trade-note-images";
+import { uploadTradeImage } from "@/app/actions/trade-note-images";
 import { normalizeCurrency } from "@/lib/utils/trade";
 import useUnsavedChangesWarning from "@/lib/hooks/useUnsavedChangesWarning";
 import { toast } from "sonner";
@@ -36,10 +33,6 @@ export function useTradeEditor(initialTrade: Trade) {
   // Maps each local blob URL to the File it came from. The upload only
   // happens on Save, in handleSaveTrade below.
   const pendingImagesRef = useRef(new Map<string, File>());
-
-  // Images removed from the doc. They are deleted from storage only after
-  // the save succeeds.
-  const pendingDeletesRef = useRef(new Map<string, string>());
 
   const registerPendingImage = useCallback((file: File) => {
     const blobUrl = URL.createObjectURL(file);
@@ -110,30 +103,12 @@ export function useTradeEditor(initialTrade: Trade) {
           title: trade.title,
         })); // update state with the trimmed title and currency
         setSavedSnapshot({ trade, notes: resolved }); // what was actually persisted
-
-        // Now delete the images the user removed. Failed ones stay queued
-        // so the next save retries them.
-        if (pendingDeletesRef.current.size > 0) {
-          const deletes = Array.from(pendingDeletesRef.current.entries());
-          const results = await Promise.allSettled(
-            deletes.map(([savedId]) => deleteTradeImage(savedId)),
-          );
-          results.forEach((result, idx) => {
-            if (result.status === "fulfilled") {
-              pendingDeletesRef.current.delete(deletes[idx][0]);
-            }
-          });
-        }
       }
     } catch {
       toast.error("Error saving trade.");
       setStatus("error");
     }
   }
-
-  const handleDeleteImage = useCallback((savedId: string, publicId: string) => {
-    pendingDeletesRef.current.set(savedId, publicId);
-  }, []);
 
   return {
     tradeFormData,
@@ -142,7 +117,6 @@ export function useTradeEditor(initialTrade: Trade) {
     setNotes,
     registerPendingImage,
     handleSaveTrade,
-    handleDeleteImage,
     status,
     isDirty,
   };

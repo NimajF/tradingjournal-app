@@ -73,7 +73,6 @@ export default function TradeDetailClient({
     setNotes,
     registerPendingImage,
     handleSaveTrade,
-    handleDeleteImage,
     status,
     isDirty,
   } = useTradeEditor(tradeData);
@@ -348,7 +347,6 @@ export default function TradeDetailClient({
               content={notes}
               onChange={setNotes}
               onInsertImage={registerPendingImage}
-              onDeleteSavedImage={handleDeleteImage}
               className="flex-1"
               bodyClassName="min-h-48"
             />

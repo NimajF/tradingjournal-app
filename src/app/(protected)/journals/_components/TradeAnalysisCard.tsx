@@ -14,7 +14,6 @@ type TradeAnalysisCardProps = {
   content: string;
   onChange: (html: string) => void;
   onInsertImage: (file: File) => string;
-  onDeleteSavedImage?: (savedId: string, publicId: string) => void;
   // card is the boxed version for the modal. plain sits right on the page,
   // with the tools next to the heading.
   variant?: "card" | "plain";
@@ -58,7 +57,6 @@ export default function TradeAnalysisCard({
   content,
   onChange,
   onInsertImage,
-  onDeleteSavedImage,
   variant = "card",
   heading = true,
   className = "",
@@ -73,7 +71,6 @@ export default function TradeAnalysisCard({
       content={content}
       onChange={onChange}
       onInsertImage={onInsertImage}
-      onDeleteSavedImage={onDeleteSavedImage}
       placeholder={PLACEHOLDER}
       imageButton={false}
     />

@@ -48,7 +48,6 @@ export default function TradeDescriptionModal({
     setNotes,
     registerPendingImage,
     handleSaveTrade,
-    handleDeleteImage,
     status,
     isDirty,
   } = useTradeEditor(trade);
@@ -252,8 +251,7 @@ export default function TradeDescriptionModal({
           content={notes}
           onChange={setNotes}
           onInsertImage={registerPendingImage}
-          onDeleteSavedImage={handleDeleteImage}
-          className="bg-surface-overlay dark:bg-(--view) min-h-[60dvh] flex-1 self-stretch rounded-xl elevated-xl md:min-h-0"
+          className="bg-surface-overlay dark:bg-view min-h-[60dvh] flex-1 self-stretch rounded-xl elevated-xl md:min-h-0"
           bodyClassName="md:min-h-0 md:overflow-y-auto"
         />
       </motion.div>

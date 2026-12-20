@@ -62,7 +62,6 @@ type RichTextEditorProps = {
   // Returns a local blob URL to show the image right away, the real upload
   // happens on Save (see useTradeEditor/useNewsletterEditor).
   onInsertImage: (file: File) => string;
-  onDeleteSavedImage?: (savedId: string, publicId: string) => void;
   placeholder?: string;
   // Set to false when the parent has its own image button (uses pickImage).
   imageButton?: boolean;
@@ -76,14 +75,7 @@ export type RichTextEditorHandle = {
 
 export default memo(
   forwardRef<RichTextEditorHandle, RichTextEditorProps>(function RichTextEditor(
-    {
-      content,
-      onChange,
-      onInsertImage,
-      onDeleteSavedImage,
-      placeholder,
-      imageButton = true,
-    },
+    { content, onChange, onInsertImage, placeholder, imageButton = true },
     ref: React.Ref<RichTextEditorHandle>,
   ) {
     const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined); // Ref to store the debounce timeout ID
@@ -92,30 +84,16 @@ export default memo(
     const [isEditingLink, setIsEditingLink] = useState(false); // Track if the user is currently editing a link
     const [linkUrlDraft, setLinkUrlDraft] = useState(""); // Draft URL for the link being edited
 
-    // NoteImages onDeleteImage option is captured when the editor is
-    // created, so a changing onDeleteSavedImage prop wouldnt reach it. We
-    // read the latest value through a ref instead, behind a stable callback.
-    const onDeleteSavedImageRef = useRef(onDeleteSavedImage);
-    useEffect(() => {
-      onDeleteSavedImageRef.current = onDeleteSavedImage;
-    }, [onDeleteSavedImage]); // Update the ref whenever the prop changes
-
     // Same for onChange, which is used in the debounced onUpdate callback.
     const onChangeRef = useRef(onChange);
     useEffect(() => {
       onChangeRef.current = onChange;
     }, [onChange]); // Update the ref whenever the prop changes
 
+    // A deleted local image doesn't need its blob URL anymore
     const handleDeleteImage = useCallback((attrs: NoteImageAttrs) => {
-      if (attrs["data-saved-id"] && attrs["data-public-id"]) {
-        onDeleteSavedImageRef.current?.(
-          attrs["data-saved-id"],
-          attrs["data-public-id"],
-        );
-      } else if (attrs.src.startsWith("blob:")) {
-        URL.revokeObjectURL(attrs.src); // Revoke the blob URL to free memory
-      }
-    }, []); // Stable callback for deleting images. saved or local blobs
+      if (attrs.src.startsWith("blob:")) URL.revokeObjectURL(attrs.src);
+    }, []);
 
     const editor = useEditor({
       immediatelyRender: false,

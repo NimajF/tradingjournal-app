@@ -43,7 +43,6 @@ export default function NewsletterDetailClient({
     isFavorite,
     toggleFavorite,
     handleSaveNewsletter,
-    handleDeleteImage,
     status,
     isDirty,
   } = useNewsletterEditor(newsletter);
@@ -236,7 +235,6 @@ export default function NewsletterDetailClient({
                   content={content}
                   onChange={setContent}
                   onInsertImage={registerPendingImage}
-                  onDeleteSavedImage={handleDeleteImage}
                   placeholder="Write your newsletter…"
                 />
               </div>

@@ -79,36 +79,3 @@ export async function getTradeImages(tradeId: string) {
   if (error) return { error: error.message, data: null };
   return { data, error: null };
 }
-
-export async function deleteTradeImage(tradeImageId: string) {
-  const user = await requireUser();
-  const supabase = await createClient();
-
-  const { data: tradeImage } = await supabase
-    .from("trade_images")
-    .select("id, trade_id, public_id")
-    .eq("id", tradeImageId)
-    .single();
-
-  if (!tradeImage) return { error: "Trade image not found" };
-
-  try {
-    await assertTradeOwnership(supabase, tradeImage.trade_id, user.id);
-  } catch (e) {
-    return { error: (e as Error).message };
-  }
-
-  try {
-    await deleteImage(tradeImage.public_id);
-  } catch (e) {
-    return { error: (e as Error).message };
-  }
-
-  const { error } = await supabase
-    .from("trade_images")
-    .delete()
-    .eq("id", tradeImageId);
-
-  if (error) return { error: error.message };
-  return { error: null };
-}

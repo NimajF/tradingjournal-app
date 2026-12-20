@@ -9,10 +9,7 @@ import {
   updateNewsletter,
   toggleNewsletterFavorite,
 } from "@/app/actions/newsletter";
-import {
-  uploadNewsletterImage,
-  deleteNewsletterImage,
-} from "@/app/actions/newsletter-images";
+import { uploadNewsletterImage } from "@/app/actions/newsletter-images";
 import useUnsavedChangesWarning from "@/lib/hooks/useUnsavedChangesWarning";
 import { toast } from "sonner";
 
@@ -37,10 +34,6 @@ export function useNewsletterEditor(initial: Newsletter) {
   useUnsavedChangesWarning(isDirty); // Warn the user if they try to leave with unsaved changes
 
   const pendingImagesRef = useRef(new Map<string, File>());
-
-  // Images removed from the doc but not yet deleted from storage, until
-  // the save succeeds. Same idea as pendingImagesRef, but for deletions.
-  const pendingDeletesRef = useRef(new Map<string, string>());
 
   const registerPendingImage = useCallback((file: File): string => {
     const url = URL.createObjectURL(file);
@@ -96,29 +89,12 @@ export function useNewsletterEditor(initial: Newsletter) {
           description: descriptionToSave,
           content: resolved,
         });
-
-        // see useTradeEditor.ts for comments on this logic. Same idea applied here.
-        if (pendingDeletesRef.current.size > 0) {
-          const deletes = Array.from(pendingDeletesRef.current.entries());
-          const results = await Promise.allSettled(
-            deletes.map(([savedId]) => deleteNewsletterImage(savedId)),
-          );
-          results.forEach((result, idx) => {
-            if (result.status === "fulfilled") {
-              pendingDeletesRef.current.delete(deletes[idx][0]);
-            }
-          });
-        }
       }
     } catch {
       toast.error("Error saving newsletter.");
       setStatus("error");
     }
   }
-
-  const handleDeleteImage = useCallback((savedId: string, publicId: string) => {
-    pendingDeletesRef.current.set(savedId, publicId);
-  }, []);
 
   async function toggleFavorite() {
     const next = !isFavorite;
@@ -144,7 +120,6 @@ export function useNewsletterEditor(initial: Newsletter) {
     toggleFavorite,
     status,
     handleSaveNewsletter,
-    handleDeleteImage,
     isDirty,
   };
 }

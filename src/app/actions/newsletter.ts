@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { validateCoverFile } from "@/lib/validations/validations";
 import {
   CreateNewsletterInput,
@@ -15,6 +16,7 @@ import {
   uploadNewsletterCoverImage as uploadCoverToCloudinary,
   deleteImage,
 } from "@/lib/cloudinary";
+import { pruneNoteImages } from "@/lib/noteImage";
 
 export async function createNewsletter(input: CreateNewsletterInput) {
   const user = await requireUser();
@@ -76,17 +78,27 @@ export async function updateNewsletter(
     }),
   };
 
-  const { data, error } = await supabase
+  const { data: updated, error } = await supabase
     .from("newsletters")
     .update(patch)
     .eq("id", id) // filter by the newsletter ID
     .eq("user_id", user.id) // filter by the user ID to ensure the user owns the newsletter.
-    .select()
-    .single();
+    .select("id")
+    .maybeSingle();
 
   if (error) return { error: error.message, data: null };
+  if (!updated) return { error: "Newsletter not found.", data: null };
+
+  // Only when the content was sent, a patch without it leaves the images alone
+  // after() runs once the response is out, so Save doesn't wait for Cloudinary
+  if (patch.content !== undefined) {
+    after(() =>
+      pruneNoteImages(supabase, "newsletter", id, patch.content ?? null),
+    );
+  }
+
   revalidatePath("/newsletters");
-  return { data, error: null };
+  return { data: updated, error: null };
 }
 
 export async function getNewslettersCount() {

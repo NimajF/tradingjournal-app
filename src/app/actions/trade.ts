@@ -4,6 +4,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth/session";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import {
   RegisterTradeInput,
   UpdateTradeInput,
@@ -12,6 +13,7 @@ import {
 import { normalizeCurrency } from "@/lib/utils/trade";
 import { sanitizeNoteContent } from "@/lib/utils/noteSanitize";
 import { deleteImage } from "@/lib/cloudinary";
+import { pruneNoteImages } from "@/lib/noteImage";
 
 const resultOf = (profit: number): TradeResult =>
   profit > 0 ? "win" : profit < 0 ? "loss" : "breakeven";
@@ -123,13 +125,27 @@ export async function updateTrade(tradeId: string, data: UpdateTradeInput) {
     notes: notes == null ? notes : sanitizeNoteContent(notes),
   };
 
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from("trades")
     .update(patch)
     .eq("id", tradeId)
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+    // Without a select, an update that matches no rows doesn't report it
+    .select("id") // id is enough, no need for the whole row
+    .maybeSingle(); // null when no row matched, .single() would return an error instead
 
   if (error) return { error: error.message };
+  // A trade of someone else updates no rows, so its images are never touched
+  if (!updated) return { error: "Trade not found." };
+
+  // Only when the notes were sent. The inline row edit doesn't send them.
+  // after() runs once the response is out, so Save doesn't wait for Cloudinary
+  if (patch.notes !== undefined) {
+    after(() =>
+      pruneNoteImages(supabase, "trade", tradeId, patch.notes ?? null),
+    );
+  }
+
   revalidatePath("/journals");
   return { error: null };
 }
