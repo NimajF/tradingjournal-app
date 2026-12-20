@@ -193,9 +193,9 @@ export default memo(
     // Tiptap only uses `content` on mount, so this syncs prop changes.
     useEffect(() => {
       if (!editor) return;
-      if (getInertHTML(editor) === content) return;
-      // setContent uses flushSync for node views, React forbids that inside an effect
+      // Impogtante. setContent uses flushSync for node views, React forbids that inside an effect
       queueMicrotask(() => {
+        if (editor.isDestroyed || getInertHTML(editor) === content) return;
         editor.commands.setContent(content, { emitUpdate: false });
       });
     }, [content, editor]);
