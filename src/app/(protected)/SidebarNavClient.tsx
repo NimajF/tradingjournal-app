@@ -77,15 +77,13 @@ export default function SidebarNavClient({
           href={href}
           data-active={active}
           aria-current={active ? "page" : undefined}
-          title={showLabels ? label : undefined}
+          title={label}
           className={`${rowCls} ${
             showLabels ? (createHref ? "pr-9" : "") : "justify-center px-0!"
           }`}
         >
           <Icon size={14} strokeWidth={1.5} className="shrink-0" />
-          <span
-            className={showLabels ? "min-w-0 truncate" : "sr-only"}
-          >
+          <span className={showLabels ? "min-w-0 truncate" : "sr-only"}>
             {label}
           </span>
         </Link>
