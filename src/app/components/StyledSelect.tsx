@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useId } from "react";
 import { createPortal } from "react-dom";
 import {
   ArrowUp,
@@ -115,6 +115,8 @@ export default function StyledSelect({
   const [pos, setPos] = useState<DropdownPos | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const autoId = useId();
+  const triggerId = id ?? autoId;
 
   const selected = options.find((o) => o.value === value) ?? options[0];
   const selectedIndex = Math.max(
@@ -168,12 +170,20 @@ export default function StyledSelect({
       const inDropdown = dropdownRef.current?.contains(target);
       if (!inTrigger && !inDropdown) setOpen(false);
     };
+
+    // Closing unmounts the menu, so focus goes back to the trigger if it was inside
+    const dismiss = () => {
+      const hadFocus = dropdownRef.current?.contains(document.activeElement);
+      setOpen(false);
+      if (hadFocus) triggerRef.current?.focus({ preventScroll: true }); // preventScroll so the page doesn't jump if the trigger is offscreen
+    };
+
     // The menu is fixed, so it would stay behind if the page scrolled.
     const handleScroll = (e: Event) => {
       if (dropdownRef.current?.contains(e.target as Node)) return;
-      setOpen(false);
+      dismiss();
     };
-    const handleResize = () => setOpen(false);
+    const handleResize = dismiss;
     document.addEventListener("mousedown", handleDown);
     window.addEventListener("scroll", handleScroll, true);
     window.addEventListener("resize", handleResize);
@@ -243,7 +253,7 @@ export default function StyledSelect({
             data-slot="select-popup"
             ref={dropdownRef}
             role="menu"
-            aria-labelledby={id}
+            aria-labelledby={triggerId}
             onKeyDown={onMenuKeyDown}
             style={{
               position: "fixed",
@@ -311,7 +321,7 @@ export default function StyledSelect({
       <button
         data-slot="select-trigger"
         data-variant={variant}
-        id={id}
+        id={triggerId}
         ref={triggerRef}
         type="button"
         onClick={() => (open ? close(false) : openDropdown())}
