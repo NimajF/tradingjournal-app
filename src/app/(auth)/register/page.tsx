@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { signUp } from "@/app/actions/auth";
 import {
   validateEmail,
@@ -43,6 +43,13 @@ export default function RegisterPage() {
     return result?.error ?? null;
   }, null);
 
+  // onSubmit instead of action, so React doesn't clear the fields on an error
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    startTransition(() => submitAction(formData));
+  };
+
   return (
     <div className="grid w-full max-w-5xl items-center gap-16 lg:grid-cols-[24rem_minmax(0,1fr)]">
       <div className="auth-enter mx-auto w-full max-w-sm lg:mx-0">
@@ -51,7 +58,7 @@ export default function RegisterPage() {
           There&apos;s no broker to connect
         </p>
 
-        <form action={submitAction} className="mt-8 flex flex-col gap-5">
+        <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-5">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="email" className={LABEL}>
               Email address

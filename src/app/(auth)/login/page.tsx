@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, use, useActionState } from "react";
 import { signIn } from "@/app/actions/auth";
 import Link from "next/link";
 import PasswordInput from "@/app/(auth)/PasswordInput";
@@ -11,7 +11,13 @@ const LABEL = "text-[13px] font-medium text-foreground";
 const INPUT =
   "h-10 w-full rounded-md border px-3 text-sm text-foreground placeholder:text-subtle-fg";
 
-export default function LoginPage() {
+type Props = {
+  searchParams: Promise<{ notice?: string | string[] }>;
+};
+
+export default function LoginPage({ searchParams }: Props) {
+  // Only known codes show up, so a link can't put its own text on the page
+  const checkEmail = use(searchParams).notice === "check-email";
   const [error, submitAction, isPending] = useActionState<
     string | null,
     FormData
@@ -23,11 +29,25 @@ export default function LoginPage() {
     return res?.error || null;
   }, null);
 
+  // onSubmit instead of action, so React doesn't clear the fields on an error
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    startTransition(() => submitAction(formData));
+  };
+
   return (
     <div className="auth-enter w-full max-w-sm">
       <h1 className="text-[1.875rem] text-foreground">Log in to {APP_NAME}</h1>
-
-      <form action={submitAction} className="mt-8 flex flex-col gap-5">
+      {checkEmail && (
+        <p
+          role="status"
+          className="mt-4 rounded-md bg-accent-muted p-3 text-sm text-accent-muted-fg"
+        >
+          Check your email to confirm your account, then log in.
+        </p>
+      )}
+      <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="email" className={LABEL}>
             Email address

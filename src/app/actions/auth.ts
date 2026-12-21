@@ -50,8 +50,7 @@ export async function signUp(
   if (data.session) {
     redirect("/journals");
   }
-
-  redirect("/login?message=Check your email to confirm your account");
+  redirect("/login?notice=check-email");
 }
 
 export async function signIn(email: string, password: string) {
