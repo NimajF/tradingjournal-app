@@ -9,8 +9,15 @@ import {
   memo,
 } from "react";
 import StarterKit from "@tiptap/starter-kit";
-import { useEditor, EditorContent } from "@tiptap/react";
-import { BubbleMenu } from "@tiptap/react/menus";
+import {
+  useEditor,
+  useEditorState,
+  EditorContent,
+  isNodeSelection,
+  isTextSelection,
+  type Editor,
+} from "@tiptap/react";
+import { BubbleMenu, type BubbleMenuProps } from "@tiptap/react/menus";
 import Placeholder from "@tiptap/extension-placeholder";
 import { TextStyle } from "@tiptap/extension-text-style";
 import { Color } from "@tiptap/extension-color";
@@ -56,6 +63,310 @@ const HEADINGS = [
   { level: 3, Icon: Heading3, label: "Subheading" },
 ] as const; // const for making TS know that is exactly 2 | 3, not a number.
 
+const ALIGNMENTS = ["left", "center", "right"] as const;
+
+const showBubbleMenu: BubbleMenuProps["shouldShow"] = ({
+  editor,
+  element,
+  view,
+  state,
+  from,
+  to,
+}) => {
+  const { doc, selection } = state;
+  if (selection.empty || isNodeSelection(selection)) return false;
+  // Clicking an empty paragraph can leave a range with no text
+  if (isTextSelection(selection) && !doc.textBetween(from, to).length)
+    return false;
+  const focused = view.hasFocus() || element.contains(document.activeElement);
+  return focused && editor.isEditable;
+};
+
+function BubbleToolbar({ editor }: { editor: Editor }) {
+  const [isEditingLink, setIsEditingLink] = useState(false);
+  const [linkUrlDraft, setLinkUrlDraft] = useState("");
+
+  // Runs on every transaction, but only re-renders when one of these values changes.
+  const active = useEditorState({
+    editor,
+    selector: ({ editor }) => ({
+      heading:
+        HEADINGS.find(({ level }) => editor.isActive("heading", { level }))
+          ?.level ?? null,
+      bold: editor.isActive("bold"),
+      italic: editor.isActive("italic"),
+      underline: editor.isActive("underline"),
+      link: editor.isActive("link"),
+      align: ALIGNMENTS.find((a) => editor.isActive({ textAlign: a })) ?? null,
+      color:
+        PALETTE.find(({ color }) => editor.isActive("textStyle", { color }))
+          ?.color ?? null,
+      highlight:
+        HIGHLIGHT_PALETTE.find(({ color }) =>
+          editor.isActive("highlight", { color }),
+        )?.color ?? null,
+    }),
+  });
+  // The URL input belongs to the selected text, so it closes when that changes
+  useEffect(() => {
+    const close = () => setIsEditingLink(false);
+    editor.on("selectionUpdate", close);
+    return () => {
+      editor.off("selectionUpdate", close);
+    };
+  }, [editor]);
+
+  const confirmLink = () => {
+    const raw = linkUrlDraft.trim();
+    const url =
+      raw && !/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(raw) ? `https://${raw}` : raw;
+    const chain = editor.chain().focus().extendMarkRange("link");
+    if (url) chain.setLink({ href: url }).run();
+    else chain.unsetLink().run();
+    setIsEditingLink(false);
+  };
+
+  const removeLink = () => {
+    editor.chain().focus().extendMarkRange("link").unsetLink().run();
+    setIsEditingLink(false);
+  };
+
+  return (
+    <>
+      {isEditingLink ? (
+        <div className="flex items-center gap-1 px-1 py-0.5">
+          <input
+            autoFocus
+            type="text"
+            value={linkUrlDraft}
+            onChange={(e) => setLinkUrlDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                confirmLink();
+              } else if (e.key === "Escape") {
+                e.preventDefault();
+                setIsEditingLink(false);
+                editor.commands.focus();
+              }
+            }}
+            placeholder="https://…"
+            className="w-48 bg-transparent text-sm text-foreground placeholder:text-subtle-fg outline-none px-1"
+          />
+          {active.link && (
+            <button
+              onMouseDown={(e) => {
+                e.preventDefault();
+                removeLink();
+              }}
+              className="p-1 rounded text-subtle-fg hover:text-foreground transition-colors"
+              title="Remove link"
+            >
+              <Trash2 size={13} />
+            </button>
+          )}
+        </div>
+      ) : (
+        <>
+          {HEADINGS.map(({ level, Icon, label }) => {
+            const isActive = active.heading === level;
+            return (
+              <button
+                key={level}
+                type="button"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  editor.chain().focus().toggleHeading({ level }).run();
+                }}
+                className={`p-1 rounded transition-colors ${
+                  isActive
+                    ? "bg-surface-alt text-foreground"
+                    : "text-subtle-fg hover:text-foreground"
+                }`}
+                title={label}
+                aria-label={label}
+                aria-pressed={isActive}
+              >
+                <Icon size={14} />
+              </button>
+            );
+          })}
+          <div className="w-px h-4 bg-border mx-1.5" />
+          <button
+            onMouseDown={(e) => {
+              e.preventDefault();
+              editor.chain().focus().toggleBold().run();
+            }}
+            className={`p-1 rounded transition-colors ${
+              active.bold
+                ? "bg-surface-alt text-foreground"
+                : "text-subtle-fg hover:text-foreground"
+            }`}
+            title="Bold (Ctrl+B)"
+            aria-label="Bold"
+            aria-pressed={active.bold}
+          >
+            <Bold size={14} />
+          </button>
+          <button
+            onMouseDown={(e) => {
+              e.preventDefault();
+              editor.chain().focus().toggleItalic().run();
+            }}
+            className={`p-1 rounded transition-colors ${
+              active.italic
+                ? "bg-surface-alt text-foreground"
+                : "text-subtle-fg hover:text-foreground"
+            }`}
+            title="Italic (Ctrl+I)"
+            aria-label="Italic"
+            aria-pressed={active.italic}
+          >
+            <Italic size={14} />
+          </button>
+          <button
+            onMouseDown={(e) => {
+              e.preventDefault();
+              editor.chain().focus().toggleUnderline().run();
+            }}
+            className={`p-1 rounded transition-colors ${
+              active.underline
+                ? "bg-surface-alt text-foreground"
+                : "text-subtle-fg hover:text-foreground"
+            }`}
+            title="Underline (Ctrl+U)"
+            aria-label="Underline"
+            aria-pressed={active.underline}
+          >
+            <UnderlineIcon size={14} />
+          </button>
+          <button
+            onMouseDown={(e) => {
+              e.preventDefault();
+              const currentUrl = editor.getAttributes("link").href as
+                | string
+                | undefined;
+              setLinkUrlDraft(currentUrl ?? "");
+              setIsEditingLink(true);
+            }}
+            className={`p-1 rounded transition-colors ${
+              active.link
+                ? "bg-surface-alt text-foreground"
+                : "text-subtle-fg hover:text-foreground"
+            }`}
+            title="Link"
+            aria-label="Link"
+            aria-pressed={active.link}
+          >
+            <Link2 size={14} />
+          </button>
+          <div className="w-px h-4 bg-border mx-1.5" />
+          <button
+            onMouseDown={(e) => {
+              e.preventDefault();
+              editor.chain().focus().setTextAlign("left").run();
+            }}
+            className={`p-1 rounded transition-colors ${
+              active.align === "left"
+                ? "bg-surface-alt text-foreground"
+                : "text-subtle-fg hover:text-foreground"
+            }`}
+            title="Align left"
+            aria-label="Align left"
+            aria-pressed={active.align === "left"}
+          >
+            <AlignLeft size={12} />
+          </button>
+          <button
+            onMouseDown={(e) => {
+              e.preventDefault();
+              editor.chain().focus().setTextAlign("center").run();
+            }}
+            className={`p-1 rounded transition-colors ${
+              active.align === "center"
+                ? "bg-surface-alt text-foreground"
+                : "text-subtle-fg hover:text-foreground"
+            }`}
+            title="Align center"
+            aria-label="Align center"
+            aria-pressed={active.align === "center"}
+          >
+            <AlignCenter size={12} />
+          </button>
+          <button
+            onMouseDown={(e) => {
+              e.preventDefault();
+              editor.chain().focus().setTextAlign("right").run();
+            }}
+            className={`p-1 rounded transition-colors ${
+              active.align === "right"
+                ? "bg-surface-alt text-foreground"
+                : "text-subtle-fg hover:text-foreground"
+            }`}
+            title="Align right"
+            aria-label="Align right"
+            aria-pressed={active.align === "right"}
+          >
+            <AlignRight size={12} />
+          </button>
+          <div className="w-px h-4 bg-border mx-0.5" />
+          <div className="flex items-center gap-1.5 px-1">
+            <Baseline size={13} className="text-subtle-fg shrink-0" />
+            {PALETTE.map(({ color, label }) => (
+              <button
+                key={color}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  if (active.color === color) {
+                    editor.chain().focus().unsetColor().run();
+                  } else {
+                    editor.chain().focus().setColor(color).run();
+                  }
+                }}
+                className={`w-3.5 h-3.5 rounded-full border border-border/50 hover:border-foreground/60 transition-colors ${
+                  active.color === color
+                    ? "ring-2 ring-foreground/50 ring-offset-1 ring-offset-surface"
+                    : ""
+                }`}
+                style={{ backgroundColor: color }}
+                title={`${label} text`}
+                aria-label={`${label} text color`}
+                aria-pressed={active.color === color}
+              />
+            ))}
+          </div>
+          <div className="w-px h-4 bg-border mx-0.5" />
+          <div className="flex items-center gap-1.5 px-1">
+            <Highlighter size={13} className="text-subtle-fg shrink-0" />
+            {HIGHLIGHT_PALETTE.map(({ color, label }) => (
+              <button
+                key={color}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  if (active.highlight === color) {
+                    editor.chain().focus().unsetHighlight().run();
+                  } else {
+                    editor.chain().focus().toggleHighlight({ color }).run();
+                  }
+                }}
+                className={`w-3.5 h-3.5 rounded-full border border-border/50 hover:border-foreground/60 transition-colors ${
+                  active.highlight === color
+                    ? "ring-2 ring-foreground/50 ring-offset-1 ring-offset-surface"
+                    : ""
+                }`}
+                style={{ backgroundColor: color }}
+                title={label}
+                aria-label={`${label} highlight`}
+                aria-pressed={active.highlight === color}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
 type RichTextEditorProps = {
   content: string;
   onChange: (html: string) => void;
@@ -92,9 +403,6 @@ export default memo(
     const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined); // Ref to store the debounce timeout ID
     const fileInputRef = useRef<HTMLInputElement>(null); // Ref to the hidden file input for image uploads
 
-    const [isEditingLink, setIsEditingLink] = useState(false); // Track if the user is currently editing a link
-    const [linkUrlDraft, setLinkUrlDraft] = useState(""); // Draft URL for the link being edited
-
     // Same for onChange, which is used in the debounced onUpdate callback.
     const onChangeRef = useRef(onChange);
     useEffect(() => {
@@ -126,8 +434,6 @@ export default memo(
         }),
       ],
       content,
-      // The URL input belongs to the selected text, so it closes when that changes.
-      onSelectionUpdate: () => setIsEditingLink(false),
       onUpdate({ editor }) {
         clearTimeout(debounceRef.current);
         debounceRef.current = setTimeout(() => {
@@ -230,262 +536,16 @@ export default memo(
       e.target.value = ""; // Reset input so the same file can be selected again
     };
 
-    const confirmLink = () => {
-      const raw = linkUrlDraft.trim();
-      const url =
-        raw && !/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(raw)
-          ? `https://${raw}`
-          : raw;
-      const chain = editor.chain().focus().extendMarkRange("link");
-      if (url) chain.setLink({ href: url }).run();
-      else chain.unsetLink().run();
-      setIsEditingLink(false);
-    };
-
-    const removeLink = () => {
-      editor.chain().focus().extendMarkRange("link").unsetLink().run();
-      setIsEditingLink(false);
-    };
-
     return (
       <div className="flex flex-1 flex-col">
         <BubbleMenu
           editor={editor}
           updateDelay={0}
+          shouldShow={showBubbleMenu}
           options={{ placement: "top", offset: 8 }}
           className="panel flex items-center gap-0.5 bg-surface border border-border rounded-xl px-1.5 py-1 elevated-lg"
         >
-          {isEditingLink ? (
-            <div className="flex items-center gap-1 px-1 py-0.5">
-              <input
-                autoFocus
-                type="text"
-                value={linkUrlDraft}
-                onChange={(e) => setLinkUrlDraft(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    confirmLink();
-                  } else if (e.key === "Escape") {
-                    e.preventDefault();
-                    setIsEditingLink(false);
-                    editor.commands.focus();
-                  }
-                }}
-                placeholder="https://…"
-                className="w-48 bg-transparent text-sm text-foreground placeholder:text-subtle-fg outline-none px-1"
-              />
-              {editor.isActive("link") && (
-                <button
-                  onMouseDown={(e) => {
-                    e.preventDefault();
-                    removeLink();
-                  }}
-                  className="p-1 rounded text-subtle-fg hover:text-foreground transition-colors"
-                  title="Remove link"
-                >
-                  <Trash2 size={13} />
-                </button>
-              )}
-            </div>
-          ) : (
-            <>
-              {" "}
-              {HEADINGS.map(({ level, Icon, label }) => {
-                const active = editor.isActive("heading", { level });
-                return (
-                  <button
-                    key={level}
-                    type="button"
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      editor.chain().focus().toggleHeading({ level }).run();
-                    }}
-                    className={`p-1 rounded transition-colors ${
-                      active
-                        ? "bg-surface-alt text-foreground"
-                        : "text-subtle-fg hover:text-foreground"
-                    }`}
-                    title={label}
-                    aria-label={label}
-                    aria-pressed={active}
-                  >
-                    <Icon size={14} />
-                  </button>
-                );
-              })}
-              <div className="w-px h-4 bg-border mx-1.5" />
-              <button
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  editor.chain().focus().toggleBold().run();
-                }}
-                className={`p-1 rounded transition-colors ${
-                  editor.isActive("bold")
-                    ? "bg-surface-alt text-foreground"
-                    : "text-subtle-fg hover:text-foreground"
-                }`}
-                title="Bold (Ctrl+B)"
-                aria-label="Bold"
-                aria-pressed={editor.isActive("bold")}
-              >
-                <Bold size={14} />
-              </button>
-              <button
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  editor.chain().focus().toggleItalic().run();
-                }}
-                className={`p-1 rounded transition-colors ${
-                  editor.isActive("italic")
-                    ? "bg-surface-alt text-foreground"
-                    : "text-subtle-fg hover:text-foreground"
-                }`}
-                title="Italic (Ctrl+I)"
-                aria-label="Italic"
-                aria-pressed={editor.isActive("italic")}
-              >
-                <Italic size={14} />
-              </button>
-              <button
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  editor.chain().focus().toggleUnderline().run();
-                }}
-                className={`p-1 rounded transition-colors ${
-                  editor.isActive("underline")
-                    ? "bg-surface-alt text-foreground"
-                    : "text-subtle-fg hover:text-foreground"
-                }`}
-                title="Underline (Ctrl+U)"
-                aria-label="Underline"
-                aria-pressed={editor.isActive("underline")}
-              >
-                <UnderlineIcon size={14} />
-              </button>
-              <button
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  const currentUrl = editor.getAttributes("link").href as
-                    | string
-                    | undefined;
-                  setLinkUrlDraft(currentUrl ?? "");
-                  setIsEditingLink(true);
-                }}
-                className={`p-1 rounded transition-colors ${
-                  editor.isActive("link")
-                    ? "bg-surface-alt text-foreground"
-                    : "text-subtle-fg hover:text-foreground"
-                }`}
-                title="Link"
-                aria-label="Link"
-                aria-pressed={editor.isActive("link")}
-              >
-                <Link2 size={14} />
-              </button>
-              <div className="w-px h-4 bg-border mx-1.5" />
-              <button
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  editor.chain().focus().setTextAlign("left").run();
-                }}
-                className={`p-1 rounded transition-colors ${
-                  editor.isActive({ textAlign: "left" })
-                    ? "bg-surface-alt text-foreground"
-                    : "text-subtle-fg hover:text-foreground"
-                }`}
-                title="Align left"
-                aria-label="Align left"
-                aria-pressed={editor.isActive({ textAlign: "left" })}
-              >
-                <AlignLeft size={12} />
-              </button>
-              <button
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  editor.chain().focus().setTextAlign("center").run();
-                }}
-                className={`p-1 rounded transition-colors ${
-                  editor.isActive({ textAlign: "center" })
-                    ? "bg-surface-alt text-foreground"
-                    : "text-subtle-fg hover:text-foreground"
-                }`}
-                title="Align center"
-                aria-label="Align center"
-                aria-pressed={editor.isActive({ textAlign: "center" })}
-              >
-                <AlignCenter size={12} />
-              </button>
-              <button
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  editor.chain().focus().setTextAlign("right").run();
-                }}
-                className={`p-1 rounded transition-colors ${
-                  editor.isActive({ textAlign: "right" })
-                    ? "bg-surface-alt text-foreground"
-                    : "text-subtle-fg hover:text-foreground"
-                }`}
-                title="Align right"
-                aria-label="Align right"
-                aria-pressed={editor.isActive({ textAlign: "right" })}
-              >
-                <AlignRight size={12} />
-              </button>
-              <div className="w-px h-4 bg-border mx-0.5" />
-              <div className="flex items-center gap-1.5 px-1">
-                <Baseline size={13} className="text-subtle-fg shrink-0" />
-                {PALETTE.map(({ color, label }) => (
-                  <button
-                    key={color}
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      if (editor.isActive("textStyle", { color })) {
-                        editor.chain().focus().unsetColor().run();
-                      } else {
-                        editor.chain().focus().setColor(color).run();
-                      }
-                    }}
-                    className={`w-3.5 h-3.5 rounded-full border border-border/50 hover:border-foreground/60 transition-colors ${
-                      editor.isActive("textStyle", { color })
-                        ? "ring-2 ring-foreground/50 ring-offset-1 ring-offset-surface"
-                        : ""
-                    }`}
-                    style={{ backgroundColor: color }}
-                    title={`${label} text`}
-                    aria-label={`${label} text color`}
-                    aria-pressed={editor.isActive("textStyle", { color })}
-                  />
-                ))}
-              </div>
-              <div className="w-px h-4 bg-border mx-0.5" />
-              <div className="flex items-center gap-1.5 px-1">
-                <Highlighter size={13} className="text-subtle-fg shrink-0" />
-                {HIGHLIGHT_PALETTE.map(({ color, label }) => (
-                  <button
-                    key={color}
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      if (editor.isActive("highlight", { color })) {
-                        editor.chain().focus().unsetHighlight().run();
-                      } else {
-                        editor.chain().focus().toggleHighlight({ color }).run();
-                      }
-                    }}
-                    className={`w-3.5 h-3.5 rounded-full border border-border/50 hover:border-foreground/60 transition-colors ${
-                      editor.isActive("highlight", { color })
-                        ? "ring-2 ring-foreground/50 ring-offset-1 ring-offset-surface"
-                        : ""
-                    }`}
-                    style={{ backgroundColor: color }}
-                    title={label}
-                    aria-label={`${label} highlight`}
-                    aria-pressed={editor.isActive("highlight", { color })}
-                  />
-                ))}
-              </div>
-            </>
-          )}
+          <BubbleToolbar editor={editor} />
         </BubbleMenu>
         <EditorContent editor={editor} className="flex flex-1 flex-col" />
         {imageButton && (
