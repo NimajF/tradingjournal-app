@@ -40,6 +40,7 @@ export default function NewsletterDetailClient({
     content,
     setContent,
     registerPendingImage,
+    adoptEditorContent,
     isFavorite,
     toggleFavorite,
     handleSaveNewsletter,
@@ -230,6 +231,7 @@ export default function NewsletterDetailClient({
                   ref={richTextEditorRef} // ref for parent component to access editor methods
                   content={content}
                   onChange={setContent}
+                  onNormalizedContent={adoptEditorContent}
                   onInsertImage={registerPendingImage}
                   placeholder="Write your newsletter…"
                 />

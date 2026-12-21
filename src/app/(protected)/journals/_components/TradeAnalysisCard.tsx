@@ -13,6 +13,7 @@ type TradeAnalysisCardProps = {
   editorRef: RefObject<RichTextEditorHandle | null>;
   content: string;
   onChange: (html: string) => void;
+  onNormalizedContent?: (html: string) => void;
   onInsertImage: (file: File) => string;
   // card is the boxed version for the modal. plain sits right on the page,
   // with the tools next to the heading.
@@ -56,6 +57,7 @@ export default function TradeAnalysisCard({
   editorRef,
   content,
   onChange,
+  onNormalizedContent,
   onInsertImage,
   variant = "card",
   heading = true,
@@ -70,6 +72,7 @@ export default function TradeAnalysisCard({
       ref={editorRef}
       content={content}
       onChange={onChange}
+      onNormalizedContent={onNormalizedContent}
       onInsertImage={onInsertImage}
       placeholder={PLACEHOLDER}
       imageButton={false}

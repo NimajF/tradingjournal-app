@@ -45,6 +45,11 @@ export function useNewsletterEditor(initial: Newsletter) {
     return url;
   }, []);
 
+  const adoptEditorContent = useCallback((html: NoteContent) => {
+    setContent(html);
+    setSavedSnapshot((prev) => ({ ...prev, content: html }));
+  }, []);
+
   async function handleSaveNewsletter(editor?: RichTextEditorHandle | null) {
     setStatus("saving");
     try {
@@ -132,6 +137,7 @@ export function useNewsletterEditor(initial: Newsletter) {
     content,
     setContent,
     registerPendingImage,
+    adoptEditorContent,
     isFavorite,
     toggleFavorite,
     status,

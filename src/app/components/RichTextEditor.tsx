@@ -66,6 +66,9 @@ type RichTextEditorProps = {
   placeholder?: string;
   // Set to false when the parent has its own image button (uses pickImage).
   imageButton?: boolean;
+  // The editor's own HTML for the content it was given, when it's written
+  // differently (the server sanitizer formats styles its own way).
+  onNormalizedContent?: (html: string) => void;
 };
 
 export type RichTextEditorHandle = {
@@ -77,7 +80,14 @@ export type RichTextEditorHandle = {
 
 export default memo(
   forwardRef<RichTextEditorHandle, RichTextEditorProps>(function RichTextEditor(
-    { content, onChange, onInsertImage, placeholder, imageButton = true },
+    {
+      content,
+      onChange,
+      onInsertImage,
+      placeholder,
+      imageButton = true,
+      onNormalizedContent,
+    },
     ref: React.Ref<RichTextEditorHandle>,
   ) {
     const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined); // Ref to store the debounce timeout ID
@@ -91,6 +101,13 @@ export default memo(
     useEffect(() => {
       onChangeRef.current = onChange;
     }, [onChange]); // Update the ref whenever the prop changes
+
+    const onNormalizedContentRef = useRef(onNormalizedContent);
+    useEffect(() => {
+      onNormalizedContentRef.current = onNormalizedContent;
+    }, [onNormalizedContent]); // Update the ref whenever the prop changes
+
+    const loadedContentRef = useRef(content); // ref to track the last loaded content, used to detect changes in the content prop
 
     // A deleted local image doesn't need its blob URL anymore
     const handleDeleteImage = useCallback((attrs: NoteImageAttrs) => {
@@ -195,7 +212,15 @@ export default memo(
       if (!editor) return;
       // Impogtante. setContent uses flushSync for node views, React forbids that inside an effect
       queueMicrotask(() => {
-        if (editor.isDestroyed || getInertHTML(editor) === content) return;
+        if (editor.isDestroyed) return;
+        const html = getInertHTML(editor);
+        if (html === content) return;
+        // Same note, only written another way. Nothing to load, the parent takes the editor's version
+        if (content === loadedContentRef.current) {
+          onNormalizedContentRef.current?.(html);
+          return;
+        }
+        loadedContentRef.current = content;
         editor.commands.setContent(content, { emitUpdate: false });
       });
     }, [content, editor]);

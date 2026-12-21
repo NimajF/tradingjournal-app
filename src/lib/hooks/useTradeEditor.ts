@@ -45,6 +45,14 @@ export function useTradeEditor(initialTrade: Trade) {
     return blobUrl;
   }, []); // Stable callback to register a pending image, returns the blob URL to insert into the doc immediately
 
+  // The editor writes the loaded notes its own way. Its version becomes the
+  // current and the saved one, so isDirty compares the same spelling.
+  // Stable, so the memoized editor doesn't re-render with every parent render.
+  const adoptEditorNotes = useCallback((html: NoteContent) => {
+    setNotes(html);
+    setSavedSnapshot((prev) => ({ ...prev, notes: html }));
+  }, []);
+
   async function handleSaveTrade(editor?: RichTextEditorHandle | null) {
     if (!tradeFormData.date) {
       toast.error("Pick a date for the trade.");
@@ -132,6 +140,7 @@ export function useTradeEditor(initialTrade: Trade) {
     notes,
     setNotes,
     registerPendingImage,
+    adoptEditorNotes,
     handleSaveTrade,
     status,
     isDirty,

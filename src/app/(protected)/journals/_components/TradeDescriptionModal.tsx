@@ -47,6 +47,7 @@ export default function TradeDescriptionModal({
     notes,
     setNotes,
     registerPendingImage,
+    adoptEditorNotes,
     handleSaveTrade,
     status,
     isDirty,
@@ -248,6 +249,7 @@ export default function TradeDescriptionModal({
           editorRef={richTextEditorRef}
           content={notes}
           onChange={setNotes}
+          onNormalizedContent={adoptEditorNotes}
           onInsertImage={registerPendingImage}
           className="bg-surface-overlay dark:bg-view min-h-[60dvh] flex-1 self-stretch rounded-xl elevated-xl md:min-h-0"
           bodyClassName="md:min-h-0 md:overflow-y-auto"

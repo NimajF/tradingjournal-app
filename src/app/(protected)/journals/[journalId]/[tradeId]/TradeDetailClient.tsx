@@ -72,6 +72,7 @@ export default function TradeDetailClient({
     notes,
     setNotes,
     registerPendingImage,
+    adoptEditorNotes,
     handleSaveTrade,
     status,
     isDirty,
@@ -344,6 +345,7 @@ export default function TradeDetailClient({
               editorRef={richTextEditorRef}
               content={notes}
               onChange={setNotes}
+              onNormalizedContent={adoptEditorNotes}
               onInsertImage={registerPendingImage}
               className="flex-1"
               bodyClassName="min-h-48"
