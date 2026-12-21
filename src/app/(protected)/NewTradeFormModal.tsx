@@ -6,6 +6,7 @@ import { registerTrade } from "../actions/trade";
 import { DIRECTION_OPTIONS } from "../components/StyledSelect";
 import { toDateKey } from "@/lib/utils/date";
 import TradeResultBadge from "../components/TradeResultBadge";
+import { ACTION_FAILED_MESSAGE } from "@/lib/constants/app";
 import { ArrowDown, ArrowUp, X } from "lucide-react";
 
 type Props = {
@@ -53,25 +54,30 @@ export default function NewTradeFormModal({
     e.preventDefault();
     setError(null);
     setIsSaving(true);
-    const response = await registerTrade({
-      date,
-      title: title.trim() || null,
-      symbol,
-      direction,
-      profit: Number(profit),
-      entry_price: entryPrice === "" ? null : Number(entryPrice),
-      exit_price: exitPrice === "" ? null : Number(exitPrice),
-      quantity: quantity === "" ? null : Number(quantity),
-      currency: "USD",
-      trade_type: "clear",
-      journal_id: journalId,
-    });
-    setIsSaving(false);
-    if (response.error) {
-      setError(response.error);
-      return;
+    try {
+      const response = await registerTrade({
+        date,
+        title: title.trim() || null,
+        symbol,
+        direction,
+        profit: Number(profit),
+        entry_price: entryPrice === "" ? null : Number(entryPrice),
+        exit_price: exitPrice === "" ? null : Number(exitPrice),
+        quantity: quantity === "" ? null : Number(quantity),
+        currency: "USD",
+        trade_type: "clear",
+        journal_id: journalId,
+      });
+      if (response.error) {
+        setError(response.error);
+        return;
+      }
+      onClose();
+    } catch {
+      setError(ACTION_FAILED_MESSAGE);
+    } finally {
+      setIsSaving(false);
     }
-    onClose();
   };
 
   const fieldCls =

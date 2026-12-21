@@ -16,3 +16,7 @@ export const SHELL_STYLE = "flush" as ShellStyle;
 // chrome. Lives in src/app/ui-compact.css
 export type UiStyle = "classic" | "compact";
 export const UI_STYLE = "compact" as UiStyle;
+
+// When a server action throws instead of returning { error }, usually no connection.
+export const ACTION_FAILED_MESSAGE =
+  "Something went wrong. Check your connection and try again.";

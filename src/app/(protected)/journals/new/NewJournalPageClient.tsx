@@ -4,8 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSetBreadcrumbs } from "@/lib/nav/nav-context";
 import Link from "next/link";
-import { ArrowLeft, Loader2 } from "lucide-react";
 import { createJournal } from "@/app/actions/journal";
+import { ACTION_FAILED_MESSAGE } from "@/lib/constants/app";
+import { ArrowLeft, Loader2 } from "lucide-react";
 
 const currentMonth = new Date().toLocaleString("en-US", { month: "long" });
 
@@ -36,7 +37,7 @@ export default function NewJournalPageClient() {
         router.push(`/journals/${res.data.id}`);
       }
     } catch {
-      setError("Something went wrong. Check your connection and try again.");
+      setError(ACTION_FAILED_MESSAGE);
       setIsLoading(false);
     }
   };

@@ -1,8 +1,9 @@
 "use client";
 
 import { useId, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, unstable_rethrow } from "next/navigation";
 import { updateJournal, deleteJournal } from "@/app/actions/journal";
+import { ACTION_FAILED_MESSAGE } from "@/lib/constants/app";
 import { X } from "lucide-react";
 import Modal from "@/app/components/Modal";
 
@@ -47,29 +48,42 @@ export default function EditJournalModal({
     if (!trimmedName || !isDirty) return;
     setIsSaving(true);
     setError(null);
-    const res = await updateJournal(journalId, {
-      name: trimmedName,
-      description: trimmedDescription || null, // empty box clears it
-    });
-    setIsSaving(false);
-    if (res.error) {
-      setError(res.error);
-      return;
+    try {
+      const res = await updateJournal(journalId, {
+        name: trimmedName,
+        description: trimmedDescription || null, // empty box clears it
+      });
+      if (res.error) {
+        setError(res.error);
+        return;
+      }
+      router.refresh(); // the page's server component re-reads name/desc.
+      onClose();
+    } catch {
+      setError(ACTION_FAILED_MESSAGE);
+    } finally {
+      setIsSaving(false);
     }
-    router.refresh(); // the page's server component re-reads name/desc.
-    onClose();
   };
 
   const onDelete = async () => {
     setIsDeleting(true);
     setError(null);
-    const res = await deleteJournal(journalId);
-    // On success the action redirects, so we only get here on failure.
-    if (res?.error) {
+    try {
+      const res = await deleteJournal(journalId);
+      // On success the action redirects, so we only get here on failure.
+      if (res?.error) {
+        setIsDeleting(false);
+        setError(res.error);
+      }
+    } catch (err) {
+      // A successful delete lands here too, as the redirect. Next has to keep it
+      unstable_rethrow(err);
       setIsDeleting(false);
-      setError(res.error);
+      setError(ACTION_FAILED_MESSAGE);
     }
   };
+
   if (isConfirmingDelete) {
     return (
       <Modal onClose={onClose} titleId={`${uid}-title`}>
