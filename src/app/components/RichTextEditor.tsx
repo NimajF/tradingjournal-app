@@ -16,6 +16,8 @@ import {
   isNodeSelection,
   isTextSelection,
   type Editor,
+  type EditorOptions,
+  type TiptapEditorHTMLElement,
 } from "@tiptap/react";
 import { BubbleMenu, type BubbleMenuProps } from "@tiptap/react/menus";
 import Placeholder from "@tiptap/extension-placeholder";
@@ -64,6 +66,8 @@ const HEADINGS = [
 ] as const; // const for making TS know that is exactly 2 | 3, not a number.
 
 const ALIGNMENTS = ["left", "center", "right"] as const;
+
+const BUBBLE_MENU_OPTIONS = { placement: "top", offset: 8 } as const;
 
 const showBubbleMenu: BubbleMenuProps["shouldShow"] = ({
   editor,
@@ -416,24 +420,59 @@ export default memo(
 
     const loadedContentRef = useRef(content); // ref to track the last loaded content, used to detect changes in the content prop
 
+    const onInsertImageRef = useRef(onInsertImage);
+    useEffect(() => {
+      onInsertImageRef.current = onInsertImage;
+    }, [onInsertImage]);
+
+    // Tiptap reads these only when it creates the editor. Keeping the same
+    // objects across renders stops it from calling setOptions on every render
+    const [initialContent] = useState(content);
+    // The ref is read when the slash item is picked, not during render
+    // eslint-disable-next-line react-hooks/refs
+    const [extensions] = useState(() => [
+      StarterKit.configure({
+        link: { openOnClick: false },
+        underline: {},
+      }),
+      TextStyle,
+      Color,
+      TextAlign.configure({ types: ["paragraph", "heading"] }),
+      Highlight.configure({ multicolor: true }),
+      NoteImage,
+      Placeholder.configure({ placeholder: placeholder ?? "" }),
+      SlashCommand.configure({
+        onPickImage: () => fileInputRef.current?.click(),
+      }),
+    ]);
+    const [editorProps] = useState<EditorOptions["editorProps"]>(() => ({
+      attributes: {
+        class:
+          // flex-1 so clicking anywhere in a tall card focuses the editor,
+          // not only the first line.
+          "flex-1 outline-none text-foreground text-sm leading-relaxed min-h-5",
+      },
+      handlePaste(view, event) {
+        const imageItem = Array.from(event.clipboardData?.items ?? []).find(
+          (item) => item.type.startsWith("image/"),
+        );
+        if (!imageItem) return false;
+        event.preventDefault();
+        const file = imageItem.getAsFile();
+        // Tiptap leaves the editor on its root element.
+        const editor = (view.dom as TiptapEditorHTMLElement).editor;
+        if (file && editor) {
+          const url = onInsertImageRef.current(file);
+          editor.chain().focus().setImage({ src: url }).run();
+        }
+        return true;
+      },
+    }));
+
     const editor = useEditor({
       immediatelyRender: false,
-      extensions: [
-        StarterKit.configure({
-          link: { openOnClick: false },
-          underline: {},
-        }),
-        TextStyle,
-        Color,
-        TextAlign.configure({ types: ["paragraph", "heading"] }),
-        Highlight.configure({ multicolor: true }),
-        NoteImage,
-        Placeholder.configure({ placeholder: placeholder ?? "" }),
-        SlashCommand.configure({
-          onPickImage: () => fileInputRef.current?.click(),
-        }),
-      ],
-      content,
+      extensions,
+      content: initialContent,
       onUpdate({ editor }) {
         clearTimeout(debounceRef.current);
         debounceRef.current = setTimeout(() => {
@@ -442,29 +481,7 @@ export default memo(
           onChangeRef.current(getInertHTML(editor));
         }, 300);
       },
-      editorProps: {
-        attributes: {
-          class:
-            // flex-1 so clicking anywhere in a tall card focuses the editor,
-            // not only the first line.
-            "flex-1 outline-none text-foreground text-sm leading-relaxed min-h-5",
-        },
-        handlePaste(_, event) {
-          const imageItem = Array.from(event.clipboardData?.items ?? []).find(
-            (item) => item.type.startsWith("image/"),
-          );
-          if (imageItem) {
-            event.preventDefault();
-            const file = imageItem.getAsFile();
-            if (file) {
-              const url = onInsertImage(file);
-              editor?.chain().focus().setImage({ src: url }).run();
-            }
-            return true;
-          }
-          return false;
-        },
-      },
+      editorProps,
     });
 
     // Flush a pending edit so the last 300 ms of typing isn't lost on unmount.
@@ -542,7 +559,7 @@ export default memo(
           editor={editor}
           updateDelay={0}
           shouldShow={showBubbleMenu}
-          options={{ placement: "top", offset: 8 }}
+          options={BUBBLE_MENU_OPTIONS}
           className="panel flex items-center gap-0.5 bg-surface border border-border rounded-xl px-1.5 py-1 elevated-lg"
         >
           <BubbleToolbar editor={editor} />
