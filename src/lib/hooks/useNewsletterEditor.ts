@@ -1,9 +1,11 @@
 import { useState, useRef, useCallback } from "react";
 import { Newsletter } from "@/lib/types/newsletter";
 import { NoteContent } from "@/lib/types/note";
+import type { RichTextEditorHandle } from "@/app/components/RichTextEditor";
 import {
   resolveNoteImageUploads,
   isEmptyNoteContent,
+  type UploadedImage,
 } from "@/lib/utils/noteContent";
 import {
   updateNewsletter,
@@ -34,6 +36,8 @@ export function useNewsletterEditor(initial: Newsletter) {
   useUnsavedChangesWarning(isDirty); // Warn the user if they try to leave with unsaved changes
 
   const pendingImagesRef = useRef(new Map<string, File>());
+  // Blobs already uploaded, kept for the whole session because Ctrl+Z can bring one back
+  const uploadedImagesRef = useRef(new Map<string, UploadedImage>());
 
   const registerPendingImage = useCallback((file: File): string => {
     const url = URL.createObjectURL(file);
@@ -41,19 +45,32 @@ export function useNewsletterEditor(initial: Newsletter) {
     return url;
   }, []);
 
-  async function handleSaveNewsletter(latestContent?: NoteContent) {
+  async function handleSaveNewsletter(editor?: RichTextEditorHandle | null) {
     setStatus("saving");
     try {
-      const contentToSave = latestContent ?? content; // Use the latest content from the editor if provided, otherwise use current state
-      // Upload any pending image blocks first
-      const { resolved, failedUploadsCount } = await resolveNoteImageUploads(
-        contentToSave,
-        pendingImagesRef.current,
-        (file) => uploadNewsletterImage(initial.id, file),
-      );
+      const contentToSave = editor?.getLatestHTML() ?? content;
+      const { resolved, newUploads, failedUploadsCount } =
+        await resolveNoteImageUploads(
+          contentToSave,
+          pendingImagesRef.current,
+          uploadedImagesRef.current,
+          (file) => uploadNewsletterImage(initial.id, file),
+        );
 
-      // Persist whatever succeeded so a retry doesn't re-upload it, then stop before touching the newsletter if any image failed.
-      setContent(resolved);
+      // What got uploaded moves from one map to the other
+      for (const [blob, image] of newUploads) {
+        uploadedImagesRef.current.set(blob, image);
+        pendingImagesRef.current.delete(blob);
+      }
+
+      // Swaps the blobs in place, so text typed during the upload stays.
+      // Without an editor there's nothing typed to keep, the resolved HTML is enough.
+      if (editor) {
+        editor.applyUploadedImages(uploadedImagesRef.current);
+        setContent(editor.getLatestHTML());
+      } else {
+        setContent(resolved);
+      }
 
       if (failedUploadsCount > 0) {
         toast.error(
@@ -62,7 +79,6 @@ export function useNewsletterEditor(initial: Newsletter) {
         setStatus("error");
         return;
       }
-      pendingImagesRef.current.clear();
 
       // An empty title falls back to the last saved one.
       const titleToSave = title.trim() || savedSnapshot.title;

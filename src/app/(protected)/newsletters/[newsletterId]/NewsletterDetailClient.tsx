@@ -145,11 +145,7 @@ export default function NewsletterDetailClient({
                 quiet
                 status={status}
                 isDirty={isDirty}
-                onSave={() =>
-                  handleSaveNewsletter(
-                    richTextEditorRef.current?.getLatestHTML(),
-                  )
-                }
+                onSave={() => handleSaveNewsletter(richTextEditorRef.current)}
               />
             )}
             <button

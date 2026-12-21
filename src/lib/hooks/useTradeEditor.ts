@@ -4,7 +4,9 @@ import { NoteContent } from "../types/note";
 import {
   isEmptyNoteContent,
   resolveNoteImageUploads,
+  type UploadedImage,
 } from "@/lib/utils/noteContent";
+import type { RichTextEditorHandle } from "@/app/components/RichTextEditor";
 import { updateTrade } from "@/app/actions/trade";
 import { uploadTradeImage } from "@/app/actions/trade-note-images";
 import { normalizeCurrency } from "@/lib/utils/trade";
@@ -34,13 +36,16 @@ export function useTradeEditor(initialTrade: Trade) {
   // happens on Save, in handleSaveTrade below.
   const pendingImagesRef = useRef(new Map<string, File>());
 
+  // Blobs already uploaded, kept for the whole session because Ctrl+Z can bring one back
+  const uploadedImagesRef = useRef(new Map<string, UploadedImage>());
+
   const registerPendingImage = useCallback((file: File) => {
     const blobUrl = URL.createObjectURL(file);
     pendingImagesRef.current.set(blobUrl, file);
     return blobUrl;
   }, []); // Stable callback to register a pending image, returns the blob URL to insert into the doc immediately
 
-  async function handleSaveTrade(latestNotes?: NoteContent) {
+  async function handleSaveTrade(editor?: RichTextEditorHandle | null) {
     if (!tradeFormData.date) {
       toast.error("Pick a date for the trade.");
       return;
@@ -57,16 +62,29 @@ export function useTradeEditor(initialTrade: Trade) {
     };
     setStatus("saving");
     try {
-      const notesToSave = latestNotes ?? notes; // Use the latest notes from the editor if provided, otherwise use current state
-      // Upload any pending image blocks first
-      const { resolved, failedUploadsCount } = await resolveNoteImageUploads(
-        notesToSave,
-        pendingImagesRef.current,
-        (file) => uploadTradeImage(tradeFormData.id, file),
-      );
+      const notesToSave = editor?.getLatestHTML() ?? notes; // Get the latest notes from the editor if available, otherwise use current state
+      const { resolved, newUploads, failedUploadsCount } =
+        await resolveNoteImageUploads(
+          notesToSave,
+          pendingImagesRef.current,
+          uploadedImagesRef.current,
+          (file) => uploadTradeImage(tradeFormData.id, file),
+        );
 
-      // Persist whatever succeeded so a retry doesnt re-upload it, then stop before touching the trade if any image failed.
-      setNotes(resolved); // update notes state with resolved blocks, even if some failed to upload
+      // What got uploaded moves from one map to the other
+      for (const [blob, image] of newUploads) {
+        uploadedImagesRef.current.set(blob, image);
+        pendingImagesRef.current.delete(blob);
+      }
+
+      // Swaps the blobs in place, so text typed during the upload stays.
+      // Without an editor there's nothing typed to keep, the resolved HTML is enough.
+      if (editor) {
+        editor.applyUploadedImages(uploadedImagesRef.current);
+        setNotes(editor.getLatestHTML());
+      } else {
+        setNotes(resolved);
+      }
 
       if (failedUploadsCount > 0) {
         toast.error(
@@ -75,9 +93,7 @@ export function useTradeEditor(initialTrade: Trade) {
         setStatus("error");
         return;
       }
-      pendingImagesRef.current.clear(); // everything pending got uploaded
 
-      // remove empty text blocks before saving
       const saveResult = await updateTrade(tradeFormData.id, {
         title: trade.title,
         symbol: tradeFormData.symbol,

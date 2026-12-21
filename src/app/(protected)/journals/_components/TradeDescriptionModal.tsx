@@ -239,9 +239,7 @@ export default function TradeDescriptionModal({
               status={status}
               isDirty={isDirty}
               className="w-full"
-              onSave={() =>
-                handleSaveTrade(richTextEditorRef.current?.getLatestHTML())
-              }
+              onSave={() => handleSaveTrade(richTextEditorRef.current)}
             />
           </div>
         </aside>

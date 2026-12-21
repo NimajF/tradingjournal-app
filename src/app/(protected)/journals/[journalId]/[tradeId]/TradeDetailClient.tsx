@@ -135,9 +135,7 @@ export default function TradeDetailClient({
               quiet
               status={status}
               isDirty={isDirty}
-              onSave={() =>
-                handleSaveTrade(richTextEditorRef.current?.getLatestHTML())
-              }
+              onSave={() => handleSaveTrade(richTextEditorRef.current)}
               className="shrink-0"
             />
             <button

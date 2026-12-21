@@ -18,6 +18,7 @@ import { Color } from "@tiptap/extension-color";
 import TextAlign from "@tiptap/extension-text-align";
 import Highlight from "@tiptap/extension-highlight";
 import { NoteImage, type NoteImageAttrs } from "@/lib/tiptap/noteImage";
+import type { UploadedImage } from "@/lib/utils/noteContent";
 import { getInertHTML } from "@/lib/tiptap/inertHtml";
 import { SlashCommand } from "@/lib/tiptap/slashCommand";
 import {
@@ -71,6 +72,7 @@ export type RichTextEditorHandle = {
   getLatestHTML: () => string;
   focus: () => void;
   pickImage: () => void;
+  applyUploadedImages: (uploads: Map<string, UploadedImage>) => void; // Accepts a map of uploaded images and updates the editor content to replace any local blob URLs with their corresponding uploaded image URLs.
 }; // The imperative handle type for the RichTextEditor component, allowing parent components to access the latest HTML content of the editor.
 
 export default memo(
@@ -164,6 +166,26 @@ export default memo(
         getLatestHTML: () => (editor ? getInertHTML(editor) : content),
         focus: () => editor?.commands.focus("end"),
         pickImage: () => fileInputRef.current?.click(),
+        applyUploadedImages: (uploads) => {
+          if (!editor || editor.isDestroyed || uploads.size === 0) return;
+          const { tr } = editor.state;
+          // Walks the doc as it is now, so text typed during the upload stays.
+          editor.state.doc.descendants((node, pos) => {
+            if (node.type.name !== "image") return;
+            const uploaded = uploads.get(node.attrs.src);
+            if (!uploaded) return;
+            tr.setNodeMarkup(pos, undefined, {
+              ...node.attrs, // Keeps the rest, like the width set by dragging.
+              src: uploaded.src,
+              "data-public-id": uploaded.publicId,
+              "data-saved-id": uploaded.savedId,
+            });
+          });
+          if (!tr.docChanged) return;
+          // Not something the user did, so Ctrl+Z skips it
+          tr.setMeta("addToHistory", false);
+          editor.view.dispatch(tr);
+        },
       }),
       [editor, content],
     );
