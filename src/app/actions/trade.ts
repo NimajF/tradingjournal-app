@@ -4,6 +4,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth/session";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { after } from "next/server";
 import {
   RegisterTradeInput,
@@ -206,6 +207,8 @@ export async function deleteTradesBulk(tradeIds: string[]) {
   return { error: null };
 }
 
-export async function deleteTrade(tradeId: string) {
-  return deleteTradesBulk([tradeId]);
+export async function deleteTrade(tradeId: string, journalId: string) {
+  const result = await deleteTradesBulk([tradeId]);
+  if (result.error) return { error: result.error };
+  redirect(`/journals/${journalId}`);
 }

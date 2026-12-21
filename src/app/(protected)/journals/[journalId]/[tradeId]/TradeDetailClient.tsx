@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { unstable_rethrow } from "next/navigation";
 import { useTradeEditor } from "@/lib/hooks/useTradeEditor";
 import { Trade, TradeKind, Direction } from "@/lib/types/trade";
 import { type RichTextEditorHandle } from "@/app/components/RichTextEditor";
@@ -19,6 +19,7 @@ import StyledSelect, {
   DIRECTION_OPTIONS,
   TRADE_KIND_OPTIONS,
 } from "@/app/components/StyledSelect";
+import { ACTION_FAILED_MESSAGE } from "@/lib/constants/app";
 import SymbolIcon from "@/app/components/SymbolIcon";
 import { Trash2 } from "lucide-react";
 
@@ -83,7 +84,6 @@ export default function TradeDetailClient({
     { label: getTradeDisplayTitle(tradeFormData) },
   ]);
 
-  const router = useRouter();
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -97,18 +97,16 @@ export default function TradeDetailClient({
     setIsDeleting(true);
     setDeleteError(null);
     try {
-      const res = await deleteTrade(tradeData.id);
-      if (res.error) {
+      const res = await deleteTrade(tradeData.id, journalId);
+      // On success the action redirects, so we only get here on failure.
+      if (res?.error) {
         setDeleteError(res.error);
         setIsDeleting(false);
-        return;
       }
-      router.replace(`/journals/${journalId}`);
-      router.refresh();
-    } catch {
-      setDeleteError(
-        "Couldn’t reach the server. Check your connection and try again.",
-      );
+    } catch (err) {
+      // A successful delete lands here too, as the redirect. Next has to keep it
+      unstable_rethrow(err);
+      setDeleteError(ACTION_FAILED_MESSAGE);
       setIsDeleting(false);
     }
   };
