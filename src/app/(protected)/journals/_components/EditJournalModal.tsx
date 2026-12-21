@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { useRouter, unstable_rethrow } from "next/navigation";
+import { unstable_rethrow } from "next/navigation";
 import { updateJournal, deleteJournal } from "@/app/actions/journal";
 import { ACTION_FAILED_MESSAGE } from "@/lib/constants/app";
 import { X } from "lucide-react";
@@ -26,7 +26,6 @@ export default function EditJournalModal({
   tradeCount,
   onClose,
 }: Props) {
-  const router = useRouter();
   const uid = useId(); // unique ids so each label points at its field
   const [newName, setNewName] = useState(initialName);
   const [newDescription, setNewDescription] = useState(
@@ -57,7 +56,6 @@ export default function EditJournalModal({
         setError(res.error);
         return;
       }
-      router.refresh(); // the page's server component re-reads name/desc.
       onClose();
     } catch {
       setError(ACTION_FAILED_MESSAGE);

@@ -111,6 +111,7 @@ export async function updateJournal(
     .eq("user_id", user.id);
 
   if (error) return { error: error.message };
+  revalidatePath("/journals");
   return { error: null };
 }
 
@@ -154,7 +155,6 @@ export async function getFavoriteJournals() {
 export async function toggleFavoriteJournal(journalId: string, value: boolean) {
   const result = await updateJournal(journalId, { is_favorite: value });
   if (result.error) return { error: result.error };
-  revalidatePath("/journals");
   return { error: null };
 }
 

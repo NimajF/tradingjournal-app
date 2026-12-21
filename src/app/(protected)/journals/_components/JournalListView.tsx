@@ -1,6 +1,5 @@
 "use client";
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   createColumnHelper,
   flexRender,
@@ -378,8 +377,6 @@ const createColumns = ({
 let columnBeingDragged: number;
 
 export default function JournalListView({ trades }: { trades: Trade[] }) {
-  const router = useRouter();
-
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState<Partial<Trade>>({});
   const [isSaving, setIsSaving] = useState(false);
@@ -426,7 +423,6 @@ export default function JournalListView({ trades }: { trades: Trade[] }) {
       }
       setSelectedIds(new Set());
       setIsConfirmingDelete(false);
-      router.refresh();
     } catch {
       // The action threw instead of returning { error }, e.g. network down.
       setDeleteError(
@@ -480,7 +476,6 @@ export default function JournalListView({ trades }: { trades: Trade[] }) {
         }
         setEditingId(null);
         setEditDraft({});
-        router.refresh();
       } catch {
         toast.error("Couldn't reach the server.");
       } finally {
