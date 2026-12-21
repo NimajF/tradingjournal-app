@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image, { type ImageOptions } from "@tiptap/extension-image";
+import Image from "@tiptap/extension-image";
 import {
   ReactNodeViewRenderer,
   NodeViewWrapper,
@@ -22,7 +22,6 @@ const MIN_WIDTH = 120; // px
 function NoteImageView({
   node,
   deleteNode,
-  extension,
   updateAttributes,
   editor,
   getPos,
@@ -84,11 +83,6 @@ function NoteImageView({
     handle.addEventListener("pointercancel", onEnd);
   };
 
-  const handleDelete = () => {
-    extension.options.onDeleteImage?.(attrs); // Call the onDeleteImage callback if provided
-    deleteNode();
-  };
-
   return (
     <NodeViewWrapper className="relative inline-block group/image">
       <img
@@ -114,7 +108,7 @@ function NoteImageView({
       )}
       <button
         type="button"
-        onClick={handleDelete}
+        onClick={() => deleteNode()}
         aria-label="Delete image"
         className="absolute top-1 right-1 p-1 rounded-md bg-surface/80 opacity-0 group-hover/image:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 text-subtle-fg hover:text-foreground transition-opacity"
       >
@@ -124,12 +118,7 @@ function NoteImageView({
   );
 }
 
-// onDeleteImage comes from RichTextEditor via .configure().
-type NoteImageOptions = ImageOptions & {
-  onDeleteImage?: (attrs: NoteImageAttrs) => void;
-};
-
-export const NoteImage = Image.extend<NoteImageOptions>({
+export const NoteImage = Image.extend({
   addOptions() {
     return {
       inline: false,
@@ -137,7 +126,6 @@ export const NoteImage = Image.extend<NoteImageOptions>({
       HTMLAttributes: {},
       resize: false as const,
       ...this.parent?.(), // spread after to override defaults
-      onDeleteImage: undefined,
     };
   },
   addAttributes() {

@@ -4,7 +4,6 @@ import {
   useState,
   useRef,
   useEffect,
-  useCallback,
   useImperativeHandle,
   forwardRef,
   memo,
@@ -17,7 +16,7 @@ import { TextStyle } from "@tiptap/extension-text-style";
 import { Color } from "@tiptap/extension-color";
 import TextAlign from "@tiptap/extension-text-align";
 import Highlight from "@tiptap/extension-highlight";
-import { NoteImage, type NoteImageAttrs } from "@/lib/tiptap/noteImage";
+import { NoteImage } from "@/lib/tiptap/noteImage";
 import type { UploadedImage } from "@/lib/utils/noteContent";
 import { getInertHTML } from "@/lib/tiptap/inertHtml";
 import { SlashCommand } from "@/lib/tiptap/slashCommand";
@@ -109,11 +108,6 @@ export default memo(
 
     const loadedContentRef = useRef(content); // ref to track the last loaded content, used to detect changes in the content prop
 
-    // A deleted local image doesn't need its blob URL anymore
-    const handleDeleteImage = useCallback((attrs: NoteImageAttrs) => {
-      if (attrs.src.startsWith("blob:")) URL.revokeObjectURL(attrs.src);
-    }, []);
-
     const editor = useEditor({
       immediatelyRender: false,
       extensions: [
@@ -125,7 +119,7 @@ export default memo(
         Color,
         TextAlign.configure({ types: ["paragraph", "heading"] }),
         Highlight.configure({ multicolor: true }),
-        NoteImage.configure({ onDeleteImage: handleDeleteImage }),
+        NoteImage,
         Placeholder.configure({ placeholder: placeholder ?? "" }),
         SlashCommand.configure({
           onPickImage: () => fileInputRef.current?.click(),

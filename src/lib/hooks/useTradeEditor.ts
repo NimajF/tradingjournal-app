@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { Trade } from "../types/trade";
 import { NoteContent } from "../types/note";
 import {
@@ -38,6 +38,17 @@ export function useTradeEditor(initialTrade: Trade) {
 
   // Blobs already uploaded, kept for the whole session because Ctrl+Z can bring one back
   const uploadedImagesRef = useRef(new Map<string, UploadedImage>());
+
+  // Each blob URL keeps its file in memory. Undo can bring back any image,
+  // even a deleted or uploaded one, so they all live until the editor closes.
+  useEffect(() => {
+    const pending = pendingImagesRef.current;
+    const uploaded = uploadedImagesRef.current;
+    return () => {
+      for (const url of pending.keys()) URL.revokeObjectURL(url);
+      for (const url of uploaded.keys()) URL.revokeObjectURL(url);
+    };
+  }, []);
 
   const registerPendingImage = useCallback((file: File) => {
     const blobUrl = URL.createObjectURL(file);
