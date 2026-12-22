@@ -14,15 +14,18 @@ import StyledSelect, {
   DIRECTION_OPTIONS,
   TRADE_KIND_OPTIONS,
 } from "@/app/components/StyledSelect";
-import { formatCurrency } from "@/lib/utils/format";
+import NumberDraftInput from "@/app/components/NumberDraftInput";
+import { toNumber } from "@/lib/utils/trade";
 import { Maximize2, X } from "lucide-react";
 import TradeAnalysisCard from "./TradeAnalysisCard";
 
 const cardCls =
   "panel bg-surface-overlay dark:bg-(--view) flex min-w-0 flex-col rounded-xl border border-border elevated-xl";
 const sectionCls = "border-t border-border-muted px-4 py-3.5";
-const wellCls =
-  "flex h-7.5 items-center rounded-md border border-transparent bg-(--field-bg) px-2.5 font-mono text-[13px] tabular-nums";
+const fieldCls =
+  "h-8 w-full rounded-md border border-(--field-border) bg-(--field-bg) px-2.5 text-[13px] transition-colors duration-100 placeholder:text-subtle-fg hover:border-(--field-border-hover)";
+// Room on the right for the currency code
+const numberCls = `${fieldCls} pr-12 font-mono tabular-nums`;
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -31,6 +34,27 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
         {label}
       </span>
       {children}
+    </div>
+  );
+}
+
+// Shows the currency inside the field, after the number
+function WithCurrency({
+  currency,
+  children,
+}: {
+  currency: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="relative">
+      {children}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-[11px] text-subtle-fg"
+      >
+        {currency}
+      </span>
     </div>
   );
 }
@@ -177,7 +201,7 @@ function TradeModalSkeleton({
         <div className={`${sectionCls} grid grid-cols-2 gap-x-3 gap-y-3`}>
           {["Entry", "Exit", "Size", "P&L"].map((label) => (
             <Field key={label} label={label}>
-              <div className={`h-7.5 ${block}`} />
+              <div data-slot="field-skeleton" className={`h-8 ${block}`} />
             </Field>
           ))}
         </div>
@@ -371,30 +395,73 @@ function TradeModalContent({
 
         <div className={`${sectionCls} grid grid-cols-2 gap-x-3 gap-y-3`}>
           <Field label="Entry">
-            <span className={`${wellCls} text-foreground`}>
-              {formatCurrency(
-                tradeFormData.entry_price ?? 0,
-                tradeFormData.currency,
-              )}
-            </span>
+            <WithCurrency currency={tradeFormData.currency}>
+              <input
+                type="number"
+                step="any"
+                inputMode="decimal"
+                aria-label="Entry price"
+                placeholder="—"
+                value={tradeFormData.entry_price ?? ""}
+                onChange={(e) =>
+                  setTradeFormData((prev) => ({
+                    ...prev,
+                    entry_price: toNumber(e.target.value),
+                  }))
+                }
+                className={numberCls}
+              />
+            </WithCurrency>
           </Field>
           <Field label="Exit">
-            <span className={`${wellCls} text-foreground`}>
-              {formatCurrency(
-                tradeFormData.exit_price ?? 0,
-                tradeFormData.currency,
-              )}
-            </span>
+            <WithCurrency currency={tradeFormData.currency}>
+              <input
+                type="number"
+                step="any"
+                inputMode="decimal"
+                aria-label="Exit price"
+                placeholder="—"
+                value={tradeFormData.exit_price ?? ""}
+                onChange={(e) =>
+                  setTradeFormData((prev) => ({
+                    ...prev,
+                    exit_price: toNumber(e.target.value),
+                  }))
+                }
+                className={numberCls}
+              />
+            </WithCurrency>
           </Field>
           <Field label="Size">
-            <span className={`${wellCls} text-foreground`}>
-              {tradeFormData.quantity ?? "--"}
-            </span>
+            <input
+              type="number"
+              step="any"
+              inputMode="decimal"
+              aria-label="Size"
+              placeholder="—"
+              value={tradeFormData.quantity ?? ""}
+              onChange={(e) =>
+                setTradeFormData((prev) => ({
+                  ...prev,
+                  quantity: toNumber(e.target.value),
+                }))
+              }
+              className={`${fieldCls} font-mono tabular-nums`}
+            />
           </Field>
           <Field label="P&L">
-            <span className={`${wellCls} font-semibold ${pnlCls}`}>
-              {formatCurrency(tradeFormData.profit, tradeFormData.currency)}
-            </span>
+            <WithCurrency currency={tradeFormData.currency}>
+              <NumberDraftInput
+                step="0.01"
+                inputMode="decimal"
+                aria-label="Profit and loss"
+                value={tradeFormData.profit}
+                onValueChange={(v) =>
+                  setTradeFormData((prev) => ({ ...prev, profit: v }))
+                }
+                className={`${numberCls} font-semibold ${pnlCls}`}
+              />
+            </WithCurrency>
           </Field>
         </div>
 

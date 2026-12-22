@@ -13,3 +13,8 @@ export function normalizeCurrency(raw: string): string | null {
   if (code === "") return "USD";
   return /^[A-Z]{3,6}$/.test(code) ? code : null; // Invalid currency code, return null to indicate error
 }
+
+// An empty number field means no value, not 0
+export function toNumber(v: string): number | null {
+  return v === "" ? null : Number(v);
+}

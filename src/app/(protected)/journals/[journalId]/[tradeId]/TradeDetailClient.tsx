@@ -11,7 +11,7 @@ import SaveButton from "@/app/components/SaveButton";
 import NumberDraftInput from "@/app/components/NumberDraftInput";
 import { deleteTrade } from "@/app/actions/trade";
 import { useSetBreadcrumbs } from "@/lib/nav/nav-context";
-import { getTradeDisplayTitle } from "@/lib/utils/trade";
+import { getTradeDisplayTitle, toNumber } from "@/lib/utils/trade";
 import { formatDate, formatSignedAmount } from "@/lib/utils/format";
 import TradeResultBadge from "@/app/components/TradeResultBadge";
 import DeleteTradesModal from "../../_components/DeleteTradesModal";
@@ -37,8 +37,6 @@ const VALUE_INPUT = `${VALUE_BOX} border-0 bg-transparent placeholder:text-subtl
 const NUMBER_INPUT = `${VALUE_INPUT} min-w-12 [font-variant-numeric:tabular-nums] field-sizing-content`;
 
 const SIGN_CLASS = { win: "text-profit", loss: "text-loss", breakeven: "" };
-
-const toNumber = (v: string) => (v === "" ? null : Number(v));
 
 function Property({
   label,
