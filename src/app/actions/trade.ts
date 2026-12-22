@@ -10,6 +10,7 @@ import {
   RegisterTradeInput,
   UpdateTradeInput,
   TradeResult,
+  TradeRow,
 } from "@/lib/types/trade";
 import { normalizeCurrency } from "@/lib/utils/trade";
 import { sanitizeNoteContent } from "@/lib/utils/noteSanitize";
@@ -65,13 +66,24 @@ export async function registerTrade(tradeData: RegisterTradeInput) {
   return { error: null };
 }
 
-export async function getTrades(journalId?: string) {
+const TRADE_ROW_COLUMNS =
+  "id, user_id, journal_id, created_at, title, date, symbol, direction, entry_price, exit_price, quantity, currency, profit, result, trade_type";
+
+export async function getTrades(
+  journalId?: string,
+  { withNotes = false }: { withNotes?: boolean } = {},
+) {
   const user = await requireUser();
   const supabase = await createClient();
 
+  // A plain string so supabase-js doesn't try to infer the row type from it
+  const columns: string = withNotes
+    ? `${TRADE_ROW_COLUMNS}, notes`
+    : TRADE_ROW_COLUMNS;
+
   let query = supabase
     .from("trades")
-    .select("*")
+    .select(columns)
     .eq("user_id", user.id)
     .order("date", { ascending: false });
 
@@ -79,7 +91,11 @@ export async function getTrades(journalId?: string) {
     query = query.eq("journal_id", journalId);
   }
 
-  const { data, error } = await query;
+  // We give it the type instead. With notes, callers cast to Trade[]
+  const { data, error } = await query.overrideTypes<
+    TradeRow[],
+    { merge: false }
+  >();
 
   if (error) return { error: error.message, data: null };
   return { data, error: null };

@@ -29,7 +29,7 @@ function contentDisposition(baseName: string): string {
 export async function GET(_req: NextRequest, { params }: Ctx) {
   const { journalId } = await params;
   const [{ data, error }, { data: journal }] = await Promise.all([
-    getTrades(journalId),
+    getTrades(journalId, { withNotes: true }),
     getJournalById(journalId),
   ]);
   if (!journal) return new Response("Journal not found", { status: 404 });

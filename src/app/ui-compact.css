@@ -73,9 +73,11 @@
   box-shadow: none;
 }
 
-/* The select trigger is a button, so it's matched by its variant. */
+/* The select trigger is a button, so it's matched by its variant. A field
+   skeleton stands in for a field, so it takes the same height. */
 [data-ui="compact"] :is(input, select):is(.h-8, .h-9),
 [data-ui="compact"] .segmented.h-8,
+[data-ui="compact"] [data-slot="field-skeleton"],
 [data-ui="compact"] button:is([data-variant="field"], [data-variant="cell"]) { height: 1.875rem; }
 [data-ui="compact"] :is(input:not([type="search"]), select).h-9,
 [data-ui="compact"] button[data-variant="field"] { padding-inline: 0.625rem; }
@@ -103,6 +105,7 @@
 @media (pointer: coarse) {
   [data-ui="compact"] .btn:not(.btn-icon) { min-height: 2.25rem; }
   [data-ui="compact"] :is(input, select):is(.h-8, .h-9),
+  [data-ui="compact"] [data-slot="field-skeleton"],
   [data-ui="compact"] button:is([data-variant="field"], [data-variant="cell"]) { height: 2.25rem; }
   [data-ui="compact"] .nav-link.h-8 { height: 2.25rem; }
 }

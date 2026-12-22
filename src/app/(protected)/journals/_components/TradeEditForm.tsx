@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Trade, Direction } from "@/lib/types/trade";
+import { TradeRow, Direction } from "@/lib/types/trade";
 import { updateTrade } from "@/app/actions/trade";
 import { X, Check } from "lucide-react";
 import StyledSelect, { DIRECTION_OPTIONS } from "@/app/components/StyledSelect";
 import SymbolIcon from "@/app/components/SymbolIcon";
 
 type Props = {
-  trade: Trade;
+  trade: TradeRow;
   onCancel: () => void;
   onSaved: () => void;
 };

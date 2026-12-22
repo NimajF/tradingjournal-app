@@ -4,7 +4,8 @@ export type Direction = "long" | "short";
 export type TradeResult = "win" | "loss" | "breakeven";
 export type TradeKind = "impulsive" | "doubtful" | "clear";
 
-export type Trade = {
+// A trade without its notes, what the list and calendar get
+export type TradeRow = {
   id: string;
   user_id: string;
   journal_id: string | null;
@@ -20,8 +21,10 @@ export type Trade = {
   profit: number;
   result: TradeResult;
   trade_type: TradeKind;
-  notes: NoteContent | null;
 };
+
+// The full trade, a row plus its notes
+export type Trade = TradeRow & { notes: NoteContent | null };
 
 export type TradeImage = {
   id: string;
@@ -59,4 +62,4 @@ export type UpdateTradeInput = {
   notes?: NoteContent | null;
 };
 
-export type TradesProps = Trade[] | [];
+export type TradesProps = TradeRow[];

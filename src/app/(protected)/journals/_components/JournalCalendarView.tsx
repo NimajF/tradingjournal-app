@@ -3,7 +3,7 @@
 import { useMemo, useState, useEffect } from "react";
 import CalendarTradeCard from "./CalendarTradeCard";
 import TradeDescriptionModal from "@/app/(protected)/journals/_components/TradeDescriptionModal";
-import { Trade, TradesProps } from "@/lib/types/trade";
+import { TradeRow, TradesProps } from "@/lib/types/trade";
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { getCalendarWeeks, toDateKey } from "@/lib/utils/date";
 import { DAYS_EN, MONTHS_EN } from "@/lib/data/locale";
+import { prefetchTradeNotes } from "@/lib/hooks/useTradeNotes";
 
 const MAX_VISIBLE = 3;
 
@@ -20,7 +21,7 @@ function DayTradeRow({
   trade,
   onClick,
 }: {
-  trade: Trade;
+  trade: TradeRow;
   onClick: () => void;
 }) {
   const isLong = trade.direction === "long";
@@ -37,6 +38,7 @@ function DayTradeRow({
     <button
       type="button"
       onClick={onClick}
+      onPointerDown={() => prefetchTradeNotes(trade.id)}
       className="flex w-full items-center gap-2 px-3 py-2 text-left transition-colors duration-150 hover:bg-hover"
     >
       <b className="min-w-0 truncate text-[12px] font-medium text-foreground">
@@ -46,9 +48,7 @@ function DayTradeRow({
         <DirIcon className="size-3" aria-hidden />
         {isLong ? "Long" : "Short"}
       </span>
-      <span
-        className={`ml-auto shrink-0 text-[12px] tabular-nums ${pnlTone}`}
-      >
+      <span className={`ml-auto shrink-0 text-[12px] tabular-nums ${pnlTone}`}>
         {sign}${Math.abs(trade.profit).toFixed(2)}
       </span>
     </button>
@@ -62,7 +62,7 @@ export default function JournalCalendarView({
   trades: TradesProps;
   onAddTrade: (date: string) => void;
 }) {
-  const [selectedTrade, setSelectedTrade] = useState<Trade | null>(null);
+  const [selectedTrade, setSelectedTrade] = useState<TradeRow | null>(null);
   const [openDay, setOpenDay] = useState<string | null>(null); // "YYYY-MM-DD" of the day whose trades are currently expanded, or null if none
 
   const today = new Date();
@@ -98,7 +98,7 @@ export default function JournalCalendarView({
   }, [openDay]);
 
   const tradesByDate = useMemo(() => {
-    const map = new Map<string, Trade[]>();
+    const map = new Map<string, TradeRow[]>();
     for (const trade of trades) {
       const key = trade.date.slice(0, 10);
       if (!map.has(key)) map.set(key, []); // initialize with empty array if we haven't seen this date before

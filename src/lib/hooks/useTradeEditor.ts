@@ -11,6 +11,7 @@ import { updateTrade } from "@/app/actions/trade";
 import { uploadTradeImage } from "@/app/actions/trade-note-images";
 import { normalizeCurrency } from "@/lib/utils/trade";
 import useUnsavedChangesWarning from "@/lib/hooks/useUnsavedChangesWarning";
+import { setCachedTradeNotes } from "@/lib/hooks/useTradeNotes";
 import { toast } from "sonner";
 
 export function useTradeEditor(initialTrade: Trade) {
@@ -113,6 +114,7 @@ export function useTradeEditor(initialTrade: Trade) {
         return;
       }
 
+      const savedNotes = isEmptyNoteContent(resolved) ? null : resolved;
       const saveResult = await updateTrade(tradeFormData.id, {
         title: trade.title,
         symbol: tradeFormData.symbol,
@@ -124,12 +126,13 @@ export function useTradeEditor(initialTrade: Trade) {
         exit_price: tradeFormData.exit_price,
         quantity: tradeFormData.quantity,
         currency: trade.currency,
-        notes: isEmptyNoteContent(resolved) ? null : resolved,
+        notes: savedNotes,
       });
       if (saveResult.error) {
         toast.error("Failed to save trade.");
         setStatus("error");
       } else {
+        setCachedTradeNotes(tradeFormData.id, savedNotes);
         toast.success("Trade saved successfully.");
         setStatus("saved");
         setTradeFormData((prev) => ({

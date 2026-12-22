@@ -13,8 +13,9 @@ import DeleteTradesModal from "@/app/(protected)/journals/_components/DeleteTrad
 import SymbolIcon from "@/app/components/SymbolIcon";
 import NumberDraftInput from "@/app/components/NumberDraftInput";
 import StyledSelect, { DIRECTION_OPTIONS } from "@/app/components/StyledSelect";
-import { Trade, Direction, TradeResult } from "@/lib/types/trade";
+import { TradeRow, Direction, TradeResult } from "@/lib/types/trade";
 import { updateTrade, deleteTradesBulk } from "@/app/actions/trade";
+import { prefetchTradeNotes } from "@/lib/hooks/useTradeNotes";
 import { toast } from "sonner";
 import {
   NotebookPen,
@@ -29,7 +30,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 
-const columnHelper = createColumnHelper<Trade>();
+const columnHelper = createColumnHelper<TradeRow>();
 
 const MONTHS = [
   "Jan",
@@ -73,10 +74,10 @@ const DEFAULT_COLUMN_ORDER = [
 
 type TableMeta = {
   editingId: string | null;
-  draft: Partial<Trade>;
+  draft: Partial<TradeRow>;
   isSaving: boolean;
-  updateDraft: (field: keyof Trade, value: unknown) => void;
-  startEdit: (trade: Trade) => void;
+  updateDraft: (field: keyof TradeRow, value: unknown) => void;
+  startEdit: (trade: TradeRow) => void;
   cancelEdit: () => void;
   saveEdit: () => void;
   selectedIds: Set<string>;
@@ -159,7 +160,7 @@ function ProfitCell({
 }
 
 type JournalListViewColumnsArgs = {
-  onShowTradeDescription: (trade: Trade) => void;
+  onShowTradeDescription: (trade: TradeRow) => void;
 };
 
 const createColumns = ({
@@ -356,6 +357,7 @@ const createColumns = ({
         <div className="flex w-full justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 transition-opacity duration-150">
           <button
             onClick={() => onShowTradeDescription(row.original)}
+            onPointerDown={() => prefetchTradeNotes(row.original.id)}
             className="icon-chip text-muted-fg hover:text-accent"
             aria-label="Open trade"
           >
@@ -376,9 +378,9 @@ const createColumns = ({
 
 let columnBeingDragged: number;
 
-export default function JournalListView({ trades }: { trades: Trade[] }) {
+export default function JournalListView({ trades }: { trades: TradeRow[] }) {
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editDraft, setEditDraft] = useState<Partial<Trade>>({});
+  const [editDraft, setEditDraft] = useState<Partial<TradeRow>>({});
   const [isSaving, setIsSaving] = useState(false);
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -390,7 +392,7 @@ export default function JournalListView({ trades }: { trades: Trade[] }) {
   const [columnOrder, setColumnOrder] = useState(DEFAULT_COLUMN_ORDER);
   const [draggingIdx, setDraggingIdx] = useState<number | null>(null);
   const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
-  const [selectedTrade, setSelectedTrade] = useState<Trade | null>(null);
+  const [selectedTrade, setSelectedTrade] = useState<TradeRow | null>(null);
   const isReordered = columnOrder.join(",") !== DEFAULT_COLUMN_ORDER.join(",");
 
   const allTradeIds = trades.map((t) => t.id);
@@ -765,6 +767,11 @@ export default function JournalListView({ trades }: { trades: Trade[] }) {
                               if (window.getSelection()?.toString()) return;
                               setSelectedTrade(row.original);
                             }
+                          : undefined
+                      }
+                      onPointerDown={
+                        opensTrade
+                          ? () => prefetchTradeNotes(row.original.id)
                           : undefined
                       }
                       className={`whitespace-nowrap px-4 py-1 text-foreground ${opensTrade ? "cursor-pointer" : ""} ${MOBILE_HIDDEN_COLUMNS.has(cell.column.id) ? "hidden sm:table-cell" : ""}`}

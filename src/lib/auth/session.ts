@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 // One network call to Supabase Auth per request, shared by the helpers below.
-const getAuthUser = cache(async () => {
+export const getAuthUser = cache(async () => {
   const supabase = await createClient();
   const {
     data: { user },

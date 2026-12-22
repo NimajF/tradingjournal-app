@@ -1,11 +1,12 @@
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
-import { Trade } from "@/lib/types/trade";
+import { TradeRow } from "@/lib/types/trade";
+import { prefetchTradeNotes } from "@/lib/hooks/useTradeNotes";
 
 export default function CalendarTradeCard({
   trade,
   onClick,
 }: {
-  trade: Trade;
+  trade: TradeRow;
   onClick?: () => void;
 }) {
   const isLong = trade.direction === "long";
@@ -23,6 +24,7 @@ export default function CalendarTradeCard({
       type="button"
       data-slot="calendar-trade-card"
       onClick={onClick}
+      onPointerDown={() => prefetchTradeNotes(trade.id)}
       className="flex w-full min-w-0 flex-col gap-0.5 rounded-xs border border-border bg-surface-alt px-2 py-1.5 text-left transition-colors duration-150 hover:border-border-base hover:bg-selected"
     >
       <span className="flex min-w-0 items-baseline justify-between gap-1.5 text-[12px]">

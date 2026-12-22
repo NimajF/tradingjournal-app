@@ -1,4 +1,4 @@
-import { Trade } from "./trade";
+import { TradeRow } from "./trade";
 export type Journal = {
   id: string;
   user_id: string;
@@ -33,7 +33,7 @@ export type UpdateJournalInput = {
 };
 
 export type JournalClientPops = {
-  trades: Trade[];
+  trades: TradeRow[];
   journalId: string;
   journalName: string;
   description: string | null;

@@ -1,4 +1,4 @@
-import { Trade } from "@/lib/types/trade";
+import { TradeRow } from "@/lib/types/trade";
 import { formatDate } from "@/lib/utils/format";
 
 // Also used by the trade page, so its figures match these.
@@ -65,7 +65,7 @@ function Stat({
   );
 }
 
-export default function StatsSection({ trades }: { trades: Trade[] }) {
+export default function StatsSection({ trades }: { trades: TradeRow[] }) {
   const totalTrades = trades.length;
 
   const wins = trades.filter((t) => t.result === "win").length;

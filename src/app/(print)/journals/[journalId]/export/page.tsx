@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function JournalExportPage({ params }: Props) {
   const { journalId } = await params;
   const [{ data, error }, { data: journal }] = await Promise.all([
-    getTrades(journalId),
+    getTrades(journalId, { withNotes: true }),
     getJournalById(journalId),
   ]);
   if (!journal) notFound();
