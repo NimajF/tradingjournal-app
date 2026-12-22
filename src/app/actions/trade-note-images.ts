@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth/session";
 import { uploadTradeNoteImage, deleteImage } from "@/lib/cloudinary";
+import { actionError } from "@/lib/actionError";
 
 async function assertTradeOwnership(
   supabase: Awaited<ReturnType<typeof createClient>>,
@@ -40,7 +41,10 @@ export async function uploadTradeImage(tradeId: string, file: File) {
       tradeId: tradeId,
     });
   } catch (e) {
-    return { error: (e as Error).message, data: null };
+    return {
+      error: actionError(e, "Couldn't upload the image. Try again."),
+      data: null,
+    };
   }
 
   const { data, error } = await supabase
@@ -55,27 +59,11 @@ export async function uploadTradeImage(tradeId: string, file: File) {
 
   if (error) {
     await deleteImage(cloudinary.public_id).catch(() => {});
-    return { error: error.message, data: null };
+    return {
+      error: actionError(error, "Couldn't save the image. Try again."),
+      data: null,
+    };
   }
 
   return { error: null, data };
-}
-
-export async function getTradeImages(tradeId: string) {
-  const user = await requireUser();
-  const supabase = await createClient();
-  try {
-    await assertTradeOwnership(supabase, tradeId, user.id);
-  } catch (e) {
-    return { error: (e as Error).message, data: null };
-  }
-
-  const { data, error } = await supabase
-    .from("trade_images")
-    .select("*")
-    .eq("trade_id", tradeId)
-    .order("created_at", { ascending: true });
-
-  if (error) return { error: error.message, data: null };
-  return { data, error: null };
 }

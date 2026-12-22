@@ -2,6 +2,7 @@
 
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { actionError } from "@/lib/actionError";
 
 export const getPublicNewsletterById = cache(async (id: string) => {
   // cached so calling it from both generateMetadata and the page component in the same request only calls Supabase once.
@@ -14,6 +15,10 @@ export const getPublicNewsletterById = cache(async (id: string) => {
     .eq("is_public", true)
     .single();
 
-  if (error) return { error: error.message, data: null };
+  if (error)
+    return {
+      error: actionError(error, "Couldn't load the newsletter."),
+      data: null,
+    };
   return { data, error: null };
 });

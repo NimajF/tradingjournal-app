@@ -106,7 +106,7 @@ export function useNewsletterEditor(initial: Newsletter) {
         content: isEmptyNoteContent(resolved) ? null : resolved,
       });
       if (res.error) {
-        toast.error(`Error saving newsletter: ${res.error}`);
+        toast.error(res.error);
         setStatus("error");
       } else {
         toast.success("Newsletter saved successfully!");

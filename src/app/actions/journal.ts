@@ -12,6 +12,7 @@ import {
 } from "@/lib/types/journal";
 import type { Trade } from "@/lib/types/trade";
 import { deleteTradesBulk } from "@/app/actions/trade";
+import { actionError } from "@/lib/actionError";
 
 export async function createJournal(input: CreateJournalInput) {
   const user = await requireUser();
@@ -24,7 +25,11 @@ export async function createJournal(input: CreateJournalInput) {
     .select()
     .single();
 
-  if (error) return { error: error.message, data: null };
+  if (error)
+    return {
+      error: actionError(error, "Couldn't create the journal. Try again."),
+      data: null,
+    };
   return { data, error: null };
 }
 
@@ -40,7 +45,12 @@ export async function getJournals() {
     .eq("user_id", user.id)
     .order("created_at", { ascending: true });
 
-  if (error) return { error: error.message, data: null };
+  if (error)
+    return {
+      error: actionError(error, "Couldn't load the journals."),
+      data: null,
+    };
+
   const journals: JournalWithTradeCount[] = (data ?? []).map(
     ({ trades, ...j }) => {
       const rows = (trades ?? []) as Pick<
@@ -90,7 +100,12 @@ export const getJournalById = cache(async (journalId: string) => {
     .eq("user_id", user.id)
     .single();
 
-  if (error) return { error: error.message, data: null };
+  if (error)
+    return {
+      error: actionError(error, "Couldn't load the journal."),
+      data: null,
+    };
+
   return { data, error: null };
 });
 
@@ -110,7 +125,10 @@ export async function updateJournal(
     .eq("id", journalId)
     .eq("user_id", user.id);
 
-  if (error) return { error: error.message };
+  if (error)
+    return {
+      error: actionError(error, "Couldn't save the journal. Try again."),
+    };
   revalidatePath("/journals");
   return { error: null };
 }
@@ -135,7 +153,11 @@ export async function getJournalsCount() {
     .from("journals")
     .select("id", { count: "exact", head: true })
     .eq("user_id", user.id);
-  if (error) return { error: error.message, data: null };
+  if (error)
+    return {
+      error: actionError(error, "Couldn't count the journals."),
+      data: null,
+    };
   return { data: count ?? 0, error: null };
 }
 
@@ -167,7 +189,13 @@ export async function deleteJournal(journalId: string) {
     .select("id")
     .eq("journal_id", journalId)
     .eq("user_id", user.id);
-  if (tradesError) return { error: tradesError.message };
+  if (tradesError)
+    return {
+      error: actionError(
+        tradesError,
+        "Couldn't delete the journal. Try again.",
+      ),
+    };
 
   if (trades?.length) {
     const result = await deleteTradesBulk(trades.map((t) => t.id));
@@ -179,7 +207,10 @@ export async function deleteJournal(journalId: string) {
     .delete()
     .eq("id", journalId)
     .eq("user_id", user.id);
-  if (error) return { error: error.message };
+  if (error)
+    return {
+      error: actionError(error, "Couldn't delete the journal. Try again."),
+    };
 
   revalidatePath("/journals");
   redirect("/journals");

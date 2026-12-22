@@ -20,6 +20,7 @@ import {
   uploadNewsletterCoverImage as uploadCoverToCloudinary,
   deleteImage,
 } from "@/lib/cloudinary";
+import { actionError } from "@/lib/actionError";
 import { pruneNoteImages } from "@/lib/noteImage";
 
 export async function createNewsletter(input: CreateNewsletterInput) {
@@ -31,7 +32,11 @@ export async function createNewsletter(input: CreateNewsletterInput) {
     .insert({ ...input, user_id: user.id, content: null })
     .select()
     .single();
-  if (error) return { error: error.message, data: null };
+  if (error)
+    return {
+      error: actionError(error, "Couldn't create the newsletter. Try again."),
+      data: null,
+    };
   return { data, error: null };
 }
 
@@ -45,7 +50,11 @@ export async function getNewsletters() {
     .eq("user_id", user.id)
     .order("created_at", { ascending: true });
 
-  if (error) return { error: error.message, data: null };
+  if (error)
+    return {
+      error: actionError(error, "Couldn't load the newsletters."),
+      data: null,
+    };
 
   // The cards only need the reading time and the text to search, not the HTML
   const list: NewsletterListItem[] = (data as Newsletter[]).map(
@@ -74,7 +83,11 @@ export const getNewsletterById = cache(async (id: string) => {
     .eq("user_id", user.id)
     .single();
 
-  if (error) return { error: error.message, data: null };
+  if (error)
+    return {
+      error: actionError(error, "Couldn't load the newsletter."),
+      data: null,
+    };
   return { data, error: null };
 });
 
@@ -102,7 +115,11 @@ export async function updateNewsletter(
     .select("id")
     .maybeSingle();
 
-  if (error) return { error: error.message, data: null };
+  if (error)
+    return {
+      error: actionError(error, "Couldn't save the newsletter. Try again."),
+      data: null,
+    };
   if (!updated) return { error: "Newsletter not found.", data: null };
 
   // Only when the content was sent, a patch without it leaves the images alone
@@ -126,7 +143,11 @@ export async function getNewslettersCount() {
     .select("id", { count: "exact", head: true })
     .eq("user_id", user.id);
 
-  if (error) return { error: error.message, data: null };
+  if (error)
+    return {
+      error: actionError(error, "Couldn't count the newsletters."),
+      data: null,
+    };
   return { data: count ?? 0, error: null };
 }
 
@@ -185,7 +206,10 @@ export async function uploadNewsletterCoverImage(
       newsletterId,
     });
   } catch (e) {
-    return { error: (e as Error).message, data: null };
+    return {
+      error: actionError(e, "Couldn't upload the cover. Try again."),
+      data: null,
+    };
   }
   const { error } = await supabase
     .from("newsletters")
@@ -198,7 +222,10 @@ export async function uploadNewsletterCoverImage(
     .eq("user_id", user.id);
   if (error) {
     await deleteImage(cloudinary.public_id).catch(() => {});
-    return { error: error.message, data: null };
+    return {
+      error: actionError(error, "Couldn't save the cover. Try again."),
+      data: null,
+    };
   }
   if (current.cover_image_public_id) {
     await deleteImage(current.cover_image_public_id).catch(() => {});
@@ -227,7 +254,9 @@ export async function deleteNewsletterCoverImage(newsletterId: string) {
   try {
     await deleteImage(newsletter.cover_image_public_id);
   } catch (e) {
-    return { error: (e as Error).message };
+    return {
+      error: actionError(e, "Couldn't delete the cover. Try again."),
+    };
   }
 
   const { error } = await supabase
@@ -236,7 +265,10 @@ export async function deleteNewsletterCoverImage(newsletterId: string) {
     .eq("id", newsletterId)
     .eq("user_id", user.id);
 
-  if (error) return { error: error.message };
+  if (error)
+    return {
+      error: actionError(error, "Couldn't delete the cover. Try again."),
+    };
   revalidatePath("/newsletters");
   return { error: null };
 }
@@ -251,7 +283,10 @@ export async function toggleNewsletterFavorite(id: string, value: boolean) {
     .eq("id", id)
     .eq("user_id", user.id);
 
-  if (error) return { error: error.message };
+  if (error)
+    return {
+      error: actionError(error, "Couldn't update the favorite. Try again."),
+    };
   revalidatePath("/newsletters");
   return { error: null };
 }
@@ -268,7 +303,11 @@ export async function toggleNewsletterPublic(id: string, isPublic: boolean) {
     .select("id, is_public")
     .single();
 
-  if (error) return { error: error.message, data: null };
+  if (error)
+    return {
+      error: actionError(error, "Couldn't update sharing. Try again."),
+      data: null,
+    };
   revalidatePath("/newsletters");
   return { data, error: null };
 }
@@ -304,7 +343,10 @@ export async function deleteNewsletter(id: string) {
     .delete()
     .eq("id", id)
     .eq("user_id", user.id);
-  if (error) return { error: error.message };
+  if (error)
+    return {
+      error: actionError(error, "Couldn't delete the newsletter. Try again."),
+    };
 
   // Best effort: an orphaned file is harmless, a failed delete shouldnt
   // block user.

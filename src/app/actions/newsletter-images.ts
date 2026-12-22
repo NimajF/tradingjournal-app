@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth/session";
 import { uploadNewsletterContentImage, deleteImage } from "@/lib/cloudinary";
+import { actionError } from "@/lib/actionError";
 
 async function assertNewsletterOwnership(
   supabase: Awaited<ReturnType<typeof createClient>>,
@@ -35,7 +36,10 @@ export async function uploadNewsletterImage(newsletterId: string, file: File) {
       newsletterId,
     });
   } catch (e) {
-    return { error: (e as Error).message, data: null };
+    return {
+      error: actionError(e, "Couldn't upload the image. Try again."),
+      data: null,
+    };
   }
 
   const { data, error } = await supabase
@@ -50,7 +54,10 @@ export async function uploadNewsletterImage(newsletterId: string, file: File) {
 
   if (error) {
     await deleteImage(cloudinary.public_id).catch(() => {});
-    return { error: error.message, data: null };
+    return {
+      error: actionError(error, "Couldn't save the image. Try again."),
+      data: null,
+    };
   }
 
   return { error: null, data };

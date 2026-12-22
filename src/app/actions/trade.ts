@@ -15,6 +15,7 @@ import {
 import { normalizeCurrency } from "@/lib/utils/trade";
 import { sanitizeNoteContent } from "@/lib/utils/noteSanitize";
 import { deleteImage } from "@/lib/cloudinary";
+import { actionError } from "@/lib/actionError";
 import { pruneNoteImages } from "@/lib/noteImage";
 
 const resultOf = (profit: number): TradeResult =>
@@ -61,7 +62,8 @@ export async function registerTrade(tradeData: RegisterTradeInput) {
     notes: null,
   });
 
-  if (error) return { error: error.message };
+  if (error)
+    return { error: actionError(error, "Couldn't save the trade. Try again.") };
   revalidatePath("/journals");
   return { error: null };
 }
@@ -97,7 +99,11 @@ export async function getTrades(
     { merge: false }
   >();
 
-  if (error) return { error: error.message, data: null };
+  if (error)
+    return {
+      error: actionError(error, "Couldn't load the trades."),
+      data: null,
+    };
   return { data, error: null };
 }
 
@@ -151,7 +157,8 @@ export async function updateTrade(tradeId: string, data: UpdateTradeInput) {
     .select("id") // id is enough, no need for the whole row
     .maybeSingle(); // null when no row matched, .single() would return an error instead
 
-  if (error) return { error: error.message };
+  if (error)
+    return { error: actionError(error, "Couldn't save the trade. Try again.") };
   // A trade of someone else updates no rows, so its images are never touched
   if (!updated) return { error: "Trade not found." };
 
@@ -180,7 +187,11 @@ export const getTradeById = cache(async (tradeId: string) => {
     .eq("user_id", user.id)
     .single();
 
-  if (error) return { error: error.message, data: null };
+  if (error)
+    return {
+      error: actionError(error, "Couldn't load the trade."),
+      data: null,
+    };
   return { data, error: null };
 });
 
@@ -195,7 +206,10 @@ export async function deleteTradesBulk(tradeIds: string[]) {
     .select("id")
     .in("id", tradeIds)
     .eq("user_id", user.id);
-  if (ownedError) return { error: ownedError.message };
+  if (ownedError)
+    return {
+      error: actionError(ownedError, "Couldn't delete the trades. Try again."),
+    };
   const ownedIds = (owned ?? []).map((t) => t.id);
   if (ownedIds.length === 0) return { error: null };
 
@@ -211,7 +225,10 @@ export async function deleteTradesBulk(tradeIds: string[]) {
     .delete()
     .in("id", ownedIds)
     .eq("user_id", user.id);
-  if (error) return { error: error.message };
+  if (error)
+    return {
+      error: actionError(error, "Couldn't delete the trades. Try again."),
+    };
 
   // Best effort, an orphaned file is harmless, a failed delete shouldnt
   // block the user.
