@@ -15,18 +15,21 @@ type SettingsPageProps = {
   searchParams: Promise<{ tab?: string }>;
 };
 
+// An unknown ?tab= opens Account instead of an empty panel
+const resolveTab = (tab?: string) =>
+  items.find((item) => item.key === tab) ?? items[0];
+
 export async function generateMetadata({
   searchParams,
 }: SettingsPageProps): Promise<Metadata> {
-  const tab = (await searchParams).tab ?? "account";
-  const tabLabel = items.find((item) => item.key === tab)?.label ?? "Account";
-  return { title: `${tabLabel} · Settings` };
+  const { label } = resolveTab((await searchParams).tab);
+  return { title: `${label} · Settings` };
 }
 
 export default async function SettingsPage({
   searchParams,
 }: SettingsPageProps) {
-  const tab = (await searchParams).tab ?? "account";
+  const { key: tab } = resolveTab((await searchParams).tab);
   return (
     <div className="mx-auto w-full max-w-205 sm:px-8 mt-2.5 pt-6 md:pt-8 pb-10">
       <div className="mb-8">
