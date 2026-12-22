@@ -30,7 +30,14 @@ export default async function TradePage({ params }: TradePageProps) {
     { data: journal, error: journalError },
   ] = await Promise.all([getTradeById(tradeId), getJournalById(journalId)]);
 
-  if (tradeError || journalError || !trade || !journal) notFound();
+  if (
+    tradeError ||
+    journalError ||
+    !trade ||
+    !journal ||
+    trade.journal_id !== journalId
+  )
+    notFound();
 
   return (
     <TradeDetailClient
