@@ -8,9 +8,13 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { validateCoverFile } from "@/lib/validations/validations";
 import {
+  Newsletter,
+  NewsletterListItem,
   CreateNewsletterInput,
   UpdateNewsletterInput,
 } from "@/lib/types/newsletter";
+import { getReadingTime, htmlToPlainText } from "@/lib/utils/newsletter";
+import { isEmptyNoteContent } from "@/lib/utils/noteContent";
 import { sanitizeNoteContent } from "@/lib/utils/noteSanitize";
 import {
   uploadNewsletterCoverImage as uploadCoverToCloudinary,
@@ -42,7 +46,19 @@ export async function getNewsletters() {
     .order("created_at", { ascending: true });
 
   if (error) return { error: error.message, data: null };
-  return { data, error: null };
+
+  // The cards only need the reading time and the text to search, not the HTML
+  const list: NewsletterListItem[] = (data as Newsletter[]).map(
+    ({ content, ...rest }) => {
+      const hasBody = content != null && !isEmptyNoteContent(content);
+      return {
+        ...rest,
+        reading_minutes: hasBody ? getReadingTime(content) : null,
+        body_text: hasBody ? htmlToPlainText(content) : "",
+      };
+    },
+  );
+  return { data: list, error: null };
 }
 
 // Wrapped in React's cache() so calling it from both generateMetadata and the

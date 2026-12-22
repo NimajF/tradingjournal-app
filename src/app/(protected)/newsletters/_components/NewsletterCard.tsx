@@ -1,8 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { Newsletter } from "@/lib/types/newsletter";
-import { getReadingTime } from "@/lib/utils/newsletter";
-import { isEmptyNoteContent } from "@/lib/utils/noteContent";
+import type { NewsletterListItem } from "@/lib/types/newsletter";
 import { Globe, Newspaper, Star } from "lucide-react";
 
 function shortDate(value: string) {
@@ -16,15 +14,12 @@ function shortDate(value: string) {
 }
 
 interface NewsletterCardProps {
-  newsletter: Newsletter;
+  newsletter: NewsletterListItem;
 }
 
 export default function NewsletterCard({ newsletter }: NewsletterCardProps) {
   const hasImage = !!newsletter.cover_image_url;
-  const minutes =
-    newsletter.content && !isEmptyNoteContent(newsletter.content)
-      ? getReadingTime(newsletter.content)
-      : null;
+  const minutes = newsletter.reading_minutes;
 
   return (
     <Link
@@ -65,7 +60,11 @@ export default function NewsletterCard({ newsletter }: NewsletterCardProps) {
           </h3>
           {newsletter.is_favorite && (
             <span className="mt-1 inline-flex shrink-0">
-              <Star size={13} aria-hidden className="text-favorite fill-favorite" />
+              <Star
+                size={13}
+                aria-hidden
+                className="text-favorite fill-favorite"
+              />
               <span className="sr-only">Favorite</span>
             </span>
           )}

@@ -5,9 +5,11 @@ import ListToolbar, { type FilterOption } from "@/app/components/ListToolbar";
 import type { SelectOption } from "@/app/components/StyledSelect";
 import { useUrlState } from "@/lib/hooks/useUrlState";
 import { matchesQuery } from "@/lib/utils/search";
-import type { Newsletter, NewslettersListProps } from "@/lib/types/newsletter";
+import type {
+  NewsletterListItem,
+  NewslettersListProps,
+} from "@/lib/types/newsletter";
 import Link from "next/link";
-import { htmlToPlainText } from "@/lib/utils/newsletter";
 import NewsletterCard from "@/app/(protected)/newsletters/_components/NewsletterCard";
 import EmptyState from "@/app/components/EmptyState";
 import { Globe, LayoutGrid, Lock, Plus, Star } from "lucide-react";
@@ -31,7 +33,7 @@ const SORT_OPTIONS: SelectOption[] = [
 
 const SORTERS: Record<
   NewsletterSort,
-  (a: Newsletter, b: Newsletter) => number
+  (a: NewsletterListItem, b: NewsletterListItem) => number
 > = {
   newest: (a, b) => b.created_at.localeCompare(a.created_at),
   oldest: (a, b) => a.created_at.localeCompare(b.created_at),
@@ -42,7 +44,10 @@ const SORTERS: Record<
     }),
 };
 
-const FILTER_TESTS: Record<NewsletterFilter, (n: Newsletter) => boolean> = {
+const FILTER_TESTS: Record<
+  NewsletterFilter,
+  (n: NewsletterListItem) => boolean
+> = {
   all: () => true,
   public: (n) => n.is_public,
   private: (n) => !n.is_public,
@@ -64,7 +69,7 @@ export default function NewslettersList({ newsletters }: NewslettersListProps) {
       new Map(
         newsletters.map((n) => [
           n.id,
-          [n.title, n.description, htmlToPlainText(n.content ?? "")].join(" "),
+          [n.title, n.description, n.body_text].join(" "),
         ]),
       ),
     [newsletters],

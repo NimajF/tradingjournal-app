@@ -13,6 +13,12 @@ export type Newsletter = {
   is_public: boolean;
 };
 
+// What a card in the list gets. The HTML stays on the server
+export type NewsletterListItem = Omit<Newsletter, "content"> & {
+  reading_minutes: number | null;
+  body_text: string;
+};
+
 export type NewsletterImage = {
   id: string;
   newsletter_id: string;
@@ -22,7 +28,7 @@ export type NewsletterImage = {
 };
 
 export type NewslettersListProps = {
-  newsletters: Newsletter[];
+  newsletters: NewsletterListItem[];
 };
 
 export type CreateNewsletterInput = {
