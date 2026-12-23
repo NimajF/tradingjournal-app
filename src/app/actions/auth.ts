@@ -43,7 +43,7 @@ export async function signUp(
         "Couldn't create your account. Try again.",
       ),
     };
-  if (taken) return { error: "Username already taken" };
+  if (taken) return { error: "Username already taken", fields: ["username"] };
 
   // Create the account. A database trigger reads the username from options.data
   // and creates the profile, so we get both or neither
@@ -53,7 +53,12 @@ export async function signUp(
     options: { data: { username: normalizedUsername } },
   });
 
-  if (error) return { error: error.message };
+  if (error) {
+    return {
+      error: error.message,
+      fields: error.code === "user_already_exists" ? ["email"] : [],
+    };
+  }
 
   // With a session the user is already logged in. Without one,
   // they have to confirm their email first
@@ -76,6 +81,13 @@ export async function signIn(email: string, password: string) {
   });
 
   if (error) {
+    // Both fields, so we don't say which one is wrong
+    if (error.code === "invalid_credentials") {
+      return {
+        error: "Incorrect email or password",
+        fields: ["email", "password"],
+      };
+    }
     return { error: error.message };
   }
 

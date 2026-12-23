@@ -4,6 +4,13 @@
   --field-border-hover: color-mix(in srgb, var(--foreground) 18%, transparent);
 }
 
+/* The focus rule mixes these two, so the field stays red while it has focus. */
+.auth-page input[aria-invalid="true"] {
+  --ring-color: var(--danger);
+  --field-border: var(--danger);
+  --field-border-hover: var(--danger);
+}
+
 /* Same layer as the global autofill rule so this one wins. */
 @layer base {
   .auth-page input:-webkit-autofill,
@@ -37,9 +44,20 @@
   }
 }
 
+.form-error {
+  animation: form-error var(--dur-2) var(--ease) both;
+}
+@keyframes form-error {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .auth-enter,
-  .auth-swap {
+  .auth-swap,
+  .form-error {
     animation: none;
   }
 }
