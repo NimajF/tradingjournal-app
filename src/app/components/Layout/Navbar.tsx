@@ -26,9 +26,7 @@ export default function Navbar({
       inert={hidden}
       data-clear={scrolled ? undefined : ""}
       className={`sticky top-0 z-50 border-b border-border-muted glass-bar transition-[opacity,translate,border-color] duration-200 data-clear:border-transparent motion-reduce:transition-none ${
-        hidden
-          ? "-translate-y-full opacity-0 pointer-events-none has-aria-expanded:translate-y-0 has-aria-expanded:opacity-100 has-aria-expanded:pointer-events-auto"
-          : ""
+        hidden ? "-translate-y-full opacity-0 pointer-events-none" : ""
       }`}
     >
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 h-14">

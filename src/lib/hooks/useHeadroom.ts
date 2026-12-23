@@ -19,7 +19,9 @@ export function useHeadroom(enabled: boolean) {
     function update() {
       const y = window.scrollY;
       setScrolled(y > SOLID_AFTER);
-      if (y < TOP_ZONE) {
+      // An open menu keeps the bar in place, otherwise it would end up inert
+      const menuOpen = document.querySelector('header [aria-expanded="true"]');
+      if (y < TOP_ZONE || menuOpen) {
         setHidden(false);
       } else if (Math.abs(y - lastY) > DELTA) {
         setHidden(y > lastY);
