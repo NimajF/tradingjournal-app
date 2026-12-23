@@ -395,42 +395,38 @@ function TradeModalContent({
 
         <div className={`${sectionCls} grid grid-cols-2 gap-x-3 gap-y-3`}>
           <Field label="Entry">
-            <WithCurrency currency={tradeFormData.currency}>
-              <input
-                type="number"
-                step="any"
-                inputMode="decimal"
-                aria-label="Entry price"
-                placeholder="—"
-                value={tradeFormData.entry_price ?? ""}
-                onChange={(e) =>
-                  setTradeFormData((prev) => ({
-                    ...prev,
-                    entry_price: toNumber(e.target.value),
-                  }))
-                }
-                className={numberCls}
-              />
-            </WithCurrency>
+            <input
+              type="number"
+              step="any"
+              inputMode="decimal"
+              aria-label="Entry price"
+              placeholder="—"
+              value={tradeFormData.entry_price ?? ""}
+              onChange={(e) =>
+                setTradeFormData((prev) => ({
+                  ...prev,
+                  entry_price: toNumber(e.target.value),
+                }))
+              }
+              className={`${fieldCls} font-mono tabular-nums`}
+            />
           </Field>
           <Field label="Exit">
-            <WithCurrency currency={tradeFormData.currency}>
-              <input
-                type="number"
-                step="any"
-                inputMode="decimal"
-                aria-label="Exit price"
-                placeholder="—"
-                value={tradeFormData.exit_price ?? ""}
-                onChange={(e) =>
-                  setTradeFormData((prev) => ({
-                    ...prev,
-                    exit_price: toNumber(e.target.value),
-                  }))
-                }
-                className={numberCls}
-              />
-            </WithCurrency>
+            <input
+              type="number"
+              step="any"
+              inputMode="decimal"
+              aria-label="Exit price"
+              placeholder="—"
+              value={tradeFormData.exit_price ?? ""}
+              onChange={(e) =>
+                setTradeFormData((prev) => ({
+                  ...prev,
+                  exit_price: toNumber(e.target.value),
+                }))
+              }
+              className={`${fieldCls} font-mono tabular-nums`}
+            />
           </Field>
           <Field label="Size">
             <input

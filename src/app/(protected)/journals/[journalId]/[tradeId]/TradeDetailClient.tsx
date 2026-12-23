@@ -313,21 +313,9 @@ export default function TradeDetailClient({
                       />
                     </span>
                   </span>
-                  <input
-                    type="text"
-                    maxLength={6}
-                    placeholder="USD"
-                    value={tradeFormData.currency ?? ""}
-                    onChange={(e) =>
-                      setTradeFormData((prev) => ({
-                        ...prev,
-                        currency: e.target.value.toUpperCase(),
-                      }))
-                    }
-                    aria-label="Currency"
-                    size={4}
-                    className="field-bare p-0 text-[13px] font-normal uppercase text-muted-fg field-sizing-content placeholder:text-subtle-fg"
-                  />
+                  <span className="text-[13px] font-normal text-muted-fg">
+                    {tradeFormData.currency}
+                  </span>
                 </span>
                 <TradeResultBadge result={derivedResult} />
               </Property>
