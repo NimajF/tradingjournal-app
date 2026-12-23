@@ -166,7 +166,7 @@ export async function updateTrade(tradeId: string, data: UpdateTradeInput) {
   // after() runs once the response is out, so Save doesn't wait for Cloudinary
   if (patch.notes !== undefined) {
     after(() =>
-      pruneNoteImages(supabase, "trade", tradeId, patch.notes ?? null),
+      pruneNoteImages(supabase, "trade", tradeId, patch.notes ?? null, user.id),
     );
   }
 
@@ -233,7 +233,9 @@ export async function deleteTradesBulk(tradeIds: string[]) {
   // Best effort, an orphaned file is harmless, a failed delete shouldnt
   // block the user.
   if (images?.length) {
-    await Promise.allSettled(images.map((img) => deleteImage(img.public_id)));
+    await Promise.allSettled(
+      images.map((img) => deleteImage(img.public_id, user.id)),
+    );
   }
 
   revalidatePath("/journals");

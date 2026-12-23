@@ -58,7 +58,7 @@ export async function uploadTradeImage(tradeId: string, file: File) {
     .single();
 
   if (error) {
-    await deleteImage(cloudinary.public_id).catch(() => {});
+    await deleteImage(cloudinary.public_id, user.id).catch(() => {});
     return {
       error: actionError(error, "Couldn't save the image. Try again."),
       data: null,

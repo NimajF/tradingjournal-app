@@ -71,7 +71,14 @@ export function uploadNewsletterContentImage(
   });
 }
 
-export async function deleteImage(publicId: string): Promise<void> {
+export async function deleteImage(
+  publicId: string,
+  userId: string,
+): Promise<void> {
+  // The id comes from a row the user can edit, so it could point to someone else's file
+  if (!publicId.startsWith(`trading-journal/users/${userId}/`)) {
+    throw new Error("Image doesn't belong to this user");
+  }
   const timestamp = String(Math.floor(Date.now() / 1000));
   const signature = createHash("sha1")
     .update(

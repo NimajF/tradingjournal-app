@@ -126,7 +126,13 @@ export async function updateNewsletter(
   // after() runs once the response is out, so Save doesn't wait for Cloudinary
   if (patch.content !== undefined) {
     after(() =>
-      pruneNoteImages(supabase, "newsletter", id, patch.content ?? null),
+      pruneNoteImages(
+        supabase,
+        "newsletter",
+        id,
+        patch.content ?? null,
+        user.id,
+      ),
     );
   }
 
@@ -221,14 +227,14 @@ export async function uploadNewsletterCoverImage(
     .eq("id", newsletterId)
     .eq("user_id", user.id);
   if (error) {
-    await deleteImage(cloudinary.public_id).catch(() => {});
+    await deleteImage(cloudinary.public_id, user.id).catch(() => {});
     return {
       error: actionError(error, "Couldn't save the cover. Try again."),
       data: null,
     };
   }
   if (current.cover_image_public_id) {
-    await deleteImage(current.cover_image_public_id).catch(() => {});
+    await deleteImage(current.cover_image_public_id, user.id).catch(() => {});
   }
   revalidatePath("/newsletters");
   return {
@@ -252,7 +258,7 @@ export async function deleteNewsletterCoverImage(newsletterId: string) {
     return { error: "No image to delete" };
 
   try {
-    await deleteImage(newsletter.cover_image_public_id);
+    await deleteImage(newsletter.cover_image_public_id, user.id);
   } catch (e) {
     return {
       error: actionError(e, "Couldn't delete the cover. Try again."),
@@ -351,7 +357,7 @@ export async function deleteNewsletter(id: string) {
   // Best effort: an orphaned file is harmless, a failed delete shouldnt
   // block user.
   if (publicIds.length) {
-    await Promise.allSettled(publicIds.map((pid) => deleteImage(pid)));
+    await Promise.allSettled(publicIds.map((pid) => deleteImage(pid, user.id)));
   }
 
   revalidatePath("/newsletters");

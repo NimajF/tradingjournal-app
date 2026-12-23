@@ -42,13 +42,13 @@ export async function uploadProfileImage(formData: FormData) {
     .eq("id", user.id);
 
   if (error) {
-    await deleteImage(cloudinary.public_id).catch(() => {});
+    await deleteImage(cloudinary.public_id, user.id).catch(() => {});
     console.error("Update failed:", error);
     return { error: "Couldn't save the image. Try again.", data: null };
   }
   // Best effort, an orphaned file is harmless and shouldn't fail the upload.
   if (current?.avatar_public_id) {
-    await deleteImage(current.avatar_public_id).catch(() => {});
+    await deleteImage(current.avatar_public_id, user.id).catch(() => {});
   }
   revalidatePath("/settings");
   return { error: null, data: { url: cloudinary.url } };
@@ -67,7 +67,7 @@ export async function deleteProfileImage() {
   if (!profile?.avatar_public_id) return { error: "No image to delete" };
 
   try {
-    await deleteImage(profile.avatar_public_id);
+    await deleteImage(profile.avatar_public_id, user.id);
   } catch (e) {
     console.error("Avatar delete failed:", e);
     return { error: "Couldn't remove the image. Try again." };

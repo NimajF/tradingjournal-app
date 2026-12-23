@@ -16,6 +16,7 @@ export async function pruneNoteImages(
   kind: keyof typeof TABLES,
   ownerId: string,
   html: string | null,
+  userId: string,
 ) {
   const { table, column } = TABLES[kind];
   // The HTML comes from sanitize-html, which always writes attributes with double quotes
@@ -33,7 +34,7 @@ export async function pruneNoteImages(
   if (orphans.length === 0) return;
 
   const results = await Promise.allSettled(
-    orphans.map((r) => deleteImage(r.public_id)),
+    orphans.map((r) => deleteImage(r.public_id, userId)),
   );
 
   // Only drop the rows whose file is really gone from Cloudinary
