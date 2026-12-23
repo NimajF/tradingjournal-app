@@ -1,19 +1,20 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth/session";
+import { actionError } from "@/lib/actionError";
 import {
   validateUsername,
   validatePassword,
 } from "@/lib/validations/validations";
-import { redirect } from "next/navigation";
 
 export async function signUp(
   email: string,
   password: string,
   username: string,
 ) {
-  // Basic validation
+  // Check the data first and stop early if something is wrong
   if (!email || !password) {
     return { error: "Email and password required" };
   }
@@ -22,31 +23,40 @@ export async function signUp(
     return { error: "Password must be at least 6 characters" };
   }
 
+  // Usernames are always saved in lowercase and without spaces around
   const normalizedUsername = username.trim().toLowerCase();
   const usernameError = validateUsername(normalizedUsername);
   if (usernameError) return { error: usernameError };
 
   const supabase = await createClient();
 
+  // rpc runs a function that lives in the database. We need it because
+  // someone who isn't logged in yet can't read the profiles table
+  const { data: taken, error: takenError } = await supabase.rpc(
+    "username_taken",
+    { name: normalizedUsername },
+  );
+  if (takenError)
+    return {
+      error: actionError(
+        takenError,
+        "Couldn't create your account. Try again.",
+      ),
+    };
+  if (taken) return { error: "Username already taken" };
+
+  // Create the account. A database trigger reads the username from options.data
+  // and creates the profile, so we get both or neither
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
+    options: { data: { username: normalizedUsername } },
   });
+
   if (error) return { error: error.message };
 
-  // Create profile
-  if (data.user?.id) {
-    const { error: profileError } = await supabase.from("profiles").insert({
-      id: data.user.id,
-      username: normalizedUsername,
-    });
-    if (profileError) {
-      if (profileError.code === "23505")
-        return { error: "Username already taken" };
-      return { error: "Couldn't create your profile" };
-    }
-  }
-
+  // With a session the user is already logged in. Without one,
+  // they have to confirm their email first
   if (data.session) {
     redirect("/journals");
   }
@@ -79,6 +89,7 @@ export async function signOut() {
 }
 
 export async function changePassword(newPassword: string) {
+  // Anyone can call a server action, so check there is a logged in user
   await requireUser();
 
   const validationError = validatePassword(newPassword);
