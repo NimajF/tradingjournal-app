@@ -1,13 +1,13 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import ListToolbar, { type FilterOption } from "@/app/components/ListToolbar";
 import type { SelectOption } from "@/app/components/StyledSelect";
 import { useUrlState } from "@/lib/hooks/useUrlState";
 import { matchesQuery } from "@/lib/utils/search";
 import Link from "next/link";
 import { JournalWithTradeCount, JournalsListProps } from "@/lib/types/journal";
-import { formatRelativeDay } from "@/lib/utils/format";
+import { formatDate, formatRelativeDay } from "@/lib/utils/format";
 import EmptyState from "@/app/components/EmptyState";
 import SymbolIcon from "@/app/components/SymbolIcon";
 import { LayoutGrid, Plus, Star } from "lucide-react";
@@ -49,6 +49,16 @@ const SORTERS: Record<JournalSort, JournalComparator> = {
 
 const MAX_SYMBOLS = 3;
 
+// The server runs in UTC, so "today" is only worked out in the browser
+function LastTraded({ date }: { date: string }) {
+  const label = useSyncExternalStore(
+    () => () => {},
+    () => formatRelativeDay(date), // browser
+    () => formatDate(date), // server and first render
+  );
+  return <span className="ml-auto">{label}</span>;
+}
+
 function JournalCard({ journal }: { journal: JournalWithTradeCount }) {
   const shown = journal.symbols.slice(0, MAX_SYMBOLS);
   const hidden = journal.symbols.length - shown.length;
@@ -70,7 +80,11 @@ function JournalCard({ journal }: { journal: JournalWithTradeCount }) {
         </h3>
         {journal.is_favorite && (
           <span className="inline-flex shrink-0">
-            <Star size={12} aria-hidden className="text-favorite fill-favorite" />
+            <Star
+              size={12}
+              aria-hidden
+              className="text-favorite fill-favorite"
+            />
             <span className="sr-only">Favorite</span>
           </span>
         )}
@@ -121,9 +135,7 @@ function JournalCard({ journal }: { journal: JournalWithTradeCount }) {
               <span className="text-loss">{journal.losses}L</span>
             </span>
             {journal.last_trade_date && (
-              <span className="ml-auto">
-                {formatRelativeDay(journal.last_trade_date)}
-              </span>
+              <LastTraded date={journal.last_trade_date} />
             )}
           </>
         )}
