@@ -12,13 +12,23 @@ export function useUrlState<T extends string>(
   allowed?: readonly T[],
 ) {
   const searchParams = useSearchParams();
-  const [value, setValue] = useState<T>(() => {
-    const raw = searchParams.get(key);
-    if (raw === null) return defaultValue;
-    // A hand-edited ?sort=garbage falls back instead of breaking the list.
-    if (allowed && !allowed.includes(raw as T)) return defaultValue;
-    return raw as T;
-  });
+  const raw = searchParams.get(key);
+
+  // A hand-edited ?sort=garbage falls back instead of breaking the list.
+  const parse = (param: string | null) => {
+    if (param === null) return defaultValue;
+    if (allowed && !allowed.includes(param as T)) return defaultValue;
+    return param as T;
+  };
+
+  const [value, setValue] = useState<T>(() => parse(raw));
+  const [lastRaw, setLastRaw] = useState(raw);
+
+  // The URL changed from outside, like the sidebar link to the same page
+  if (raw !== lastRaw) {
+    setLastRaw(raw);
+    setValue(parse(raw));
+  }
 
   const update = (next: T) => {
     setValue(next);
