@@ -54,10 +54,6 @@ export async function updateSession(request: NextRequest) {
 
   const isAuthenticated = !!data?.claims;
 
-  if (isAuthenticated && (pathname === "/login" || pathname === "/register")) {
-    return redirectTo("/journals");
-  }
-
   if (!isAuthenticated && protectedRoutes.some((r) => pathname.startsWith(r))) {
     return redirectTo("/login");
   }
