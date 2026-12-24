@@ -53,6 +53,8 @@ export async function uploadTradeImage(tradeId: string, file: File) {
       trade_id: tradeId,
       cloudinary_url: cloudinary.url,
       public_id: cloudinary.public_id,
+      // Unused until a saved note uses it, so an abandoned upload gets cleaned up
+      orphaned_at: new Date().toISOString(),
     })
     .select()
     .single();
