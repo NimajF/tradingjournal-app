@@ -82,11 +82,14 @@ export async function deleteImage(
   const timestamp = String(Math.floor(Date.now() / 1000));
   const signature = createHash("sha1")
     .update(
-      `public_id=${publicId}&timestamp=${timestamp}${process.env.CLOUDINARY_API_SECRET}`,
+      // Signed params go in alphabetical order
+      `invalidate=true&public_id=${publicId}&timestamp=${timestamp}${process.env.CLOUDINARY_API_SECRET}`,
     )
     .digest("hex");
 
   const form = new FormData();
+  // Also clears CDN copies, so a deleted image stops showing
+  form.append("invalidate", "true");
   form.append("public_id", publicId);
   form.append("timestamp", timestamp);
   form.append("api_key", process.env.CLOUDINARY_API_KEY!);
