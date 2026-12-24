@@ -2,31 +2,45 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "./components/Layout/ThemeProvider";
-import Navbar from "./components/Layout/Navbar";
-import Footer from "./components/Layout/Footer";
+import { InlineScript } from "./components/Layout/InlineScript";
+import { APP_NAME } from "@/lib/constants/app";
+import { DEFAULT_COLOR_THEME, THEME_IDS } from "@/lib/constants/themes";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Geist for the whole UI. It's a variable font, so any weight works (like 450).
+// It's already tight, so no negative letter-spacing like we had with Inter.
+const geist = Geist({
+  variable: "--font-geist",
   subsets: ["latin"],
+  display: "swap",
 });
 
+// Only for numbers that need to line up in a column.
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "TradeJournal — Your trading journal, rebuilt.",
+  title: {
+    default: `${APP_NAME}: Document your trades and analysis`,
+    template: `%s · ${APP_NAME}`,
+  },
   description:
-    "Log trades, write analysis, and track your performance in a minimal, private workspace built for serious traders.",
+    "A private workspace to log trades, write your analysis, and organize it across journals and newsletters. Free to use, with no broker connection required.",
 };
 
-// Runs before React hydrates to avoid a flash of the wrong theme
+// Runs before hydration so there's no flash of the wrong theme. Unknown palette
+// ids fall back to the default, and the old `skin` key gets removed.
 const themeScript = `
 try {
   var t = localStorage.getItem('theme');
   var dark = t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches);
   if (dark) document.documentElement.classList.add('dark');
+  var ids = ${JSON.stringify(THEME_IDS)};
+  var ct = localStorage.getItem('color-theme');
+  document.documentElement.setAttribute('data-theme', ids.indexOf(ct) === -1 ? '${DEFAULT_COLOR_THEME}' : ct);
+  localStorage.removeItem('skin');
 } catch(e) {}
 `;
 
@@ -37,17 +51,14 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full`}
+      data-scroll-behavior="smooth"
+      className={`${geist.variable} ${geistMono.variable} h-full`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <InlineScript html={themeScript} />
       </head>
-      <body className="min-h-full flex flex-col antialiased bg-background text-foreground">
-        <ThemeProvider>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </ThemeProvider>
+      <body className="antialiased bg-background text-foreground">
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

@@ -1,0 +1,95 @@
+/* Colors come from the Terminal tokens, scoped by data-theme on .overlay. */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  overflow-y: auto;
+  padding: 48px 20px;
+  background: var(--view);
+  color: var(--foreground);
+  color-scheme: dark;
+  scrollbar-color: var(--border-base) transparent;
+}
+
+/* Auto margins center it without cutting off the top on short screens. */
+.content {
+  margin: auto;
+  width: min(440px, 100%);
+  text-align: center;
+}
+
+.code {
+  margin: 0;
+  font-size: clamp(6rem, 22vw, 9rem);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.title {
+  margin: 20px 0 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.lede {
+  margin: 8px auto 0;
+  max-width: 34ch;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted-fg);
+  text-wrap: balance;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 28px;
+}
+
+.entry {
+  margin: 48px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-muted);
+  text-align: left;
+}
+
+.entryRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.symbol {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 13px;
+}
+
+.pnl {
+  flex-shrink: 0;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--loss);
+}
+
+.note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--subtle-fg);
+}

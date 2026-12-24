@@ -1,0 +1,197 @@
+/* Dark mode palettes. Each sets raw --p-* colors, globals.css mixes the tints. */
+
+/* Terminal, the default. Also the fallback while <html> has no data-theme.
+   Not plain :root, or keys another palette leaves out would stay Terminal's. */
+:root:not([data-theme]),
+[data-theme="terminal"] {
+  --p-background:       #09090B;
+  --p-view:             #131316;
+  --p-shell:            #131316;
+  --p-sheet:            #18181C;
+  --p-surface:          #1C1C20;
+  --p-surface-alt:      #242428;
+  --p-surface-raised:   #303036;
+  --p-surface-overlay:  #202024;
+  --p-surface-inset:    #0E0E11;
+  --p-border-muted:     #26262B;
+  --p-border:           #2E2E34;
+  --p-border-base:      #3E3E45;
+  --p-foreground:       #EDEDEF;
+  --p-muted-fg:         #A1A1A6;
+  --p-subtle-fg:        #8E8E93;
+  --p-accent:           #A8E78C;
+  --p-accent-hover:     #BDF2A3;
+  --p-accent-fg:        #0E1A07;
+  --p-accent-muted:     #17230F;
+  --p-profit:           #A8E78C;
+  --p-profit-fg:        #0E1A07;
+  --p-profit-muted-fg:  #BDF2A3;
+  --p-loss:             #C493E8;
+  --p-loss-fg:          #1D0B26;
+  --p-loss-muted-fg:    #DAB2F3;
+  --p-favorite:         #EBC05A;
+  --p-btn-bg:           #4F7A3E;
+  --p-btn-bg-hover:     #578445;
+  --p-btn-fg:           #F9F9F9;
+  --p-btn-border:       #6A9656;
+  --p-btn-border-hover: #74A060;
+}
+
+[data-theme="mint"] {
+  --p-background:       #070709;
+  --p-view:             #0B0B0E;
+  --p-shell:            #0B0B0E;
+  --p-surface:          #131316;
+  --p-surface-alt:      #1B1B1F;
+  --p-surface-raised:   #26262B;
+  --p-surface-overlay:  #17171A;
+  --p-surface-inset:    #08080A;
+  --p-border-muted:     #1C1C20;
+  --p-border:           #232327;
+  --p-border-base:      #303036;
+  --p-foreground:       #E4E4E7;
+  --p-muted-fg:         #A1A1AA;
+  --p-subtle-fg:        #8F8F98;
+  --p-accent:           #86EFAC;
+  --p-accent-hover:     #A7F3C4;
+  --p-accent-fg:        #052E16;
+  --p-accent-muted:     #0F1F17;
+  --p-profit:           #75D291;
+  --p-profit-fg:        #03170A;
+  --p-profit-muted-fg:  #96E3AA;
+  --p-loss:             #EC7385;
+  --p-loss-fg:          #2A0410;
+  --p-loss-muted-fg:    #FA96A3;
+  --p-favorite:         #E8BF5E;
+  --p-btn-bg:           #22763F;
+  --p-btn-bg-hover:     #247A44;
+  --p-btn-fg:           #f0f0f0;
+  --p-btn-border:       #36AC62;
+  --p-btn-border-hover: #46B86E;
+}
+
+[data-theme="graphite"] {
+  --p-background:       #0F0F0F;
+  --p-view:             #171717;
+  --p-shell:            #171717;
+  --p-surface:          #1F1F1F;
+  --p-surface-alt:      #262626;
+  --p-surface-raised:   #323232;
+  --p-surface-overlay:  #222222;
+  --p-surface-inset:    #121212;
+  --p-border-muted:     #282828;
+  --p-border:           #2E2E2E;
+  --p-border-base:      #3E3E3E;
+  --p-foreground:       #FAFAFA;
+  --p-muted-fg:         #B4B4B4;
+  --p-subtle-fg:        #929292;
+  --p-accent:           #3ECF8E;
+  --p-accent-hover:     #5BDBA2;
+  --p-accent-fg:        #00170C;
+  --p-accent-muted:     #0D2F1F;
+  --p-profit:           #3ECF8E;
+  --p-profit-fg:        #00170C;
+  --p-profit-muted-fg:  #5BDBA2;
+  --p-loss:             #E57DB1;
+  --p-loss-fg:          #26071A;
+  --p-loss-muted-fg:    #F4A0C8;
+  --p-favorite:         #EDC04F;
+  --p-btn-bg:           #00744A;
+  --p-btn-bg-hover:     #007B4F;
+  --p-btn-fg:           #FFFFFF;
+  --p-btn-border:       #27845b;
+  --p-btn-border-hover: #2F8E63;
+}
+
+[data-theme="amber"] {
+  --p-background:       #0B0907;
+  --p-view:             #16130F;
+  --p-shell:            #16130F;
+  --p-surface:          #201C17;
+  --p-surface-alt:      #28241F;
+  --p-surface-raised:   #35302A;
+  --p-surface-overlay:  #24201B;
+  --p-surface-inset:    #110E0A;
+  --p-border-muted:     #2A2621;
+  --p-border:           #332E27;
+  --p-border-base:      #443E37;
+  --p-foreground:       #F4EFE7;
+  --p-muted-fg:         #BAB1A5;
+  --p-subtle-fg:        #A4998D;
+  --p-accent:           #FFAD25;
+  --p-accent-hover:     #FFC35D;
+  --p-accent-fg:        #251000;
+  --p-accent-muted:     #32220E;
+  --p-profit:           #4BD3C0;
+  --p-profit-fg:        #001713;
+  --p-profit-muted-fg:  #87E1D2;
+  --p-loss:             #EF7CAC;
+  --p-loss-fg:          #270B17;
+  --p-loss-muted-fg:    #FAA3C4;
+  --p-favorite:         #F0DA7A;
+  --p-nav-bg:           #311F08;
+  --p-nav-fg:           #FFBB49;
+  --p-nav-icon:         #FFBB49;
+  --p-nav-edge:         #593808;
+}
+
+[data-theme="nocturne"] {
+  --p-background:       #191A21;
+  --p-view:             #21222C;
+  --p-shell:            #21222C;
+  --p-surface:          #282A36;
+  --p-surface-alt:      #343746;
+  --p-surface-raised:   #424450;
+  --p-surface-overlay:  #2D2F3D;
+  --p-surface-inset:    #1E1F29;
+  --p-border-muted:     #303241;
+  --p-border:           #3A3C4E;
+  --p-border-base:      #4D5066;
+  --p-foreground:       #F8F8F2;
+  --p-muted-fg:         #CBCDDB;
+  --p-subtle-fg:        #A2B0D8;
+  --p-accent:           #BD93F9;
+  --p-accent-hover:     #CFAEFB;
+  --p-accent-fg:        #1A0B33;
+  --p-accent-muted:     #3A3356;
+  --p-profit:           #50FA7B;
+  --p-profit-fg:        #021A08;
+  --p-profit-muted-fg:  #8AFBA6;
+  --p-loss:             #FF79C6;
+  --p-loss-fg:          #2A0619;
+  --p-loss-muted-fg:    #FFA3D8;
+  --p-favorite:         #F1FA8C;
+  --p-nav-bg:           #44475A;
+  --p-nav-fg:           #F8F8F2;
+  --p-nav-icon:         #BD93F9;
+  --p-nav-edge:         #525670;
+}
+
+[data-theme="fjord"] {
+  --p-background:       #242933;
+  --p-view:             #292E39;
+  --p-shell:            #292E39;
+  --p-surface:          #2E3440;  
+  --p-surface-alt:      #3B4252;  
+  --p-surface-raised:   #434C5E;  
+  --p-surface-overlay:  #333A47;
+  --p-surface-inset:    #21252E;
+  --p-border-muted:     #383F4D;
+  --p-border:           #434C5E;
+  --p-border-base:      #4C566A;  
+  --p-foreground:       #ECEFF4;  
+  --p-muted-fg:         #D8DEE9;  
+  --p-subtle-fg:        #AEB7C8;
+  --p-accent:           #88C0D0;  
+  --p-accent-hover:     #9FCEDC;
+  --p-accent-fg:        #1C2530;
+  --p-accent-muted:     #23424B;
+  --p-profit:           #A3BE8C;  
+  --p-profit-fg:        #1A2312;
+  --p-profit-muted-fg:  #BCD2A8;
+  --p-loss:             #C9A2C2;  
+  --p-loss-fg:          #241A22;
+  --p-loss-muted-fg:    #DDBDD7;
+  --p-favorite:         #EBCB8B;
+  --p-ring:             #81A1C1;  
+}

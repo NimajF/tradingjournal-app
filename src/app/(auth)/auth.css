@@ -1,0 +1,63 @@
+.auth-page input {
+  --field-bg: color-mix(in srgb, var(--surface-alt) 50%, transparent);
+  --field-border: color-mix(in srgb, var(--foreground) 13%, transparent);
+  --field-border-hover: color-mix(in srgb, var(--foreground) 18%, transparent);
+}
+
+/* The focus rule mixes these two, so the field stays red while it has focus. */
+.auth-page input[aria-invalid="true"] {
+  --ring-color: var(--danger);
+  --field-border: var(--danger);
+  --field-border-hover: var(--danger);
+}
+
+/* Same layer as the global autofill rule so this one wins. */
+@layer base {
+  .auth-page input:-webkit-autofill,
+  .auth-page input:-webkit-autofill:hover,
+  .auth-page input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px color-mix(in srgb, var(--surface-alt) 50%, var(--view)) inset !important;
+  }
+}
+
+.auth-enter {
+  animation: auth-enter 560ms var(--ease) both;
+}
+.auth-enter-late {
+  animation-delay: 160ms;
+}
+@keyframes auth-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(4px);
+  }
+}
+
+.auth-swap {
+  animation: auth-swap var(--dur-3) var(--ease) both;
+}
+@keyframes auth-swap {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+.form-error {
+  animation: form-error var(--dur-2) var(--ease) both;
+}
+@keyframes form-error {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-enter,
+  .auth-swap,
+  .form-error {
+    animation: none;
+  }
+}

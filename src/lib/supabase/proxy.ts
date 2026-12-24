@@ -1,27 +1,10 @@
-import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { createServerClient } from "@supabase/ssr";
+
+const protectedRoutes = ["/journals", "/newsletters", "/settings", "/profile"];
 
 export async function updateSession(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-
-  const authCookie = request.cookies.get("sb-access-token");
-  const isAuthenticated = !!authCookie;
-
-  if (isAuthenticated && (pathname === "/login" || pathname === "/register")) {
-    return NextResponse.redirect(new URL("/journal", request.url));
-  }
-
-  const protectedRoutes = ["/journal", "/newsletter", "/settings", "/profile"];
-  if (
-    !isAuthenticated &&
-    protectedRoutes.some((route) => pathname.startsWith(route))
-  ) {
-    return NextResponse.redirect(new URL("/login", request.url));
-  }
-
-  let supabaseResponse = NextResponse.next({
-    request,
-  });
+  let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -31,31 +14,40 @@ export async function updateSession(request: NextRequest) {
         getAll() {
           return request.cookies.getAll();
         },
-        setAll(cookiesToSet, headers) {
+        setAll(cookiesToSet) {
+          // 1. Mutate the requests cookies so that the next middleware/route sees the updated cookies.
           cookiesToSet.forEach(({ name, value }) =>
             request.cookies.set(name, value),
           );
-          supabaseResponse = NextResponse.next({
-            request,
-          });
+          // 2. Reconstruct the response with the mutated req, then set the cookies on the response so that the client sees the updated cookies.
+          supabaseResponse = NextResponse.next({ request });
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options),
-          );
-          Object.entries(headers).forEach(([key, value]) =>
-            supabaseResponse.headers.set(key, value),
           );
         },
       },
     },
   );
+  const { pathname } = request.nextUrl;
+  const { data, error } = await supabase.auth.getClaims();
 
-  // Do not run code between createServerClient and
-  // supabase.auth.getClaims(). A simple mistake could make it very hard to debug
-  // issues with users being randomly logged out.
+  if (
+    error?.code === "refresh_token_already_used" ||
+    error?.code === "refresh_token_not_found"
+  ) {
+    // If the refresh token has already been used, signout user and clear session.
+    await supabase.auth.signOut();
+  }
 
-  // IMPORTANT: If you remove getClaims() and you use server-side rendering
-  // with the Supabase client, your users may be randomly logged out.
-  await supabase.auth.getClaims();
+  const isAuthenticated = !!data?.claims;
+
+  if (isAuthenticated && (pathname === "/login" || pathname === "/register")) {
+    return NextResponse.redirect(new URL("/journals", request.url));
+  }
+
+  if (!isAuthenticated && protectedRoutes.some((r) => pathname.startsWith(r))) {
+    return NextResponse.redirect(new URL("/login", request.url));
+  }
 
   return supabaseResponse;
 }

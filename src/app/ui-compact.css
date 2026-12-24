@@ -1,0 +1,111 @@
+/* Only active when UI_STYLE is "compact" (src/lib/constants/app.ts). The shell
+   div carries data-ui, and <html> gets it too for modals in <body>.
+   Unlayered on purpose so it beats the utilities the components set. */
+
+/* Tokens. :root[...] so it beats .dark on <html>, the plain one covers
+   the shell div. */
+:root[data-ui="compact"],
+[data-ui="compact"] {
+  --radius-btn: 8px;
+  --radius-md: 8px;
+
+  --btn-bg: var(--accent);
+  --btn-bg-hover: var(--accent-hover);
+  --btn-fg: var(--accent-fg);
+  --btn-border: transparent;
+  --btn-border-hover: transparent;
+
+  --field-bg: var(--surface-inset);
+  --field-border: var(--border-base);
+  --field-border-hover: color-mix(in srgb, var(--foreground) 24%, var(--border-base));
+}
+
+:root.dark[data-ui="compact"],
+.dark [data-ui="compact"] {
+  --field-bg: color-mix(in srgb, var(--foreground) 4%, transparent);
+}
+
+.dark [data-ui="compact"] {
+  --border: var(--border-muted);
+}
+
+/* Neutral, not the accent: in Terminal the accent is also the profit color. */
+:root[data-ui="compact"],
+[data-ui="compact"] {
+  --nav-bg: var(--p-nav-bg, var(--surface-alt));
+  --nav-fg: var(--p-nav-fg, var(--foreground));
+  --nav-icon: var(--p-nav-icon, var(--accent));
+  --nav-edge: var(--p-nav-edge, var(--border));
+
+  --radius-2xl: 12px;
+
+  --sidebar-bg: var(--surface);
+}
+
+[data-ui="compact"] .btn:not(.btn-icon) {
+  min-height: 2rem;
+  padding: 0.25rem 0.8125rem;
+  font-size: 13px;
+}
+[data-ui="compact"] .btn-lg:not(.btn-icon) { min-height: 2rem; padding: 0.25rem 0.875rem; }
+[data-ui="compact"] .btn-xl:not(.btn-icon) { min-height: 2.25rem; padding: 0.375rem 1rem; font-size: 13px; }
+[data-ui="compact"] .btn-sm:not(.btn-icon) { min-height: 1.75rem; padding: 0 0.6875rem; font-size: 12.5px; }
+[data-ui="compact"] .btn-xs:not(.btn-icon) { min-height: 1.625rem; padding: 0 0.5625rem; font-size: 12.5px; gap: 0.375rem; }
+[data-ui="compact"] .btn-icon { padding: 0.3125rem; }
+[data-ui="compact"] :is(.btn-primary, .btn-add) { font-weight: 550; }
+[data-ui="compact"] .btn:not(:disabled):active { transform: translateY(1px); }
+
+[data-ui="compact"] .segmented:not(.segmented-wash) {
+  border-color: transparent;
+  background-color: var(--field-bg);
+}
+[data-ui="compact"] .segmented-item {
+  padding: 0 0.5625rem;
+  border-radius: var(--radius-xs);
+  font-size: 12.5px;
+}
+/* A segmented that stretches its items (h-auto, like Side in the trade
+   form) takes the height of its box, fixing one here pushed it out. */
+[data-ui="compact"] .segmented:not(.segmented-sm) .segmented-item:not(.h-auto) { height: 1.625rem; }
+[data-ui="compact"] .segmented-item:hover { background-color: transparent; }
+[data-ui="compact"] .segmented:not(.segmented-wash) .segmented-item[aria-pressed="true"] {
+  background-color: color-mix(in srgb, var(--foreground) 7%, transparent);
+  box-shadow: none;
+}
+
+/* The select trigger is a button, so it's matched by its variant. A field
+   skeleton stands in for a field, so it takes the same height. */
+[data-ui="compact"] :is(input, select):is(.h-8, .h-9),
+[data-ui="compact"] .segmented.h-8,
+[data-ui="compact"] [data-slot="field-skeleton"],
+[data-ui="compact"] button:is([data-variant="field"], [data-variant="cell"]) { height: 1.875rem; }
+[data-ui="compact"] :is(input:not([type="search"]), select).h-9,
+[data-ui="compact"] button[data-variant="field"] { padding-inline: 0.625rem; }
+[data-ui="compact"] :is(input, select):is(.h-8, .h-9),
+[data-ui="compact"] button:is([data-variant="field"], [data-variant="cell"]) { font-size: 13px; }
+
+[data-ui="compact"] [data-slot="dialog-surface"] { border-radius: 12px; }
+[data-ui="compact"] [data-slot="dialog-title"] { font-size: 15px; }
+
+[data-ui="compact"] :is(h1, input).text-\[1\.875rem\] {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+[data-ui="compact"] .nav-link.h-8 { height: 1.875rem; font-size: 13px; }
+[data-ui="compact"] [data-slot="app-navbar"] .text-sm { font-size: 13px; }
+
+[data-ui="compact"] [data-slot="journal-trades-table"] th {
+  padding-block: 0;
+  height: 2.125rem;
+}
+
+@media (pointer: coarse) {
+  [data-ui="compact"] .btn:not(.btn-icon) { min-height: 2.25rem; }
+  [data-ui="compact"] :is(input, select):is(.h-8, .h-9),
+  [data-ui="compact"] [data-slot="field-skeleton"],
+  [data-ui="compact"] button:is([data-variant="field"], [data-variant="cell"]) { height: 2.25rem; }
+  [data-ui="compact"] .nav-link.h-8 { height: 2.25rem; }
+}

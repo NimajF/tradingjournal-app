@@ -1,127 +1,1398 @@
 @import "tailwindcss";
+@import "./themes.css";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./ui-compact.css";
 
-/* Class-based dark mode — toggles with .dark on <html> */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Light theme */
 :root {
-  --background:    #ffffff;
-  --surface:       #f6f8fa;
-  --surface-alt:   #eaeef2;
-  --border:        #d0d7de;
-  --border-muted:  #eaecef;
-  --foreground:    #1f2328;
-  --muted-fg:      #57606a;
-  --subtle-fg:     #8c959f;
-  --accent:        #1f883d;
-  --accent-hover:  #1a7f37;
-  --accent-fg:     #ffffff;
-  --accent-muted:  #dafbe1;
-  --accent-muted-fg: #1a7f37;
-  --danger:        #cf222e;
-  --hero-glow:     rgba(31, 136, 61, 0.07);
+  --font-ui: var(--font-geist), Inter, ui-sans-serif, system-ui, -apple-system,
+               "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-numeric: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo,
+               Consolas, monospace;
+  --font-title: var(--font-ui);
+
+  --radius-btn:       8px;
+  --radius-xs:        4px;
+  --radius-sm:        8px;
+  --radius:           10px;
+  --radius-md:        10px;
+  --radius-lg:        14px;
+  --radius-xl:        16px;
+  --radius-2xl:       18px;
+  --radius-3xl:       20px;
+  --radius-full:      9999px;
+
+  --ease:             cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-emphasized:  cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-in-out:      cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-1:            110ms;
+  --dur-2:            160ms;
+  --dur-3:            240ms;
+  --dur-4:            340ms;
+
+  /* Not used anymore, kept so old references still get a valid value. */
+  --rim-tint:         transparent;
+  --sheen:            transparent;
+  --btn-glow:         transparent;
+
+  --hover:            color-mix(in srgb, var(--foreground) 6%, transparent);
+  --selected:         color-mix(in srgb, var(--foreground) 9%, transparent);
+  --stripe:           color-mix(in srgb, var(--foreground) 3%, transparent);
+
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-overlay);
+  --popover-foreground: var(--foreground);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-fg);
+  --secondary: var(--surface-alt);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--surface-alt);
+  --muted-foreground: var(--muted-fg);
+  --accent-foreground: var(--accent-fg);
+  --destructive: var(--danger);
+  --input: var(--border-base);
+  --ring: var(--accent);
+  --chart-1: var(--accent);
+  --chart-2: var(--profit);
+  --chart-3: var(--info);
+  --chart-4: var(--warning);
+  --chart-5: var(--loss);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--accent);
+  --sidebar-primary-foreground: var(--accent-fg);
+  --sidebar-accent: var(--surface-alt);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--accent);
 }
 
-/* Dark theme */
+:root {
+  color-scheme: light;
+
+  --background:       #F3F2F0;
+  --view:             #FBFAF9;
+  --shell:            #FBFAF9;
+  --surface:          #FFFFFF;
+  --surface-alt:      #F6F5F4;
+  --surface-raised:   #EFEEED;
+  --surface-overlay:  #FFFFFF;
+  --surface-inset:    #F3F2F0;
+
+  --border-muted:     #EFEEED;
+  --border:           #E4E3E1;
+  --border-base:      #D2D1CE;
+
+  --foreground:       #1D1C20;
+  --muted-fg:         #575453;
+  --subtle-fg:        #6B6865;
+
+  --accent:           #1D1C20;
+  --accent-hover:     #2F2D33;
+  --accent-fg:        #FFFFFF;
+  --accent-muted:     #F3F2F0;
+  --accent-muted-fg:  #1D1C20;
+  --accent-ring:      rgba(29, 28, 32, 0.2);
+
+  --add:              var(--accent);
+  --add-hover:        var(--accent-hover);
+  --add-fg:           var(--accent-fg);
+  --add-ring:         var(--accent-ring);
+  --add-muted:        var(--accent-muted);
+  --add-muted-fg:     var(--accent-muted-fg);
+  --add-muted-hover:  #EAE9E7;
+
+  --profit:           #357426;
+  --profit-fg:        #FFFFFF;
+  --profit-muted:     #E8FAE3;
+  --profit-muted-fg:  #316A23;
+  --loss:             #833EA7;
+  --loss-fg:          #FFFFFF;
+  --loss-muted:       #F9ECFF;
+  --loss-muted-fg:    #753597;
+
+  --favorite:         #C28500;
+
+  /* --danger is for text, borders and rings. --danger-solid fills the confirm button. */
+  --danger:             #C9372C;
+  --danger-solid:       #C9372C;
+  --danger-solid-hover: #B02E24;
+  --danger-solid-fg:    #FFFFFF;
+  --warning:          #8A5600;
+  --warning-muted:    #FEF1E3;
+  --warning-muted-fg: #7E4F00;
+  --info:             #0068A5;
+  --info-muted:       #EAF5FF;
+  --info-muted-fg:    #005F98;
+
+  --shadow-rgb:       17 17 19;
+  --shadow-xs:        none;
+  --shadow-sm:        none;
+  --shadow-md:        0 8px 24px -10px rgb(17 17 19 / 0.14);
+  --shadow-lg:        0 14px 36px -12px rgb(17 17 19 / 0.16);
+  --shadow-xl:        0 22px 50px -16px rgb(17 17 19 / 0.18);
+  --shadow-2xl:       0 32px 72px -24px rgb(17 17 19 / 0.22);
+  --shadow-card:      0 0 #0000;   /* can't be "none", utilities combine it with other shadows */
+  --shadow-lift:      0 10px 22px -14px rgb(20 20 24 / 0.22);
+  --lift-edge:        #D2D1CE;
+  --glow:             0 0 0 4px rgba(29, 28, 32, 0.1);
+
+  --overlay:          rgba(29, 28, 32, 0.12);
+  --hero-glow:        rgba(61, 127, 30, 0.06);
+  --hero-glow-2:      rgba(61, 127, 30, 0.03);
+
+  --btn-bg:           #2F2D33;
+  --btn-bg-hover:     color-mix(in oklab, var(--btn-bg) 82%, white);
+  --btn-fg:           #FFFFFF;
+  --btn-border:       color-mix(in srgb, var(--btn-bg) 80%, var(--btn-fg));
+  --btn-border-hover: color-mix(in srgb, var(--btn-bg-hover) 80%, var(--btn-fg));
+  --nav-bg:           var(--surface-alt);
+  --nav-fg:           var(--foreground);
+  --nav-edge:         var(--border);
+  --nav-icon:         var(--accent);
+  --ring-color:       var(--accent);
+
+  --field-bg:           var(--surface);
+  --field-border:       var(--border-base);
+  --field-border-hover: color-mix(in srgb, var(--foreground) 40%, var(--border-base));
+}
+
+/* Dark mode. Colors come from the active palette (--p-* in themes.css). */
 .dark {
-  --background:    #0d1117;
-  --surface:       #161b22;
-  --surface-alt:   #21262d;
-  --border:        #30363d;
-  --border-muted:  #21262d;
-  --foreground:    #e6edf3;
-  --muted-fg:      #8b949e;
-  --subtle-fg:     #6e7681;
-  --accent:        #3fb950;
-  --accent-hover:  #46c557;
-  --accent-fg:     #ffffff;
-  --accent-muted:  #0d2116;
-  --accent-muted-fg: #56d364;
-  --danger:        #f85149;
-  --hero-glow:     rgba(63, 185, 80, 0.07);
+  color-scheme: dark;
+
+  --background:       var(--p-background);
+  --view:             var(--p-view, color-mix(in srgb, var(--p-surface) 30%, var(--p-background)));
+  --shell:            var(--p-shell, var(--p-surface));
+  --sheet:            var(--p-sheet, var(--view));
+  --surface:          var(--p-surface);
+  --surface-alt:      var(--p-surface-alt);
+  --surface-raised:   var(--p-surface-raised);
+  --surface-overlay:  var(--p-surface-overlay);
+  --surface-inset:    var(--p-surface-inset);
+
+  --border-muted:     var(--p-border-muted);
+  --border:           var(--p-border);
+  --border-base:      var(--p-border-base);
+
+  --foreground:       var(--p-foreground);
+  --muted-fg:         var(--p-muted-fg);
+  --subtle-fg:        var(--p-subtle-fg);
+
+  --accent:           var(--p-accent);
+  --accent-hover:     var(--p-accent-hover);
+  --accent-fg:        var(--p-accent-fg);
+  --accent-muted:     var(--p-accent-muted);
+  --accent-muted-fg:  var(--p-accent);
+  --accent-ring:      color-mix(in srgb, var(--p-ring, var(--p-accent)) 30%, transparent);
+
+  --add:              var(--accent);
+  --add-hover:        var(--accent-hover);
+  --add-fg:           var(--accent-fg);
+  --add-ring:         var(--accent-ring);
+  --add-muted:        var(--accent-muted);
+  --add-muted-fg:     var(--accent);
+  --add-muted-hover:  color-mix(in srgb, var(--p-accent) 16%, var(--surface));
+
+  --profit:           var(--p-profit);
+  --profit-fg:        var(--p-profit-fg);
+  --profit-muted:     color-mix(in srgb, var(--p-profit) 10%, transparent);
+  --profit-muted-fg:  var(--p-profit-muted-fg);
+  --loss:             var(--p-loss);
+  --loss-fg:          var(--p-loss-fg);
+  --loss-muted:       color-mix(in srgb, var(--p-loss) 14%, transparent);
+  --loss-muted-fg:    var(--p-loss-muted-fg);
+
+  --favorite:         var(--p-favorite);
+
+  /* Deleting a trade is not a loss, so danger never follows the palette. */
+  --danger:             #EC5D5E;
+  --danger-solid:       #D13B3F;
+  --danger-solid-hover: #DA4246;
+  --danger-solid-fg:    #FFFFFF;
+  --warning:          #D9C24A;
+  --warning-muted:    rgba(217, 194, 74, 0.12);
+  --warning-muted-fg: #E3CF6A;
+  --info:             #38C5FD;
+  --info-muted:       rgba(56, 197, 253, 0.14);
+  --info-muted-fg:    #97DDFF;
+
+  --shadow-rgb:       0 0 0;
+  --shadow-xs:        none;
+  --shadow-sm:        none;
+  --shadow-md:        0 12px 32px -12px rgb(0 0 0 / 0.6);
+  --shadow-lg:        0 16px 40px -14px rgb(0 0 0 / 0.65);
+  --shadow-xl:        0 24px 56px -18px rgb(0 0 0 / 0.7);
+  --shadow-2xl:       0 32px 72px -24px rgb(0 0 0 / 0.75);
+  --shadow-card:      0 0 #0000;   /* can't be "none", utilities combine it with other shadows */
+  --shadow-lift:      0 12px 26px -16px rgb(0 0 0 / 0.8);
+  --lift-edge:        color-mix(in srgb, var(--p-accent) 28%, var(--p-border));
+  --glow:             0 0 0 4px color-mix(in srgb, var(--p-ring, var(--p-accent)) 14%, transparent);
+
+  --overlay:          rgba(0, 0, 0, 0.42);
+  --hero-glow:        color-mix(in srgb, var(--p-accent) 10%, transparent);
+  --hero-glow-2:      color-mix(in srgb, var(--p-accent) 5%, transparent);
+
+  --btn-bg:           var(--p-btn-bg, color-mix(in oklab, var(--accent) 90%, black));
+  --btn-bg-hover:     var(--p-btn-bg-hover, color-mix(in srgb, var(--btn-bg) 92%, var(--btn-fg)));
+  --btn-fg:           var(--p-btn-fg, var(--accent-fg));
+  --btn-border:       var(--p-btn-border, color-mix(in srgb, var(--btn-bg) 66%, var(--btn-fg)));
+  --btn-border-hover: var(--p-btn-border-hover, var(--p-btn-border, color-mix(in srgb, var(--btn-bg-hover) 66%, var(--btn-fg))));
+  --nav-bg:           var(--p-nav-bg, var(--surface-alt));
+  --nav-fg:           var(--p-nav-fg, var(--foreground));
+  --nav-edge:         var(--p-nav-edge, var(--border));
+  --nav-icon:         var(--p-nav-icon, var(--accent));
+  --ring-color:       var(--p-ring, var(--accent));
+
+  --field-bg:           color-mix(in srgb, var(--foreground) 4%, transparent);
+  --field-border:       color-mix(in srgb, var(--foreground) 13%, transparent);
+  --field-border-hover: color-mix(in srgb, var(--foreground) 22%, transparent);
 }
 
-/* Maps CSS vars to Tailwind color utilities (bg-background, text-foreground, etc.) */
 @theme inline {
   --color-background:       var(--background);
+  --color-view:             var(--view);
+  --color-shell:            var(--shell);
+  --color-sheet:            var(--sheet);
   --color-surface:          var(--surface);
   --color-surface-alt:      var(--surface-alt);
+  --color-surface-raised:   var(--surface-raised);
+  --color-surface-inset:    var(--surface-inset);
+  --color-surface-overlay:  var(--surface-overlay);
+  --color-overlay:          var(--overlay);
   --color-border:           var(--border);
+  --color-border-base:      var(--border-base);
   --color-border-muted:     var(--border-muted);
   --color-foreground:       var(--foreground);
   --color-muted-fg:         var(--muted-fg);
   --color-subtle-fg:        var(--subtle-fg);
+  --color-add:              var(--add);
+  --color-add-hover:        var(--add-hover);
+  --color-add-fg:           var(--add-fg);
   --color-accent:           var(--accent);
   --color-accent-hover:     var(--accent-hover);
   --color-accent-fg:        var(--accent-fg);
   --color-accent-muted:     var(--accent-muted);
   --color-accent-muted-fg:  var(--accent-muted-fg);
+  --color-profit:           var(--profit);
+  --color-profit-fg:        var(--profit-fg);
+  --color-profit-muted:     var(--profit-muted);
+  --color-profit-muted-fg:  var(--profit-muted-fg);
+  --color-loss:             var(--loss);
+  --color-loss-fg:          var(--loss-fg);
+  --color-loss-muted:       var(--loss-muted);
+  --color-loss-muted-fg:    var(--loss-muted-fg);
+  --color-favorite:         var(--favorite);
   --color-danger:           var(--danger);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-warning:          var(--warning);
+  --color-warning-muted:    var(--warning-muted);
+  --color-info:             var(--info);
+  --color-info-muted:       var(--info-muted);
+  --color-hover:            var(--hover);
+  --color-selected:         var(--selected);
+  --color-stripe:           var(--stripe);
+
+  --font-sans:              var(--font-ui);
+  --font-display:           var(--font-ui);
+  --font-heading:           var(--font-ui);
+  --font-mono:              var(--font-numeric);
+  --font-serif:             var(--font-title);
+
+  --radius-xs:              var(--radius-xs);
+  --radius-sm:              var(--radius-sm);
+  --radius-DEFAULT:         var(--radius);
+  --radius-md:              var(--radius-md);
+  --radius-lg:              var(--radius-lg);
+  --radius-xl:              var(--radius-xl);
+  --radius-2xl:             var(--radius-2xl);
+  --radius-3xl:             var(--radius-3xl);
+  --radius-4xl:             32px;
+  --radius-full:            var(--radius-full);
+
+  --default-transition-duration:        160ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-quart:         cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-emphasized:        cubic-bezier(0.32, 0.72, 0, 1);
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
 }
 
-/* Base */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+html {
+  scroll-behavior: smooth;
+  text-size-adjust: 100%;
+  accent-color: var(--accent);
 }
 
-/* Fix autocomplete design and input styling */
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--background);
+}
+
 @layer base {
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-ui);
+    line-height: 1.5;
+    letter-spacing: 0;
+    font-optical-sizing: auto;
+    font-feature-settings: "calt" 1, "rlig" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html {
+    @apply font-sans;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+  }
+  h2 { letter-spacing: -0.015em; }
+
+  h1 {
+    font-weight: 680;
+    letter-spacing: -0.034em;
+    line-height: 1.1;
+  }
+
+  p, li {
+    text-wrap: pretty;
+  }
+
+  input, textarea, select, button {
+    font-family: inherit;
+    letter-spacing: inherit;
+  }
+
+  ::placeholder {
+    color: var(--subtle-fg);
+    opacity: 1;
+  }
+
+  ::marker {
+    color: var(--subtle-fg);
+  }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus {
     -webkit-text-fill-color: var(--foreground) !important;
-    -webkit-box-shadow: 0 0 0px 1000px var(--background) inset !important;
+    -webkit-box-shadow: 0 0 0 1000px var(--surface-alt) inset !important;
     transition: background-color 5000s ease-in-out 0s;
   }
+}
 
+@layer components {
+  /* .font-display only tightens the tracking now, it doesn't change the font. */
+  .font-display {
+    letter-spacing: -0.018em;
+  }
+}
+
+.font-mono,
+.tabular-nums {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "zero" 1;
+  letter-spacing: 0;
+}
+
+button,
+[role="button"] {
+  cursor: pointer;
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--ring-color) 30%, transparent);
+  color: var(--foreground);
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  caret-color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring-color);
+  outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* tabindex="-1" is focus parked by code (a dialog's frame, so the keyboard
+   starts inside it), not a control. It never shows a ring; this is unlayered
+   like the rule above, so a utility's outline-none couldn't win. */
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+@layer base {
   input:focus,
   textarea:focus,
   select:focus {
     outline: none !important;
-    border-color: var(--accent) !important;
-    box-shadow: 0 0 0 2px var(--accent-subtle) !important;
+    border-color: color-mix(in srgb, var(--ring-color) 70%, var(--field-border)) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring-color) 18%, transparent) !important;
+  }
+
+  /* Title and subtitle inputs in the editor have no field box, the caret is
+     enough. Same layer as above so specificity decides. */
+  input.field-bare,
+  textarea.field-bare,
+  input.field-bare:is(:hover, :focus),
+  textarea.field-bare:is(:hover, :focus) {
+    background-color: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
   }
 
   input,
   textarea,
   select {
     outline: none !important;
+    transition:
+      border-color var(--dur-2) var(--ease),
+      box-shadow var(--dur-2) var(--ease),
+      background-color var(--dur-2) var(--ease);
   }
 }
 
-/* Remove default browser outline */
-input:focus,
-textarea:focus,
-select:focus {
-  outline: none !important;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-subtle);
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--muted-fg); }
-
-/* Hero section background classes */
-.hero-bg {
-  background:
-    radial-gradient(ellipse 80% 55% at 50% -5%, var(--hero-glow) 0%, transparent 70%);
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
-.hero-grid {
-  background-image: radial-gradient(circle, var(--border) 1px, transparent 1px);
-  background-size: 28px 28px;
-  opacity: 0.6;
+::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--foreground) 14%, transparent);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--foreground) 26%, transparent);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: color-mix(in srgb, var(--muted-fg) 66%, transparent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--foreground) 16%, transparent) transparent;
+}
+
+@layer components {
+  .panel {
+    background-color: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+}
+
+a.panel {
+  transition:
+    transform var(--dur-3) var(--ease),
+    box-shadow var(--dur-3) var(--ease),
+    border-color var(--dur-3) var(--ease);
+}
+
+a.panel:hover {
+  transform: translateY(-2px);
+  border-color: var(--lift-edge);
+  box-shadow: var(--shadow-lift);
+}
+
+.panel {
+  position: relative;
+  border: 1px solid var(--border);
+}
+
+/* Grows from the day cell's height (6.75rem). */
+@keyframes day-unfold {
+  from { clip-path: inset(0 0 calc(100% - 6.75rem) 0); }
+  to   { clip-path: inset(-2rem); } /* negative so the shadow isn't clipped */
+}
+@media (min-width: 40rem) {
+  .day-unfold { animation: day-unfold 220ms var(--ease) both; }
+}
+@keyframes crumb-in {
+  from { opacity: 0; transform: translateX(-4px); }
+}
+.crumb-in { animation: crumb-in var(--dur-3) var(--ease) both; }
+@media (prefers-reduced-motion: reduce) {
+  .crumb-in { animation: none; }
+}
+
+.glass-menu.day-unfold {
+  --glass-fill: 86%;
+  backdrop-filter: blur(28px);
+}
+
+.elevated-xs  { box-shadow: var(--shadow-xs); }
+.elevated-sm  { box-shadow: var(--shadow-sm); }
+.elevated-md  { box-shadow: var(--shadow-md); }
+.elevated-lg  { box-shadow: var(--shadow-lg); }
+.elevated-xl  { box-shadow: var(--shadow-xl); }
+.elevated-2xl { box-shadow: var(--shadow-2xl); }
+
+.glass {
+  background-color: color-mix(in srgb, var(--background) 88%, transparent);
+  /* Only the standard property. With both, Lightning CSS kept just the
+     -webkit- one and Chrome lost the blur. It adds the Safari prefix itself. */
+  backdrop-filter: blur(16px);
+}
+
+/* Same glass, but painted by a pseudo-element. A backdrop-filter on the bar
+   itself makes it a backdrop root, and a menu inside it would then blur only
+   the bar's own contents instead of the page behind. */
+/* No position here. This class is unlayered and would beat the sticky utility.
+   The element using it must already be positioned. */
+.glass-bar {
+  isolation: isolate;
+}
+.glass-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: color-mix(in srgb, var(--background) 88%, transparent);
+  backdrop-filter: blur(16px);
+  transition: opacity 200ms var(--ease);
+}
+.glass-bar[data-clear]::before {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-bar::before { transition: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-bar::before {
+    background-color: var(--background);
+  }
+}
+
+.glass-menu {
+  background-color: color-mix(in srgb, var(--glass-base, var(--surface-overlay)) var(--glass-fill, 60%), transparent);
+  backdrop-filter: blur(15px);
+}
+
+.glass-view {
+  --glass-base: color-mix(in srgb, var(--surface-overlay) 75%, var(--view));
+  --glass-fill: 66%;
+}
+
+.backdrop-veil {
+  backdrop-filter: blur(3px);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .backdrop-veil { backdrop-filter: none; }
+}
+
+/* Two classes so it beats .glass-view's 66%. */
+.glass-menu.glass-dense {
+  --glass-fill: 85%;
+}
+
+:root:not(.dark) .glass-menu {
+  --glass-fill: 82%;
+  backdrop-filter: blur(20px) saturate(1.4);
+}
+:root:not(.dark) .glass-view {
+  --glass-base: var(--surface-overlay);
+  --glass-fill: 86%;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background-color: var(--background);
+  }
+  .glass-menu {
+    background-color: var(--glass-base, var(--surface-overlay));
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-menu,
+  :root:not(.dark) .glass-menu {
+    background-color: var(--glass-base, var(--surface-overlay));
+    backdrop-filter: none;
+  }
+}
+
+:root,
+.dark {
+  --btn-edge:       var(--border-base);
+  --btn-edge-hover: color-mix(in srgb, var(--foreground) 22%, var(--border-base));
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.875rem;
+  min-height: 2.25rem;
+  border-radius: var(--radius-btn);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background-color var(--dur-2) var(--ease),
+    color var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease),
+    box-shadow var(--dur-2) var(--ease),
+    transform var(--dur-2) var(--ease);
+}
+
+.btn:active {
+  transition-duration: 60ms;
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
+  filter: saturate(0.3);
+}
+
+.btn[aria-busy="true"]:disabled {
+  opacity: 1;
+  filter: none;
+  cursor: progress;
+}
+
+.btn-primary,
+.btn-add {
+  background-color: var(--btn-bg);
+  color: var(--btn-fg);
+  border-color: var(--btn-border);
+  box-shadow: none;
+  font-weight: 500;
+}
+
+.btn-primary:not(:disabled):hover,
+.btn-add:not(:disabled):hover {
+  background-color: var(--btn-bg-hover);
+  border-color: var(--btn-border-hover);
+}
+
+.btn-primary:not(:disabled):active,
+.btn-add:not(:disabled):active {
+  background-color: color-mix(in oklab, var(--btn-bg) 88%, black);
+}
+
+/* aria-busy is left out so a saving button keeps its color. */
+.btn-primary:disabled:not([aria-busy="true"]),
+.btn-add:disabled:not([aria-busy="true"]),
+.btn-danger:disabled:not([aria-busy="true"]) {
+  background-color: color-mix(in srgb, var(--foreground) 8%, transparent);
+  border-color: transparent;
+  color: var(--subtle-fg);
+  opacity: 1;
+  filter: none;
+}
+
+.btn-primary.btn-cta {
+  font-weight: 600;
+}
+
+.btn-ghost {
+  background-color: transparent;
+  color: var(--foreground);
+  border-color: transparent;
+}
+
+.btn-ghost:not(:disabled):hover {
+  background-color: var(--hover);
+}
+
+.btn-ghost:not(:disabled):active {
+  background-color: color-mix(in srgb, var(--foreground) 11%, transparent);
+}
+
+.btn-wash {
+  background-color: color-mix(in srgb, var(--foreground) 6.5%, transparent);
+  color: var(--muted-fg);
+  border-color: transparent;
+  border-radius: var(--radius-sm);
+}
+
+.btn-wash:not(:disabled):hover {
+  background-color: color-mix(in srgb, var(--foreground) 10%, transparent);
+  color: var(--foreground);
+}
+
+.btn-wash:not(:disabled):active {
+  background-color: color-mix(in srgb, var(--foreground) 13%, transparent);
+}
+
+.btn-muted {
+  background-color: color-mix(in srgb, var(--foreground) 3%, transparent);
+  color: var(--foreground);
+  border-color: var(--btn-edge);
+}
+
+.btn-muted:not(:disabled):hover {
+  background-color: var(--hover);
+  border-color: var(--btn-edge-hover);
+}
+
+.btn-muted:not(:disabled):active {
+  background-color: color-mix(in srgb, var(--foreground) 8%, var(--surface-alt));
+}
+
+.btn-danger {
+  --danger-solid-border: color-mix(in srgb, var(--danger-solid) 80%, white);
+}
+@supports (color: oklch(from red l c h)) {
+  .btn-danger {
+    --danger-solid: oklch(from var(--btn-bg) clamp(0.47, l, 0.55) clamp(0.15, c, 0.19) 27);
+    --danger-solid-hover: oklch(from var(--btn-bg) calc(clamp(0.47, l, 0.55) + 0.03) clamp(0.15, c, 0.19) 27);
+    --danger-solid-border: oklch(from var(--btn-bg) calc(clamp(0.47, l, 0.55) + 0.08) clamp(0.15, c, 0.19) 27);
+  }
+}
+
+.btn-danger {
+  background-color: var(--danger-solid);
+  color: var(--danger-solid-fg);
+  border-color: var(--danger-solid-border);
+}
+
+.btn-danger:not(:disabled):hover {
+  background-color: var(--danger-solid-hover);
+}
+
+.btn-danger:not(:disabled):active {
+  background-color: color-mix(in srgb, var(--danger-solid) 88%, black);
+}
+
+.btn-danger-ghost {
+  background-color: transparent;
+  color: var(--muted-fg);
+  border-color: transparent;
+}
+
+.btn-danger-ghost:not(:disabled):hover {
+  background-color: var(--hover);
+  color: var(--danger);
+}
+
+.btn-danger-ghost:not(:disabled):active {
+  background-color: color-mix(in srgb, var(--foreground) 11%, transparent);
+}
+
+.btn-danger-ghost.btn-danger-ghost-label {
+  color: var(--danger);
+}
+
+.btn-danger-ghost.btn-danger-ghost-label:not(:disabled):hover {
+  color: color-mix(in oklab, var(--danger) 82%, var(--foreground));
+}
+
+.btn-danger-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--danger);
+  transition: color 80ms ease-out;
+}
+
+.btn-danger-text svg {
+  position: relative;
+  top: -0.5px;
+}
+
+.btn-danger-text:not(:disabled):hover {
+  color: color-mix(in oklab, var(--danger) 82%, var(--foreground));
+}
+
+.btn-danger-text:not(:disabled):active {
+  color: color-mix(in oklab, var(--danger) 65%, var(--foreground));
+}
+
+.btn-danger-text:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-danger-text:focus-visible {
+  outline: 2px solid var(--danger);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.btn-danger:focus-visible,
+.btn-danger-ghost:focus-visible {
+  outline-color: var(--danger);
+}
+
+.btn-icon {
+  min-height: 0;
+  padding: 0.375rem;
+  background-color: transparent;
+  color: var(--muted-fg);
+  border-color: transparent;
+  border-radius: var(--radius-btn);
+}
+
+.btn-icon:not(:disabled):hover {
+  background-color: var(--hover);
+  color: var(--foreground);
+}
+
+@media (pointer: coarse) {
+  .btn-icon {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
+}
+
+.icon-chip {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease),
+    color var(--dur-2) var(--ease);
+}
+
+.icon-chip:hover {
+  background-color: color-mix(in srgb, var(--foreground) 12%, var(--surface));
+}
+
+@media (pointer: coarse) {
+  .icon-chip {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+/* --nav-row-fg and --nav-row-icon let a container lift the rows, the
+   inset sidebar does it in dark. Unset they fall back to the usual roles. */
+.nav-link {
+  color: var(--nav-row-fg, var(--muted-fg));
+  font-weight: 400;
+  transition:
+    background-color var(--dur-2) var(--ease),
+    color var(--dur-2) var(--ease);
+}
+
+.nav-link svg {
+  color: var(--nav-row-icon, var(--subtle-fg));
+  transition: color var(--dur-2) var(--ease);
+}
+
+.nav-link:hover,
+.nav-row:hover > .nav-link {
+  background-color: var(--hover);
+  color: var(--foreground);
+}
+
+.nav-link:hover svg,
+.nav-row:hover > .nav-link svg {
+  color: var(--nav-row-fg, var(--muted-fg));
+}
+
+.nav-add {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--muted-fg);
+  transition:
+    background-color var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease),
+    color var(--dur-2) var(--ease);
+}
+
+.nav-add:hover {
+  background-color: color-mix(in srgb, var(--foreground) 6%, var(--surface));
+  border-color: color-mix(in srgb, var(--foreground) 12%, transparent);
+  color: var(--foreground);
+}
+
+.nav-link:active {
+  transition-duration: var(--dur-1);
+  background-color: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+.nav-link[data-active="true"],
+.nav-link[data-active="true"]:hover {
+  background-color: var(--nav-bg);
+  color: var(--nav-fg);
+  font-weight: 400;
+}
+
+.nav-link[data-active="true"] svg {
+  color: var(--nav-icon);
+}
+
+@layer components {
+  .segmented {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    padding: 0.125rem;
+    border: 1px solid var(--field-border);
+    border-radius: var(--radius-btn);
+    background-color: var(--field-bg);
+  }
+
+  .segmented-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    height: 1.875rem;
+    padding: 0 0.75rem;
+    /* Outer radius minus the 2px padding and 1px border, so the corners are concentric. */
+    border-radius: calc(var(--radius-btn) - 3px);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--muted-fg);
+    transition:
+      background-color var(--dur-2) var(--ease),
+      box-shadow var(--dur-2) var(--ease),
+      color var(--dur-2) var(--ease);
+  }
+
+  .segmented-item:hover {
+    color: var(--foreground);
+    background-color: color-mix(in srgb, var(--foreground) 4%, transparent);
+  }
+
+  .segmented-sm .segmented-item {
+    height: 1.25rem;
+    padding: 0 0.625rem;
+  }
+
+  .segmented-item[aria-pressed="true"] {
+    background-color: color-mix(in srgb, var(--foreground) 10%, transparent);
+    color: var(--foreground);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 6%, transparent);
+  }
+
+  .segmented.segmented-wash {
+    border-color: transparent;
+    border-radius: var(--radius-sm);
+    background-color: color-mix(in srgb, var(--foreground) 6.5%, transparent);
+  }
+
+  .segmented-wash .segmented-item {
+    border-radius: 6px;
+  }
+
+  .segmented-wash .segmented-item:hover {
+    background-color: transparent;
+  }
+
+  .segmented-wash .segmented-item[aria-pressed="true"] {
+    background-color: color-mix(in srgb, var(--foreground) 11%, transparent);
+    box-shadow: none;
+  }
+}
+
+.kbd-hint {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1rem;
+  height: 1rem;
+  margin-left: 0.125rem;
+  padding: 0 0.25rem;
+  border-radius: 4px;
+  font-family: var(--font-numeric);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.btn-xs { min-height: 1.5rem;  padding: 0.125rem 0.625rem; font-size: 0.75rem; }
+.btn-sm { min-height: 2rem;    padding: 0.375rem 0.875rem; font-size: 0.8125rem; }
+.btn-lg { min-height: 2.5rem;  padding: 0.5rem 1.25rem; }
+.btn-xl { min-height: 3rem;    padding: 0.75rem 1.625rem;  font-size: 1rem; }
+
+@layer components {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select {
+    background-color: var(--field-bg);
+    color: color-mix(in srgb, var(--foreground) 88%, transparent);
+    border-color: var(--field-border);
+    border-radius: var(--radius-md);
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):hover:not(:focus),
+  textarea:hover:not(:focus),
+  select:hover:not(:focus) {
+    border-color: var(--field-border-hover);
+  }
+
+}
+
+[data-slot="select-popup"],
+[data-slot="dialog-surface"] {
+  border: 1px solid var(--border);
+}
+
+[data-slot="select-popup"]:not(.glass-menu),
+[data-slot="dialog-surface"]:not(.glass-menu) {
+  background-color: var(--surface-overlay);
+}
+
+/* Unlayered on purpose, the .btn rules are too. */
+.form-sheet {
+  --field-bg:           color-mix(in srgb, var(--foreground) 3.5%, transparent);
+  --field-border:       color-mix(in srgb, var(--foreground) 9%, transparent);
+  --field-border-hover: color-mix(in srgb, var(--foreground) 16%, transparent);
+}
+
+.dark .form-sheet {
+  --field-bg:           color-mix(in srgb, var(--foreground) 5%, transparent);
+  --field-border:       color-mix(in srgb, var(--foreground) 7%, transparent);
+  --field-border-hover: color-mix(in srgb, var(--foreground) 14%, transparent);
+}
+
+.form-sheet .btn:not(.btn-icon),
+.form-sheet .segmented {
+  border-radius: var(--radius-md);
+}
+
+.form-sheet .segmented-item {
+  border-radius: calc(var(--radius-md) - 3px);
+}
+
+.form-sheet .btn-primary,
+.form-sheet .btn-primary:not(:disabled):hover {
+  border-color: transparent;
+}
+
+@layer components {
+  .label-micro {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--subtle-fg);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.125rem 0.4375rem;
+    border-radius: var(--radius-xs);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: nowrap;
+    color: var(--muted-fg);
+    background-color: color-mix(in srgb, var(--foreground) 6.5%, transparent);
+  }
+
+  .figure-affix {
+    color: color-mix(in srgb, currentColor 58%, transparent);
+    font-weight: 500;
+  }
+}
+
+.dark input[type="date"]::-webkit-calendar-picker-indicator,
+.dark input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.75) brightness(0.95);
+  cursor: pointer;
+  opacity: 0.65;
+}
+
+.dark input[type="date"]::-webkit-calendar-picker-indicator:hover,
+.dark input[type="time"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.tiptap:focus-visible {
+  outline: none;
+}
+
+/* Unlayered on purpose, .panel's border would beat a Tailwind utility. */
+.writing-surface {
+  transition: border-color var(--dur-2) var(--ease);
+}
+.writing-surface:hover:not(:focus-within) {
+  border-color: color-mix(in srgb, var(--foreground) 14%, var(--border));
+}
+.writing-surface:focus-within {
+  border-color: color-mix(in srgb, var(--foreground) 26%, var(--border));
+}
+
+.writing-surface .tiptap {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+.writing-surface .tiptap p + p {
+  margin-top: 0.75em;
+}
+
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--subtle-fg);
+  pointer-events: none;
+  float: left;
+  height: 0;
+}
+
+.tiptap a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--accent) 38%, transparent);
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+  transition: text-decoration-color var(--dur-2) var(--ease), color var(--dur-2) var(--ease);
+}
+
+.tiptap a:hover {
+  color: var(--accent-hover);
+  text-decoration-color: currentColor;
+}
+
+.tiptap h1,
+.tiptap h2,
+.tiptap h3 {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  color: var(--foreground);
+  line-height: 1.25;
+  letter-spacing: -0.021em;
+  margin-top: 1em;
+  margin-bottom: 0.4em;
+}
+.tiptap h1 { font-size: 1.5em; letter-spacing: -0.026em; }
+.tiptap h2 { font-size: 1.25em; }
+.tiptap h3 { font-size: 1.1em; }
+
+.tiptap ul,
+.tiptap ol {
+  padding-left: 1.25em;
+  margin: 0.5em 0;
+}
+.tiptap ul { list-style: disc; }
+.tiptap ol { list-style: decimal; }
+.tiptap li + li { margin-top: 0.15em; }
+
+.tiptap blockquote {
+  border-left: 2px solid var(--border-base);
+  padding-left: 0.85em;
+  margin: 0.5em 0;
+  color: var(--muted-fg);
+  font-style: italic;
+}
+
+.tiptap code {
+  background-color: var(--surface-alt);
+  border-radius: var(--radius-xs);
+  padding: 0.12em 0.34em;
+  font-family: var(--font-numeric);
+  font-size: 0.875em;
+}
+
+.tiptap pre {
+  background-color: var(--surface-alt);
+  border-radius: var(--radius-sm);
+  padding: 0.75em 1em;
+  overflow-x: auto;
+  margin: 0.5em 0;
+}
+.tiptap pre code {
+  background: none;
+  padding: 0;
+}
+
+.tiptap hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 1em 0;
+}
+
+.newsletter-read,
+.newsletter-edit .tiptap {
+  font-size: 1.0625rem;
+  line-height: 1.72;
+  letter-spacing: 0;
+  color: color-mix(in srgb, var(--foreground) 88%, var(--background));
+}
+
+:is(.newsletter-read, .newsletter-edit .tiptap) p { margin: 0 0 1.1em; }
+:is(.newsletter-read, .newsletter-edit .tiptap) > :first-child { margin-top: 0; }
+:is(.newsletter-read, .newsletter-edit .tiptap) > :last-child { margin-bottom: 0; }
+
+:is(.newsletter-read.tiptap, .newsletter-edit .tiptap) :is(h1, h2, h3) {
+  color: var(--foreground);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  margin: 1.8em 0 0.6em;
+}
+/* Clears the sticky bar (56px). */
+.newsletter-read :is(h1, h2, h3)[id],
+.newsletter-edit :is(h1, h2, h3) { scroll-margin-top: 5rem; }
+:is(.newsletter-read.tiptap, .newsletter-edit .tiptap) h1 { font-size: 1.55em; letter-spacing: -0.02em; }
+:is(.newsletter-read.tiptap, .newsletter-edit .tiptap) h2 { font-size: 1.3em; }
+:is(.newsletter-read.tiptap, .newsletter-edit .tiptap) h3 { font-size: 1.1em; }
+
+:is(.newsletter-read.tiptap, .newsletter-edit .tiptap) :is(ul, ol) {
+  margin: 0 0 1.1em;
+  padding-left: 1.2em;
+}
+:is(.newsletter-read.tiptap, .newsletter-edit .tiptap) li { margin: 0.3em 0; }
+/* Tiptap wraps list item text in a <p>, its margin would double the spacing. */
+:is(.newsletter-read.tiptap, .newsletter-edit .tiptap) li > p { margin: 0; }
+
+:is(.newsletter-read.tiptap, .newsletter-edit .tiptap) a {
+  color: var(--foreground);
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+:is(.newsletter-read.tiptap, .newsletter-edit .tiptap) a:hover {
+  color: var(--accent);
+}
+
+:is(.newsletter-read.tiptap, .newsletter-edit .tiptap) blockquote {
+  margin: 1.4em 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--accent);
+  color: var(--muted-fg);
+  font-style: normal;
+}
+
+:is(.newsletter-read.tiptap, .newsletter-edit .tiptap) code {
+  font-size: 0.86em;
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  background-color: var(--surface-alt);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+:is(.newsletter-read.tiptap, .newsletter-edit .tiptap) pre {
+  margin: 1.4em 0;
+  padding: 1em 1.15em;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: 0.85em;
+}
+:is(.newsletter-read.tiptap, .newsletter-edit .tiptap) pre code {
+  box-shadow: none;
+  padding: 0;
+}
+
+:is(.newsletter-read.tiptap, .newsletter-edit .tiptap) hr {
+  width: 3.5rem;
+  margin: 2.4em auto;
+  border-top: 2px solid var(--border-base);
+}
+
+/* Read view only. In the editor the image is a node view with its own
+   handles, and a margin on the <img> would push them off the frame. */
+.newsletter-read.tiptap img {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  margin: 1.6em 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  .btn-icon:not(:disabled):active {
+    transform: none !important;
+  }
 }
