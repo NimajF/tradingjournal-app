@@ -14,7 +14,7 @@ export async function updateSession(request: NextRequest) {
         getAll() {
           return request.cookies.getAll();
         },
-        setAll(cookiesToSet) {
+        setAll(cookiesToSet, headers) {
           // 1. Mutate the requests cookies so that the next middleware/route sees the updated cookies.
           cookiesToSet.forEach(({ name, value }) =>
             request.cookies.set(name, value),
@@ -23,6 +23,9 @@ export async function updateSession(request: NextRequest) {
           supabaseResponse = NextResponse.next({ request });
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options),
+          );
+          Object.entries(headers).forEach(([key, value]) =>
+            supabaseResponse.headers.set(key, value),
           );
         },
       },
@@ -38,15 +41,25 @@ export async function updateSession(request: NextRequest) {
     // If the refresh token has already been used, signout user and clear session.
     await supabase.auth.signOut();
   }
+  // A redirect is a new response, so it needs the refreshed session cookies too
+  function redirectTo(path: string) {
+    const response = NextResponse.redirect(new URL(path, request.url));
+    supabaseResponse.cookies.getAll().forEach((c) => response.cookies.set(c));
+    for (const name of ["cache-control", "expires", "pragma"]) {
+      const value = supabaseResponse.headers.get(name);
+      if (value) response.headers.set(name, value);
+    }
+    return response;
+  }
 
   const isAuthenticated = !!data?.claims;
 
   if (isAuthenticated && (pathname === "/login" || pathname === "/register")) {
-    return NextResponse.redirect(new URL("/journals", request.url));
+    return redirectTo("/journals");
   }
 
   if (!isAuthenticated && protectedRoutes.some((r) => pathname.startsWith(r))) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    return redirectTo("/login");
   }
 
   return supabaseResponse;
