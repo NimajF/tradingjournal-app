@@ -13,15 +13,18 @@ import {
 import type { Trade } from "@/lib/types/trade";
 import { deleteTradesBulk } from "@/app/actions/trade";
 import { actionError } from "@/lib/actionError";
+import { isValidIconInput } from "@/lib/constants/entityIcons";
 
 export async function createJournal(input: CreateJournalInput) {
   const user = await requireUser();
   const supabase = await createClient();
 
-  const { name, description } = input;
+  const { name, description, icon, icon_color } = input;
+  if (!isValidIconInput(icon, icon_color))
+    return { error: "Invalid icon.", data: null };
   const { data, error } = await supabase
     .from("journals")
-    .insert({ name, description, user_id: user.id })
+    .insert({ name, description, icon, icon_color, user_id: user.id })
     .select()
     .single();
 
@@ -116,12 +119,14 @@ export async function updateJournal(
   const user = await requireUser();
   const supabase = await createClient();
 
-  const { name, description, is_favorite } = input;
+  // undefined leaves the icon as it is, null goes back to the default
+  const { name, description, is_favorite, icon, icon_color } = input;
+  if (!isValidIconInput(icon, icon_color)) return { error: "Invalid icon." };
   if (name !== undefined && !name.trim()) return { error: "Name is required." };
 
   const { error } = await supabase
     .from("journals")
-    .update({ name, description, is_favorite })
+    .update({ name, description, is_favorite, icon, icon_color })
     .eq("id", journalId)
     .eq("user_id", user.id);
 

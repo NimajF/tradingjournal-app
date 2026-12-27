@@ -22,8 +22,11 @@ import {
 } from "@/lib/cloudinary";
 import { actionError } from "@/lib/actionError";
 import { pruneNoteImages } from "@/lib/noteImage";
+import { isValidIconInput } from "@/lib/constants/entityIcons";
 
 export async function createNewsletter(input: CreateNewsletterInput) {
+  if (!isValidIconInput(input.icon, input.icon_color))
+    return { error: "Invalid icon.", data: null };
   const user = await requireUser();
   const supabase = await createClient();
 
@@ -98,10 +101,15 @@ export async function updateNewsletter(
   const user = await requireUser();
   const supabase = await createClient();
 
-  const { title, description, content } = input;
+  // undefined leaves the icon as it is, null goes back to the default
+  const { title, description, content, icon, icon_color } = input;
+  if (!isValidIconInput(icon, icon_color))
+    return { error: "Invalid icon.", data: null };
   const patch = {
     title,
     description,
+    icon,
+    icon_color,
     ...(content !== undefined && {
       content: content == null ? null : sanitizeNoteContent(content),
     }),

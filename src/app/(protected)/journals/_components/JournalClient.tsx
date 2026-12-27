@@ -24,6 +24,8 @@ export default function JournalClient({
   journalName,
   description,
   isFavorite,
+  icon,
+  iconColor,
 }: JournalClientPops) {
   const [view, setView] = useState<View>("list");
   const [modalDate, setModalDate] = useState<string | null>(null);
@@ -92,6 +94,8 @@ export default function JournalClient({
           journalId={journalId}
           name={journalName}
           description={description}
+          icon={icon}
+          iconColor={iconColor}
           tradeCount={trades.length}
           onClose={() => setIsEditingJournal(false)}
         />

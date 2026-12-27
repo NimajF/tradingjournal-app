@@ -39,6 +39,8 @@ export default async function JournalPage({ params }: Props) {
       journalName={journalData.name}
       description={journalData.description}
       isFavorite={journalData.is_favorite}
+      icon={journalData.icon}
+      iconColor={journalData.icon_color}
     />
   );
 }

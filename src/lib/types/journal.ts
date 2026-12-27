@@ -5,6 +5,8 @@ export type Journal = {
   name: string;
   description: string | null;
   is_favorite: boolean;
+  icon: string | null; // key from ENTITY_ICONS
+  icon_color: string | null; // key from ICON_COLORS
   created_at: string;
 };
 export type JournalWithTradeCount = Journal & {
@@ -24,12 +26,16 @@ export type JournalsListProps = {
 export type CreateJournalInput = {
   name: string;
   description?: string | null;
+  icon?: string | null;
+  icon_color?: string | null;
 };
 
 export type UpdateJournalInput = {
   name?: string;
   description?: string | null;
   is_favorite?: boolean;
+  icon?: string | null;
+  icon_color?: string | null;
 };
 
 export type JournalClientPops = {
@@ -38,6 +44,8 @@ export type JournalClientPops = {
   journalName: string;
   description: string | null;
   isFavorite: boolean;
+  icon: string | null;
+  iconColor: string | null;
 };
 
 export type FavoriteJournal = { id: string; name: string };

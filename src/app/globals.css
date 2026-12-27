@@ -742,14 +742,12 @@ a.panel:hover {
   background-color: color-mix(in oklab, var(--btn-bg) 88%, black);
 }
 
-/* aria-busy is left out so a saving button keeps its color. */
+/* Filled buttons keep their color when disabled, just faded.
+   aria-busy is left out so a saving button stays at full strength. */
 .btn-primary:disabled:not([aria-busy="true"]),
 .btn-add:disabled:not([aria-busy="true"]),
 .btn-danger:disabled:not([aria-busy="true"]) {
-  background-color: color-mix(in srgb, var(--foreground) 8%, transparent);
-  border-color: transparent;
-  color: var(--subtle-fg);
-  opacity: 1;
+  opacity: 0.4;
   filter: none;
 }
 
@@ -946,7 +944,7 @@ a.panel:hover {
     color var(--dur-2) var(--ease);
 }
 
-.nav-link svg {
+.nav-link svg:not([data-icon-color]) {
   color: var(--nav-row-icon, var(--subtle-fg));
   transition: color var(--dur-2) var(--ease);
 }
@@ -957,8 +955,8 @@ a.panel:hover {
   color: var(--foreground);
 }
 
-.nav-link:hover svg,
-.nav-row:hover > .nav-link svg {
+.nav-link:hover svg:not([data-icon-color]),
+.nav-row:hover > .nav-link svg:not([data-icon-color]) {
   color: var(--nav-row-fg, var(--muted-fg));
 }
 
@@ -994,7 +992,7 @@ a.panel:hover {
   font-weight: 400;
 }
 
-.nav-link[data-active="true"] svg {
+.nav-link[data-active="true"] svg:not([data-icon-color]) {
   color: var(--nav-icon);
 }
 
@@ -1395,4 +1393,44 @@ input[type="number"]::-webkit-inner-spin-button {
   .btn-icon:not(:disabled):active {
     transform: none !important;
   }
+}
+
+/* Journal and newsletter icon colors, Radix step 11. All dark themes share one set.
+   Unlayered so a picked color wins over a text-* utility. */
+:root {
+  --icon-blue: #0D74CE;
+  --icon-indigo: #3A5BC7;
+  --icon-violet: #6550B9;
+  --icon-pink: #C2298A;
+  --icon-orange: #CC4E00;
+  --icon-amber: #AB6400;
+  --icon-cyan: #107D98;
+  --icon-brown: #815E46;
+}
+.dark {
+  --icon-blue: #70B8FF;
+  --icon-indigo: #9EB1FF;
+  --icon-violet: #BAA7FF;
+  --icon-pink: #FF8DCC;
+  --icon-orange: #FFA057;
+  --icon-amber: #FFCA16;
+  --icon-cyan: #4CCCE6;
+  --icon-brown: #DBB594;
+}
+[data-icon-color="blue"] { color: var(--icon-blue); }
+[data-icon-color="indigo"] { color: var(--icon-indigo); }
+[data-icon-color="violet"] { color: var(--icon-violet); }
+[data-icon-color="pink"] { color: var(--icon-pink); }
+[data-icon-color="orange"] { color: var(--icon-orange); }
+[data-icon-color="amber"] { color: var(--icon-amber); }
+[data-icon-color="cyan"] { color: var(--icon-cyan); }
+[data-icon-color="brown"] { color: var(--icon-brown); }
+
+/* Short pop when a journal or newsletter icon changes */
+@keyframes icon-pop {
+  from { scale: 0.6; opacity: 0; }
+}
+.icon-pop { animation: icon-pop 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .icon-pop { animation: none; }
 }

@@ -13,11 +13,16 @@ import {
 } from "@/app/actions/newsletter";
 import { uploadNewsletterImage } from "@/app/actions/newsletter-images";
 import useUnsavedChangesWarning from "@/lib/hooks/useUnsavedChangesWarning";
+import type { IconValue } from "@/app/components/IconPicker";
 import { toast } from "sonner";
 
 export function useNewsletterEditor(initial: Newsletter) {
   const [title, setTitle] = useState(initial.title);
   const [description, setDescription] = useState(initial.description ?? "");
+  const [look, setLook] = useState<IconValue>({
+    icon: initial.icon,
+    color: initial.icon_color,
+  });
   const initialContent: NoteContent = initial.content || "<p></p>";
   const [content, setContent] = useState<NoteContent>(initialContent);
   const [isFavorite, setIsFavorite] = useState(initial.is_favorite);
@@ -29,10 +34,11 @@ export function useNewsletterEditor(initial: Newsletter) {
     title: initial.title,
     description: initial.description ?? "",
     content: initialContent,
+    look: { icon: initial.icon, color: initial.icon_color },
   });
   const isDirty =
     JSON.stringify(savedSnapshot) !==
-    JSON.stringify({ title, description, content });
+    JSON.stringify({ title, description, content, look });
   useUnsavedChangesWarning(isDirty); // Warn the user if they try to leave with unsaved changes
 
   const pendingImagesRef = useRef(new Map<string, File>());
@@ -104,6 +110,8 @@ export function useNewsletterEditor(initial: Newsletter) {
         title: titleToSave,
         description: descriptionToSave || null,
         content: isEmptyNoteContent(resolved) ? null : resolved,
+        icon: look.icon,
+        icon_color: look.color,
       });
       if (res.error) {
         toast.error(res.error);
@@ -120,6 +128,7 @@ export function useNewsletterEditor(initial: Newsletter) {
           title: titleToSave,
           description: descriptionToSave,
           content: resolved,
+          look,
         });
       }
     } catch {
@@ -145,6 +154,8 @@ export function useNewsletterEditor(initial: Newsletter) {
     setTitle,
     description,
     setDescription,
+    look,
+    setLook,
     content,
     setContent,
     registerPendingImage,

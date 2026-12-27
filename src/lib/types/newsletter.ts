@@ -11,6 +11,8 @@ export type Newsletter = {
   created_at: string;
   is_favorite: boolean;
   is_public: boolean;
+  icon: string | null; // key from ENTITY_ICONS
+  icon_color: string | null; // key from ICON_COLORS
 };
 
 // What a card in the list gets. The HTML stays on the server
@@ -34,12 +36,16 @@ export type NewslettersListProps = {
 export type CreateNewsletterInput = {
   title: string;
   description?: string | null;
+  icon?: string | null;
+  icon_color?: string | null;
 };
 
 export type UpdateNewsletterInput = {
   title?: string;
   description?: string | null;
   content?: NoteContent | null;
+  icon?: string | null;
+  icon_color?: string | null;
 };
 
 export type FavoriteNewsletter = { id: string; title: string };

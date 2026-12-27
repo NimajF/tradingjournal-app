@@ -23,6 +23,7 @@ import NewsletterContentView, {
   NewsletterMeta,
 } from "@/app/components/NewsletterContentView";
 import NewsletterShareButton from "./NewsletterShareButton";
+import IconPicker from "@/app/components/IconPicker";
 import { Star, Trash2, Eye } from "lucide-react";
 
 type NewsletterDetailClientProps = {
@@ -37,6 +38,8 @@ export default function NewsletterDetailClient({
     setTitle,
     description,
     setDescription,
+    look,
+    setLook,
     content,
     setContent,
     registerPendingImage,
@@ -190,7 +193,14 @@ export default function NewsletterDetailClient({
                 newsletterId={newsletter.id}
                 coverImageUrl={coverImageUrl}
                 onChange={setCoverImageUrl}
-              />
+              >
+                <IconPicker
+                  kind="newsletter"
+                  {...look}
+                  onChange={setLook}
+                  variant={coverImageUrl ? "cover" : "ghost"}
+                />
+              </NewsletterCoverImage>
 
               <input
                 value={title}

@@ -4,25 +4,30 @@ import { useId, useState } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { updateJournal, deleteJournal } from "@/app/actions/journal";
 import { ACTION_FAILED_MESSAGE } from "@/lib/constants/app";
-import { X } from "lucide-react";
 import Modal from "@/app/components/Modal";
+import { FormField } from "@/app/components/FormLayout";
+import IconPicker, { type IconValue } from "@/app/components/IconPicker";
+import { X } from "lucide-react";
 
 type Props = {
   journalId: string;
   name: string;
   description: string | null;
+  icon: string | null;
+  iconColor: string | null;
   tradeCount: number;
   onClose: () => void;
 };
 
 const fieldCls =
   "w-full px-2.5 text-[13px] border rounded-md placeholder:text-subtle-fg";
-const labelCls = "block text-[13px] font-medium text-foreground mb-1.5";
 
 export default function EditJournalModal({
   journalId,
   name: initialName,
   description: initialDescription,
+  icon,
+  iconColor,
   tradeCount,
   onClose,
 }: Props) {
@@ -31,6 +36,8 @@ export default function EditJournalModal({
   const [newDescription, setNewDescription] = useState(
     initialDescription ?? "",
   );
+  const [look, setLook] = useState<IconValue>({ icon, color: iconColor });
+
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
@@ -40,7 +47,9 @@ export default function EditJournalModal({
   const trimmedDescription = newDescription.trim();
   const isDirty =
     trimmedName !== initialName ||
-    trimmedDescription !== (initialDescription ?? "");
+    trimmedDescription !== (initialDescription ?? "") ||
+    look.icon !== icon ||
+    look.color !== iconColor;
 
   const onSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -51,6 +60,8 @@ export default function EditJournalModal({
       const res = await updateJournal(journalId, {
         name: trimmedName,
         description: trimmedDescription || null, // empty box clears it
+        icon: look.icon,
+        icon_color: look.color,
       });
       if (res.error) {
         setError(res.error);
@@ -107,7 +118,7 @@ export default function EditJournalModal({
             </div>
           )}
         </div>
-        <div className="mt-4 flex items-center justify-end gap-2 border-t border-border-muted bg-foreground/3 px-4 py-4">
+        <div className="mt-4 flex items-center justify-end gap-2 border-t border-border-muted px-4 py-4">
           <button
             type="button"
             onClick={() => setIsConfirmingDelete(false)}
@@ -149,7 +160,7 @@ export default function EditJournalModal({
       </div>
 
       <form onSubmit={onSubmit}>
-        <div className="px-4 py-4 space-y-4">
+        <div className="flex flex-col gap-4 px-4 py-4">
           {error && (
             <div
               role="alert"
@@ -159,38 +170,40 @@ export default function EditJournalModal({
             </div>
           )}
 
-          <div>
-            <label htmlFor={`${uid}-name`} className={labelCls}>
-              Name
-            </label>
+          <FormField label="Icon" optional>
+            <IconPicker kind="journal" {...look} onChange={setLook} />
+          </FormField>
+
+          <FormField label="Name" htmlFor={`${uid}-name`}>
             <input
               id={`${uid}-name`}
               required
+              autoComplete="off"
               autoFocus
               type="text"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               className={`${fieldCls} h-8`}
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label htmlFor={`${uid}-description`} className={labelCls}>
-              Description{" "}
-              <span className="font-normal text-subtle-fg">optional</span>
-            </label>
+          <FormField
+            label="Description"
+            htmlFor={`${uid}-description`}
+            optional
+          >
             <textarea
               id={`${uid}-description`}
               rows={3}
               value={newDescription}
               onChange={(e) => setNewDescription(e.target.value)}
-              placeholder="What this journal is for, and what you want to track"
-              className={`${fieldCls} py-2 resize-none`}
+              placeholder="What this journal is for, and what you want to track…"
+              className={`${fieldCls} block py-2 resize-none`}
             />
-          </div>
+          </FormField>
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-border-muted bg-foreground/3 px-4 py-4">
+        <div className="flex items-center justify-end gap-2 border-t border-border-muted px-4 py-4">
           <button
             type="button"
             onClick={() => {
