@@ -41,6 +41,29 @@ export function useNewsletterEditor(initial: Newsletter) {
     JSON.stringify({ title, description, content, look });
   useUnsavedChangesWarning(isDirty); // Warn the user if they try to leave with unsaved changes
 
+  // The sidebar can change the icon while this editor is open. useState(initial...) only
+  // reads the first value, so we keep the last one seen from the server and compare
+  const [serverLook, setServerLook] = useState({
+    icon: initial.icon,
+    color: initial.icon_color,
+  });
+  // Setting state during render makes React run this again right away, without an effect.
+  // setServerLook turns the condition false, so it doesn't loop
+  if (
+    serverLook.icon !== initial.icon ||
+    serverLook.color !== initial.icon_color
+  ) {
+    const next = { icon: initial.icon, color: initial.icon_color };
+    // An icon picked here and not saved yet stays as it is
+    const untouched =
+      look.icon === savedSnapshot.look.icon &&
+      look.color === savedSnapshot.look.color;
+    if (untouched) setLook(next);
+    setServerLook(next);
+    // It's already in the database, so it counts as saved and doesn't light up Save
+    setSavedSnapshot((prev) => ({ ...prev, look: next }));
+  }
+
   const pendingImagesRef = useRef(new Map<string, File>());
   // Blobs already uploaded, kept for the whole session because Ctrl+Z can bring one back
   const uploadedImagesRef = useRef(new Map<string, UploadedImage>());

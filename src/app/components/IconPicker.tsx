@@ -14,8 +14,10 @@ export type IconValue = { icon: string | null; color: string | null };
 type Props = IconValue & {
   kind: "journal" | "newsletter";
   // "tile" is the big one in the forms. In the editor, "cover" overlaps the
-  // cover image and "ghost" goes next to the Add cover button
-  variant?: "tile" | "cover" | "ghost";
+  // cover image and "ghost" goes next to the Add cover button.
+  // "row" is the small one in the sidebar
+  variant?: "tile" | "cover" | "ghost" | "row";
+  label?: string; // accessible name for the row variant, which has no visible text
   onChange: (value: IconValue) => void;
 };
 
@@ -25,7 +27,8 @@ export default function IconPicker({
   kind,
   icon,
   color,
-  variant = "tile",
+  variant = "tile", // used when the caller doesn't pass one, like the forms
+  label,
   onChange,
 }: Props) {
   const [open, setOpen] = useState(false);
@@ -64,7 +67,16 @@ export default function IconPicker({
         if (!next) setQuery(""); // starts clean next time
       }}
     >
-      {variant === "cover" ? (
+      {variant === "row" ? (
+        <Popover.Trigger
+          type="button"
+          aria-label={label}
+          title="Change icon"
+          className="grid size-5.5 place-items-center rounded-sm hover:bg-foreground/8 data-popup-open:bg-foreground/8"
+        >
+          {mark(14, 1.5)}
+        </Popover.Trigger>
+      ) : variant === "cover" ? (
         // Solid fill, it sits on top of a photo
         <Popover.Trigger
           type="button"

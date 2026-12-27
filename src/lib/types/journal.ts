@@ -48,4 +48,8 @@ export type JournalClientPops = {
   iconColor: string | null;
 };
 
-export type FavoriteJournal = { id: string; name: string };
+// Only what the sidebar reads. Pick copies these fields from Journal, so their types can't drift
+export type FavoriteJournal = Pick<
+  Journal,
+  "id" | "name" | "icon" | "icon_color"
+>;

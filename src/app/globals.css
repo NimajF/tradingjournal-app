@@ -996,6 +996,17 @@ a.panel:hover {
   color: var(--nav-icon);
 }
 
+/* A favorite's icon is a button next to the link, so it copies the link's icon colors */
+.nav-icon svg:not([data-icon-color]) {
+  color: var(--nav-row-icon, var(--subtle-fg));
+}
+.nav-row:hover .nav-icon svg:not([data-icon-color]) {
+  color: var(--nav-row-fg, var(--muted-fg));
+}
+.nav-link[data-active="true"] ~ .nav-icon svg:not([data-icon-color]) {
+  color: var(--nav-icon);
+}
+
 @layer components {
   .segmented {
     display: inline-flex;

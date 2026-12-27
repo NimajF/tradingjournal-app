@@ -186,9 +186,11 @@ export async function getFavoriteNewsletters() {
 
   const { data } = await supabase
     .from("newsletters")
-    .select("id, title")
+    .select("id, title, icon, icon_color")
     .eq("is_favorite", true)
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+    // Without an order the database can return the rows in another one after an update
+    .order("created_at");
 
   return data ?? [];
 }

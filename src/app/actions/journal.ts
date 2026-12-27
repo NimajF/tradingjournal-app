@@ -172,10 +172,14 @@ export async function getFavoriteJournals() {
 
   const { data } = await supabase
     .from("journals")
-    .select("id, name")
+    .select("id, name, icon, icon_color")
     .eq("is_favorite", true)
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+    // Without an order the database can return the rows in another one after an update
+    .order("created_at");
 
+  // A failed query leaves data as null and this shows an empty list with no error.
+  // Check the column names in select() if favorites disappear
   return data ?? [];
 }
 

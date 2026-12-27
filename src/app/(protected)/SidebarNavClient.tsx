@@ -4,23 +4,30 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import type { FavoriteJournal } from "@/lib/types/journal";
 import type { FavoriteNewsletter } from "@/lib/types/newsletter";
+import EntityIcon from "@/app/components/EntityIcon";
+import FavoriteIcon from "./FavoriteIcon";
 import { Notebook, Newspaper, Settings, Plus } from "lucide-react";
+
+// Every sidebar icon gets the same props, spread with {...ICON_PROPS}
+const ICON_PROPS = { size: 14, strokeWidth: 1.5, className: "shrink-0" };
 
 export default function SidebarNavClient({
   favoriteJournals,
   favoriteNewsletters,
   showLabels = false,
+  editableIcons = false,
 }: {
   favoriteJournals: FavoriteJournal[];
   favoriteNewsletters: FavoriteNewsletter[];
   showLabels?: boolean;
+  editableIcons?: boolean;
 }) {
   const pathname = usePathname();
 
   const ACCOUNT_ITEM = {
     href: "/settings",
     label: "Settings",
-    icon: Settings,
+    icon: <Settings {...ICON_PROPS} />,
   };
 
   const NAV_ITEMS = [
@@ -28,26 +35,60 @@ export default function SidebarNavClient({
       href: "/journals",
       label: "Journals",
       createHref: "/journals/new",
-      icon: Notebook,
+      icon: <Notebook {...ICON_PROPS} />,
     },
     {
       href: "/newsletters",
       label: "Newsletters",
       createHref: "/newsletters/new",
-      icon: Newspaper,
+      icon: <Newspaper {...ICON_PROPS} />,
     },
   ];
 
+  // Journals and newsletters become one list with the same shape, so one function draws both.
+  // icon is just the drawing, picker is the button that changes it (only when editable)
   const FAVORITES = [
     ...favoriteJournals.map((j) => ({
       href: `/journals/${j.id}`,
       label: j.name,
-      icon: Notebook,
+      icon: (
+        <EntityIcon
+          kind="journal"
+          icon={j.icon}
+          color={j.icon_color}
+          {...ICON_PROPS}
+        />
+      ),
+      picker: editableIcons ? (
+        <FavoriteIcon
+          kind="journal"
+          id={j.id}
+          name={j.name}
+          icon={j.icon}
+          color={j.icon_color}
+        />
+      ) : null,
     })),
     ...favoriteNewsletters.map((n) => ({
       href: `/newsletters/${n.id}`,
       label: n.title,
-      icon: Newspaper,
+      icon: (
+        <EntityIcon
+          kind="newsletter"
+          icon={n.icon}
+          color={n.icon_color}
+          {...ICON_PROPS}
+        />
+      ),
+      picker: editableIcons ? (
+        <FavoriteIcon
+          kind="newsletter"
+          id={n.id}
+          name={n.title}
+          icon={n.icon}
+          color={n.icon_color}
+        />
+      ) : null,
     })),
   ];
 
@@ -61,15 +102,17 @@ export default function SidebarNavClient({
   function renderRow({
     href,
     label,
-    icon: Icon,
+    icon,
     active,
     createHref,
+    picker,
   }: {
     href: string;
     label: string;
-    icon: typeof Settings;
+    icon: React.ReactNode;
     active: boolean;
     createHref?: string;
+    picker?: React.ReactNode;
   }) {
     return (
       <div key={href} className="nav-row relative group">
@@ -82,11 +125,18 @@ export default function SidebarNavClient({
             showLabels ? (createHref ? "pr-9" : "") : "justify-center px-0!"
           }`}
         >
-          <Icon size={14} strokeWidth={1.5} className="shrink-0" />
+          {/* With a picker, an empty box keeps the icon's space so the text doesn't move */}
+          {picker ? <span aria-hidden className="size-3.5 shrink-0" /> : icon}
           <span className={showLabels ? "min-w-0 truncate" : "sr-only"}>
             {label}
           </span>
         </Link>
+        {/* A button can't go inside a link, so it sits next to it and is placed on top of that box */}
+        {picker && (
+          <div className="nav-icon absolute left-1.75 top-1/2 -translate-y-1/2">
+            {picker}
+          </div>
+        )}
         {showLabels && createHref && (
           <Link
             href={createHref}
