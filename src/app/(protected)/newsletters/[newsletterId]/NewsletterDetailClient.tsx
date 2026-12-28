@@ -198,7 +198,7 @@ export default function NewsletterDetailClient({
                   kind="newsletter"
                   {...look}
                   onChange={setLook}
-                  variant={coverImageUrl ? "cover" : "ghost"}
+                  variant="editor"
                 />
               </NewsletterCoverImage>
 

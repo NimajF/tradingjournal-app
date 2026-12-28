@@ -13,10 +13,9 @@ export type IconValue = { icon: string | null; color: string | null };
 
 type Props = IconValue & {
   kind: "journal" | "newsletter";
-  // "tile" is the big one in the forms. In the editor, "cover" overlaps the
-  // cover image and "ghost" goes next to the Add cover button.
-  // "row" is the small one in the sidebar
-  variant?: "tile" | "cover" | "ghost" | "row";
+  // "tile" is the big one in the forms, "editor" sits above the title
+  // (over the cover when there is one) and "row" is the small one in the sidebar
+  variant?: "tile" | "editor" | "row";
   label?: string; // accessible name for the row variant, which has no visible text
   onChange: (value: IconValue) => void;
 };
@@ -76,8 +75,8 @@ export default function IconPicker({
         >
           {mark(16, 1.75)}
         </Popover.Trigger>
-      ) : variant === "cover" ? (
-        // Solid fill, it sits on top of a photo
+      ) : variant === "editor" ? (
+        // Solid fill, it can sit on top of a photo
         <Popover.Trigger
           type="button"
           aria-label="Change icon"
@@ -86,7 +85,7 @@ export default function IconPicker({
         >
           {mark(20)}
         </Popover.Trigger>
-      ) : variant === "tile" ? (
+      ) : (
         // One button, so the tile and the text both open the picker
         <Popover.Trigger
           type="button"
@@ -98,14 +97,6 @@ export default function IconPicker({
           <span className="btn btn-muted btn-sm group-hover:bg-hover! group-data-popup-open:bg-hover!">
             Change icon
           </span>
-        </Popover.Trigger>
-      ) : (
-        <Popover.Trigger
-          type="button"
-          className="btn btn-sm text-subtle-fg hover:bg-hover hover:text-foreground data-popup-open:bg-hover data-popup-open:text-foreground"
-        >
-          {mark(14)}
-          Change icon
         </Popover.Trigger>
       )}
       <Popover.Portal>

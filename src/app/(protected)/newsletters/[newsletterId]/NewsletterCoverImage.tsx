@@ -64,7 +64,7 @@ export default function NewsletterCoverImage({
     });
   };
   return (
-    <div className={`w-full ${coverImageUrl ? "" : "relative h-0"}`}>
+    <div className="w-full">
       <input
         ref={fileInputRef}
         type="file"
@@ -75,7 +75,7 @@ export default function NewsletterCoverImage({
         tabIndex={-1}
       />
 
-      {coverImageUrl ? (
+      {coverImageUrl && (
         // Same box as NewsletterContentView's, so preview doesn't move it.
         <div className="group relative mb-9 h-45 w-full overflow-hidden rounded-lg border border-border bg-surface-alt">
           <img
@@ -115,32 +115,31 @@ export default function NewsletterCoverImage({
             </div>
           )}
         </div>
-      ) : (
-        // The wrapper is 0px tall, so the title stays where the read view puts it.
-        <div className="absolute bottom-3 left-0 -ml-3.5 flex items-center gap-1">
-          {children}
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={isPending}
-            className="btn btn-sm text-subtle-fg hover:bg-hover hover:text-foreground disabled:opacity-50"
-          >
-            {isPending ? (
-              <Loader2 size={14} className="animate-spin" aria-hidden />
-            ) : (
-              <ImageIcon size={14} aria-hidden />
-            )}
-            {isPending ? "Uploading…" : "Add cover"}
-          </button>
-        </div>
       )}
 
-      {/* Half over the cover, takes no height so the title doesn't move */}
-      {coverImageUrl && children && (
-        <div className="relative h-0">
-          <div className="absolute bottom-4 left-4">{children}</div>
+      {/* Takes no height, so the icon sits in the same spot above the title with or without cover */}
+      <div className="relative h-0">
+        <div
+          className={`absolute bottom-4 flex items-center gap-2 ${coverImageUrl ? "left-4" : "left-0"}`}
+        >
+          {children}
+          {!coverImageUrl && (
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isPending}
+              className="btn btn-sm text-subtle-fg hover:bg-hover hover:text-foreground disabled:opacity-50"
+            >
+              {isPending ? (
+                <Loader2 size={14} className="animate-spin" aria-hidden />
+              ) : (
+                <ImageIcon size={14} aria-hidden />
+              )}
+              {isPending ? "Uploading…" : "Add cover"}
+            </button>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }
