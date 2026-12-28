@@ -1437,6 +1437,36 @@ input[type="number"]::-webkit-inner-spin-button {
 [data-icon-color="cyan"] { color: var(--icon-cyan); }
 [data-icon-color="brown"] { color: var(--icon-brown); }
 
+/* Newsletter card banner when there is no cover. Same keys as the icon colors */
+:root {
+  --cover-blue: #D5EFFF;
+  --cover-indigo: #E1E9FF;
+  --cover-violet: #EBE4FF;
+  --cover-pink: #FBDCEF;
+  --cover-orange: #FFDFB5;
+  --cover-amber: #FFEE9C;
+  --cover-cyan: #CAF1F6;
+  --cover-brown: #F0E4D9;
+}
+.dark {
+  --cover-blue: #173B63;
+  --cover-indigo: #253374;
+  --cover-violet: #372A6B;
+  --cover-pink: #621D47;
+  --cover-orange: #6B3412;
+  --cover-amber: #59430A;
+  --cover-cyan: #0C4652;
+  --cover-brown: #4A3527;
+}
+[data-cover-color="blue"] { background-color: var(--cover-blue); }
+[data-cover-color="indigo"] { background-color: var(--cover-indigo); }
+[data-cover-color="violet"] { background-color: var(--cover-violet); }
+[data-cover-color="pink"] { background-color: var(--cover-pink); }
+[data-cover-color="orange"] { background-color: var(--cover-orange); }
+[data-cover-color="amber"] { background-color: var(--cover-amber); }
+[data-cover-color="cyan"] { background-color: var(--cover-cyan); }
+[data-cover-color="brown"] { background-color: var(--cover-brown); }
+
 /* Short pop when a journal or newsletter icon changes */
 @keyframes icon-pop {
   from { scale: 0.6; opacity: 0; }

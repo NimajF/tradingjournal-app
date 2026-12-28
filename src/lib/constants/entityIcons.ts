@@ -307,6 +307,13 @@ export const ICON_COLORS = [
 
 export type IconColor = (typeof ICON_COLORS)[number];
 
+// For cards without a picked color. The same id always gets the same one
+export function autoColor(id: string): IconColor {
+  let hash = 0;
+  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return ICON_COLORS[hash % ICON_COLORS.length];
+}
+
 // The database takes any text, so check before using a stored value
 // hasOwn so a value like "toString" doesn't pass
 export function isEntityIcon(value: string): value is EntityIconName {

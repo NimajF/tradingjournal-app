@@ -8,6 +8,7 @@ import { matchesQuery } from "@/lib/utils/search";
 import Link from "next/link";
 import { JournalWithTradeCount, JournalsListProps } from "@/lib/types/journal";
 import { formatDate, formatRelativeDay } from "@/lib/utils/format";
+import EntityIcon from "@/app/components/EntityIcon";
 import EmptyState from "@/app/components/EmptyState";
 import SymbolIcon from "@/app/components/SymbolIcon";
 import { LayoutGrid, Plus, Star } from "lucide-react";
@@ -66,12 +67,24 @@ function JournalCard({ journal }: { journal: JournalWithTradeCount }) {
   return (
     <Link
       href={`/journals/${journal.id}`}
-      className="group flex flex-col rounded-xl px-4 py-3.5
+      className="group flex min-w-0 flex-col rounded-2xl p-4
                  bg-surface border border-border shadow-(--shadow-card)
                  hover:border-(--lift-edge) hover:shadow-(--shadow-lift)
                  transition-[box-shadow,border-color] duration-(--dur-3) ease-(--ease)"
     >
-      <div className="flex items-center gap-2">
+      <div className="flex min-w-0 items-center gap-2">
+        <EntityIcon
+          kind="journal"
+          icon={journal.icon}
+          color={journal.icon_color}
+          size={16}
+          strokeWidth={1.75}
+          className={`shrink-0 ${
+            journal.icon || journal.icon_color
+              ? "text-foreground"
+              : "text-subtle-fg"
+          }`}
+        />
         <h3
           data-slot="card-title"
           className="min-w-0 truncate text-[15px] font-semibold leading-snug tracking-[-0.019em] text-foreground"
@@ -88,47 +101,43 @@ function JournalCard({ journal }: { journal: JournalWithTradeCount }) {
             <span className="sr-only">Favorite</span>
           </span>
         )}
-        {shown.length > 0 && (
+      </div>
+
+      {/* Fixed heights keep the cards aligned when something is missing */}
+      <p className="mt-0.75 h-4.75 truncate text-[13px] leading-4.75 text-muted-fg">
+        {journal.description}
+      </p>
+
+      <div
+        className="mt-3.5 flex h-7.5 items-center gap-1.75 overflow-hidden"
+        title={journal.symbols.join(", ") || undefined}
+      >
+        {shown.map((symbol) => (
           <span
-            className="ml-auto flex shrink-0 items-center"
-            title={journal.symbols.join(", ")}
+            key={symbol}
+            className="inline-flex h-7.5 min-w-0 items-center gap-1.75 rounded-full border border-border pl-1.75 pr-2.5 text-[12.5px] font-medium text-foreground"
           >
-            {shown.map((symbol) => (
-              <span
-                key={symbol}
-                className="-ml-1 rounded-full ring-2 ring-surface first:ml-0"
-              >
-                <SymbolIcon symbol={symbol} size={16} />
-              </span>
-            ))}
-            {hidden > 0 && (
-              <span className="ml-1.5 text-[11px] text-muted-fg [font-variant-numeric:tabular-nums]">
-                +{hidden}
-              </span>
-            )}
+            <SymbolIcon symbol={symbol} size={18} />
+            <span className="truncate">{symbol}</span>
+          </span>
+        ))}
+        {hidden > 0 && (
+          <span className="shrink-0 text-xs text-muted-fg [font-variant-numeric:tabular-nums]">
+            +{hidden}
           </span>
         )}
       </div>
 
-      {journal.description && (
-        <p className="mt-0.5 truncate text-[13px] text-muted-fg">
-          {journal.description}
-        </p>
-      )}
-
-      <div className="mt-auto flex items-center gap-1.5 pt-3 text-[12px] text-muted-fg">
+      <div className="mt-3.5 flex h-4 items-center gap-3 text-xs text-muted-fg">
         {journal.trade_count === 0 ? (
           <span>No trades yet</span>
         ) : (
           <>
             <span>
-              <b className="font-medium text-foreground [font-variant-numeric:tabular-nums]">
+              <b className="font-semibold text-foreground [font-variant-numeric:tabular-nums]">
                 {journal.trade_count}
               </b>{" "}
               {journal.trade_count === 1 ? "trade" : "trades"}
-            </span>
-            <span aria-hidden className="text-subtle-fg/60">
-              ·
             </span>
             <span className="font-medium [font-variant-numeric:tabular-nums]">
               <span className="text-profit">{journal.wins}W</span>{" "}
