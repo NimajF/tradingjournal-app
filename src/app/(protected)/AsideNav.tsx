@@ -64,7 +64,7 @@ export default function AsideNav({
               aria-expanded={true}
               className="btn btn-icon ml-auto"
             >
-              <PanelLeftClose size={16} strokeWidth={1.5} aria-hidden="true" />
+              <PanelLeftClose size={16} strokeWidth={1.75} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -96,7 +96,7 @@ export default function AsideNav({
               aria-expanded={false}
               className="btn btn-icon"
             >
-              <PanelLeftOpen size={16} strokeWidth={1.5} aria-hidden="true" />
+              <PanelLeftOpen size={16} strokeWidth={1.75} aria-hidden="true" />
             </button>
           )}
           {!collapsed && (
@@ -118,7 +118,7 @@ export default function AsideNav({
                   title="Sign out"
                   className="btn btn-icon"
                 >
-                  <LogOut size={16} strokeWidth={1.5} aria-hidden="true" />
+                  <LogOut size={16} strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </form>
             </div>

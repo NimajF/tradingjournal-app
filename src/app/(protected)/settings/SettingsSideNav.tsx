@@ -18,7 +18,7 @@ export default function SettingsSideNav({ active }: { active: string }) {
             aria-current={isActive ? "page" : undefined}
             className="nav-link flex shrink-0 items-center gap-2.5 whitespace-nowrap px-3 py-2 rounded-md text-sm"
           >
-            <Icon size={14} strokeWidth={isActive ? 2.25 : 1.75} />
+            <Icon size={16} strokeWidth={1.75} className="shrink-0" />
             {label}
           </Link>
         );

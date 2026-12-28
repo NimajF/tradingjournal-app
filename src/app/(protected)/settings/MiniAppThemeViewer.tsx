@@ -195,7 +195,7 @@ function NavItem({ active = false }: { active?: boolean }) {
       className={`flex h-5 items-center gap-1.5 rounded-md px-1.5 ${active ? "bg-(--nav-bg)" : ""}`}
     >
       <span
-        className={`size-2 rounded-[3px] ${active ? "bg-(--nav-icon)" : "bg-muted-fg/50"}`}
+        className={`size-2 rounded-[3px] ${active ? "bg-(--nav-fg)" : "bg-muted-fg/50"}`}
       />
       <span
         className={`${bar} ${active ? "w-11 bg-(--nav-fg)" : "w-10 bg-muted-fg/45"}`}

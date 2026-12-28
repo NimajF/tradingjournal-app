@@ -9,7 +9,7 @@ import FavoriteIcon from "./FavoriteIcon";
 import { Notebook, Newspaper, Settings, Plus } from "lucide-react";
 
 // Every sidebar icon gets the same props, spread with {...ICON_PROPS}
-const ICON_PROPS = { size: 14, strokeWidth: 1.5, className: "shrink-0" };
+const ICON_PROPS = { size: 16, strokeWidth: 1.75, className: "shrink-0" };
 
 export default function SidebarNavClient({
   favoriteJournals,
@@ -126,14 +126,14 @@ export default function SidebarNavClient({
           }`}
         >
           {/* With a picker, an empty box keeps the icon's space so the text doesn't move */}
-          {picker ? <span aria-hidden className="size-3.5 shrink-0" /> : icon}
+          {picker ? <span aria-hidden className="size-4 shrink-0" /> : icon}
           <span className={showLabels ? "min-w-0 truncate" : "sr-only"}>
             {label}
           </span>
         </Link>
         {/* A button can't go inside a link, so it sits next to it and is placed on top of that box */}
         {picker && (
-          <div className="nav-icon absolute left-1.75 top-1/2 -translate-y-1/2">
+          <div className="nav-icon absolute left-2 top-1/2 -translate-y-1/2">
             {picker}
           </div>
         )}
@@ -143,7 +143,7 @@ export default function SidebarNavClient({
             aria-label={`New ${label.toLowerCase().replace(/s$/, "")}`}
             className="nav-add absolute! right-2 top-1/2 -translate-y-1/2 opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
           >
-            <Plus size={14} strokeWidth={1.5} aria-hidden="true" />
+            <Plus size={14} strokeWidth={1.75} aria-hidden="true" />
           </Link>
         )}
       </div>

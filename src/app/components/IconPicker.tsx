@@ -74,7 +74,7 @@ export default function IconPicker({
           title="Change icon"
           className="grid size-5.5 place-items-center rounded-sm hover:bg-foreground/8 data-popup-open:bg-foreground/8"
         >
-          {mark(14, 1.5)}
+          {mark(16, 1.75)}
         </Popover.Trigger>
       ) : variant === "cover" ? (
         // Solid fill, it sits on top of a photo

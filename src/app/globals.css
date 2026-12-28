@@ -152,7 +152,6 @@
   --nav-bg:           var(--surface-alt);
   --nav-fg:           var(--foreground);
   --nav-edge:         var(--border);
-  --nav-icon:         var(--accent);
   --ring-color:       var(--accent);
 
   --field-bg:           var(--surface);
@@ -244,7 +243,6 @@
   --nav-bg:           var(--p-nav-bg, var(--surface-alt));
   --nav-fg:           var(--p-nav-fg, var(--foreground));
   --nav-edge:         var(--p-nav-edge, var(--border));
-  --nav-icon:         var(--p-nav-icon, var(--accent));
   --ring-color:       var(--p-ring, var(--accent));
 
   --field-bg:           color-mix(in srgb, var(--foreground) 4%, transparent);
@@ -992,8 +990,10 @@ a.panel:hover {
   font-weight: 400;
 }
 
-.nav-link[data-active="true"] svg:not([data-icon-color]) {
-  color: var(--nav-icon);
+/* The .nav-row selector keeps the active color when the row is hovered */
+.nav-link[data-active="true"] svg:not([data-icon-color]),
+.nav-row > .nav-link[data-active="true"] svg:not([data-icon-color]) {
+  color: var(--nav-fg);
 }
 
 /* A favorite's icon is a button next to the link, so it copies the link's icon colors */
@@ -1004,7 +1004,7 @@ a.panel:hover {
   color: var(--nav-row-fg, var(--muted-fg));
 }
 .nav-link[data-active="true"] ~ .nav-icon svg:not([data-icon-color]) {
-  color: var(--nav-icon);
+  color: var(--nav-fg);
 }
 
 @layer components {

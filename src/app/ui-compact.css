@@ -34,7 +34,6 @@
 [data-ui="compact"] {
   --nav-bg: var(--p-nav-bg, var(--surface-alt));
   --nav-fg: var(--p-nav-fg, var(--foreground));
-  --nav-icon: var(--p-nav-icon, var(--accent));
   --nav-edge: var(--p-nav-edge, var(--border));
 
   --radius-2xl: 12px;
