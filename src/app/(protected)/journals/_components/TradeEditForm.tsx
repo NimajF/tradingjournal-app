@@ -75,7 +75,7 @@ export default function TradeEditForm({ trade, onCancel, onSaved }: Props) {
             <SymbolIcon symbol={trade.symbol} size={14} />
             {trade.symbol}
           </span>
-          {error && <span className="text-[11px] text-loss ml-1">{error}</span>}
+          {error && <span className="text-[11px] text-danger ml-1">{error}</span>}
         </div>
         <button type="button" onClick={onCancel} className="btn btn-icon">
           <X size={13} strokeWidth={2} />

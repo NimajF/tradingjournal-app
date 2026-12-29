@@ -127,7 +127,7 @@ export default function ProfileImageEditor({
         {error && (
           <p
             role="alert"
-            className="text-xs text-loss animate-in fade-in-0 duration-150 motion-reduce:animate-none"
+            className="text-xs text-danger animate-in fade-in-0 duration-150 motion-reduce:animate-none"
           >
             {error}
           </p>

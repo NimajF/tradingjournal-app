@@ -112,7 +112,7 @@ export default function EditJournalModal({
           {error && (
             <div
               role="alert"
-              className="mt-3 px-3 py-2.5 rounded-md bg-loss-muted border border-loss/20 text-loss-muted-fg text-[13px]"
+              className="mt-3 px-3 py-2.5 rounded-md bg-danger/10 border border-danger/20 text-danger text-[13px]"
             >
               {error}
             </div>
@@ -164,7 +164,7 @@ export default function EditJournalModal({
           {error && (
             <div
               role="alert"
-              className="px-3 py-2.5 rounded-md bg-loss-muted border border-loss/20 text-loss-muted-fg text-[13px]"
+              className="px-3 py-2.5 rounded-md bg-danger/10 border border-danger/20 text-danger text-[13px]"
             >
               {error}
             </div>

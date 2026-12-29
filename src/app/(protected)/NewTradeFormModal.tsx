@@ -122,7 +122,7 @@ export default function NewTradeFormModal({
         <form onSubmit={onSubmit}>
           <div className="px-5 py-5 space-y-3.5">
             {error && (
-              <div className="px-3 py-2.5 rounded-md bg-loss-muted border border-loss/20 text-loss-muted-fg text-[13px]">
+              <div className="px-3 py-2.5 rounded-md bg-danger/10 border border-danger/20 text-danger text-[13px]">
                 {error}
               </div>
             )}

@@ -11,7 +11,7 @@ export default async function NewsletterPage() {
   if (error) {
     return (
       <div className="min-h-96 p-6">
-        <p className="text-loss text-sm">
+        <p className="text-danger text-sm">
           Error loading newsletters: {error}
         </p>
       </div>

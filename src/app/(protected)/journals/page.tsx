@@ -10,7 +10,7 @@ export default async function JournalPage() {
   if (error) {
     return (
       <div className="min-h-96 p-6">
-        <p className="text-loss text-sm">Error loading journals: {error}</p>
+        <p className="text-danger text-sm">Error loading journals: {error}</p>
       </div>
     );
   }

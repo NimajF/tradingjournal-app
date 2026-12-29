@@ -36,7 +36,7 @@ export default async function JournalExportPage({ params }: Props) {
   if (!journal) notFound();
   if (error) {
     return (
-      <p className="p-6 text-sm text-loss">Error loading trades: {error}</p>
+      <p className="p-6 text-sm text-danger">Error loading trades: {error}</p>
     );
   }
   // getTrades returns newest first, the report goes oldest first.
