@@ -3,8 +3,8 @@
 import { usePathname } from "next/navigation";
 import { useNav } from "@/lib/nav/nav-context";
 import Link from "next/link";
-import type { FavoriteJournal } from "@/lib/types/journal";
-import type { FavoriteNewsletter } from "@/lib/types/newsletter";
+import type { SidebarJournal } from "@/lib/types/journal";
+import type { SidebarNewsletter } from "@/lib/types/newsletter";
 import EntityIcon from "@/app/components/EntityIcon";
 import FavoriteIcon from "./FavoriteIcon";
 import { Notebook, Newspaper, Settings, Plus, ChevronDown } from "lucide-react";
@@ -13,13 +13,13 @@ import { Notebook, Newspaper, Settings, Plus, ChevronDown } from "lucide-react";
 const ICON_PROPS = { size: 16, strokeWidth: 1.75, className: "shrink-0" };
 
 export default function SidebarNavClient({
-  favoriteJournals,
-  favoriteNewsletters,
+  journals,
+  newsletters,
   showLabels = false,
   editableIcons = false,
 }: {
-  favoriteJournals: FavoriteJournal[];
-  favoriteNewsletters: FavoriteNewsletter[];
+  journals: SidebarJournal[];
+  newsletters: SidebarNewsletter[];
   showLabels?: boolean;
   editableIcons?: boolean;
 }) {
@@ -32,51 +32,57 @@ export default function SidebarNavClient({
     icon: <Settings {...ICON_PROPS} />,
   };
 
+  // Every journal and newsletter arrives here, but the sections only list the favorites.
   // Same shape in both lists, so one function draws them.
-  // icon is just the drawing, picker is the button that changes it (only when editable)
-  const journalFavorites = favoriteJournals.map((j) => ({
-    href: `/journals/${j.id}`,
-    label: j.name,
-    icon: (
-      <EntityIcon
-        kind="journal"
-        icon={j.icon}
-        color={j.icon_color}
-        {...ICON_PROPS}
-      />
-    ),
-    picker: editableIcons ? (
-      <FavoriteIcon
-        kind="journal"
-        id={j.id}
-        name={j.name}
-        icon={j.icon}
-        color={j.icon_color}
-      />
-    ) : null,
-  }));
+  const journalFavorites = journals
+    .filter((j) => j.is_favorite)
+    // The ( ) around the object are needed, a lone { would start the function body
+    .map((j) => ({
+      href: `/journals/${j.id}`,
+      label: j.name,
+      icon: (
+        <EntityIcon
+          kind="journal"
+          icon={j.icon}
+          color={j.icon_color}
+          {...ICON_PROPS}
+        />
+      ),
+      // icon is just the drawing, picker is the button that changes it
+      picker: editableIcons ? (
+        <FavoriteIcon
+          kind="journal"
+          id={j.id}
+          name={j.name}
+          icon={j.icon}
+          color={j.icon_color}
+        />
+      ) : null,
+    }));
 
-  const newsletterFavorites = favoriteNewsletters.map((n) => ({
-    href: `/newsletters/${n.id}`,
-    label: n.title,
-    icon: (
-      <EntityIcon
-        kind="newsletter"
-        icon={n.icon}
-        color={n.icon_color}
-        {...ICON_PROPS}
-      />
-    ),
-    picker: editableIcons ? (
-      <FavoriteIcon
-        kind="newsletter"
-        id={n.id}
-        name={n.title}
-        icon={n.icon}
-        color={n.icon_color}
-      />
-    ) : null,
-  }));
+  const newsletterFavorites = newsletters
+    .filter((n) => n.is_favorite)
+    .map((n) => ({
+      href: `/newsletters/${n.id}`,
+      label: n.title,
+      icon: (
+        <EntityIcon
+          kind="newsletter"
+          icon={n.icon}
+          color={n.icon_color}
+          {...ICON_PROPS}
+        />
+      ),
+      picker: editableIcons ? (
+        <FavoriteIcon
+          kind="newsletter"
+          id={n.id}
+          name={n.title}
+          icon={n.icon}
+          color={n.icon_color}
+        />
+      ) : null,
+    }));
 
   const SECTIONS = [
     {
@@ -97,11 +103,13 @@ export default function SidebarNavClient({
     },
   ];
 
+  // The "/" at the end avoids matching another route that starts the same, like /journals-old
   const isIn = (href: string) =>
     pathname === href || pathname.startsWith(href + "/");
 
   // Fixed 32px rows, padding plus line height landed on 31.5
-  const rowCls = "nav-link flex h-8 items-center gap-2 px-2.75 rounded-sm text-sm";
+  const rowCls =
+    "nav-link flex h-8 items-center gap-2 px-2.75 rounded-sm text-sm";
 
   function renderRow({
     href,
@@ -198,6 +206,7 @@ export default function SidebarNavClient({
           return (
             <div key={section.href} className="space-y-0.5">
               {renderRow({
+                // Copies every field of the section, renderRow only takes the ones it needs
                 ...section,
                 active: isIn(section.href) && !favoriteOpen,
                 // Without favorites there is nothing to show or hide

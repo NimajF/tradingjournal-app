@@ -48,8 +48,8 @@ export type UpdateNewsletterInput = {
   icon_color?: string | null;
 };
 
-// Only what the sidebar reads, same idea as FavoriteJournal
-export type FavoriteNewsletter = Pick<
+// Only what the sidebar reads, same idea as SidebarJournal
+export type SidebarNewsletter = Pick<
   Newsletter,
-  "id" | "title" | "icon" | "icon_color"
+  "id" | "title" | "icon" | "icon_color" | "is_favorite"
 >;

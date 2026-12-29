@@ -33,6 +33,8 @@ export async function createJournal(input: CreateJournalInput) {
       error: actionError(error, "Couldn't create the journal. Try again."),
       data: null,
     };
+  // Also reloads the layout, so the sidebar gets the new journal
+  revalidatePath("/journals");
   return { data, error: null };
 }
 
@@ -166,14 +168,14 @@ export async function getJournalsCount() {
   return { data: count ?? 0, error: null };
 }
 
-export async function getFavoriteJournals() {
+// Every journal, not only the favorites. The sidebar filters them itself
+export async function getSidebarJournals() {
   const user = await requireUser();
   const supabase = await createClient();
 
   const { data } = await supabase
     .from("journals")
-    .select("id, name, icon, icon_color")
-    .eq("is_favorite", true)
+    .select("id, name, icon, icon_color, is_favorite")
     .eq("user_id", user.id)
     // Without an order the database can return the rows in another one after an update
     .order("created_at");

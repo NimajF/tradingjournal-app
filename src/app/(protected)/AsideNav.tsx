@@ -3,8 +3,8 @@
 import { useUser } from "@/lib/auth/user-context";
 import { useNav } from "@/lib/nav/nav-context";
 import { signOut } from "@/app/actions/auth";
-import type { FavoriteJournal } from "@/lib/types/journal";
-import type { FavoriteNewsletter } from "@/lib/types/newsletter";
+import type { SidebarJournal } from "@/lib/types/journal";
+import type { SidebarNewsletter } from "@/lib/types/newsletter";
 import { LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import SidebarNavClient from "./SidebarNavClient";
 import BrandMark from "@/app/components/Layout/BrandMark";
@@ -28,15 +28,15 @@ const BRAND_ROW_BY_STYLE: Record<ShellStyle, string> = {
 };
 
 type AsideNavProps = {
-  favoriteJournals: FavoriteJournal[];
-  favoriteNewsletters: FavoriteNewsletter[];
+  journals: SidebarJournal[];
+  newsletters: SidebarNewsletter[];
   mobileOpen: boolean;
   onClose: () => void;
 };
 
 export default function AsideNav({
-  favoriteJournals,
-  favoriteNewsletters,
+  journals,
+  newsletters,
   mobileOpen,
   onClose,
 }: AsideNavProps) {
@@ -71,8 +71,8 @@ export default function AsideNav({
 
         <div className="flex min-h-0 flex-1 flex-col px-2">
           <SidebarNavClient
-            favoriteJournals={favoriteJournals}
-            favoriteNewsletters={favoriteNewsletters}
+            journals={journals}
+            newsletters={newsletters}
             showLabels={!collapsed}
             // Only on desktop. In the mobile drawer a tap should just navigate
             editableIcons
@@ -137,8 +137,8 @@ export default function AsideNav({
             </div>
             <div className="flex min-h-0 flex-1 flex-col px-2">
               <SidebarNavClient
-                favoriteJournals={favoriteJournals}
-                favoriteNewsletters={favoriteNewsletters}
+                journals={journals}
+                newsletters={newsletters}
                 showLabels={true}
               />
             </div>

@@ -40,6 +40,8 @@ export async function createNewsletter(input: CreateNewsletterInput) {
       error: actionError(error, "Couldn't create the newsletter. Try again."),
       data: null,
     };
+  // Also reloads the layout, so the sidebar gets the new newsletter
+  revalidatePath("/newsletters");
   return { data, error: null };
 }
 
@@ -180,14 +182,14 @@ export async function getNewsletterExportOptions() {
   return data ?? [];
 }
 
-export async function getFavoriteNewsletters() {
+// Every newsletter, not only the favorites. The sidebar filters them itself
+export async function getSidebarNewsletters() {
   const user = await requireUser();
   const supabase = await createClient();
 
   const { data } = await supabase
     .from("newsletters")
-    .select("id, title, icon, icon_color")
-    .eq("is_favorite", true)
+    .select("id, title, icon, icon_color, is_favorite")
     .eq("user_id", user.id)
     // Without an order the database can return the rows in another one after an update
     .order("created_at");

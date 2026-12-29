@@ -7,8 +7,8 @@ import { UserProvider } from "@/lib/auth/user-context";
 import type { CurrentUser } from "@/lib/types/user";
 import AppNavbar from "./AppNavbar";
 import AsideNav from "./AsideNav";
-import type { FavoriteJournal } from "@/lib/types/journal";
-import type { FavoriteNewsletter } from "@/lib/types/newsletter";
+import type { SidebarJournal } from "@/lib/types/journal";
+import type { SidebarNewsletter } from "@/lib/types/newsletter";
 import { SHELL_STYLE, UI_STYLE } from "@/lib/constants/app";
 
 const INSET_PANEL =
@@ -17,15 +17,15 @@ const INSET_PANEL =
 export default function ProtectedShell({
   user,
   children,
-  favoriteJournals,
-  favoriteNewsletters,
+  journals,
+  newsletters,
   initialSidebarCollapsed,
   initialClosedSections,
 }: {
   user: CurrentUser;
   children: React.ReactNode;
-  favoriteJournals: FavoriteJournal[];
-  favoriteNewsletters: FavoriteNewsletter[];
+  journals: SidebarJournal[];
+  newsletters: SidebarNewsletter[];
   initialSidebarCollapsed: boolean;
   initialClosedSections: string[];
 }) {
@@ -62,8 +62,8 @@ export default function ProtectedShell({
         >
           <div className="flex flex-1 min-h-0 overflow-hidden">
             <AsideNav
-              favoriteJournals={favoriteJournals}
-              favoriteNewsletters={favoriteNewsletters}
+              journals={journals}
+              newsletters={newsletters}
               mobileOpen={mobileOpen}
               onClose={() => setMobileOpen(false)}
             />
