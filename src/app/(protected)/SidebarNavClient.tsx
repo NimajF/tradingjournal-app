@@ -1,13 +1,21 @@
 "use client";
 
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { useNav } from "@/lib/nav/nav-context";
 import Link from "next/link";
 import type { SidebarJournal } from "@/lib/types/journal";
 import type { SidebarNewsletter } from "@/lib/types/newsletter";
 import EntityIcon from "@/app/components/EntityIcon";
+import NewMenu from "./NewMenu";
 import FavoriteIcon from "./FavoriteIcon";
-import { Notebook, Newspaper, Settings, Plus, ChevronDown } from "lucide-react";
+import {
+  Notebook,
+  Newspaper,
+  Search,
+  Settings,
+  ChevronDown,
+} from "lucide-react";
 
 // Every sidebar icon gets the same props, spread with {...ICON_PROPS}
 const ICON_PROPS = { size: 16, strokeWidth: 1.75, className: "shrink-0" };
@@ -25,6 +33,8 @@ export default function SidebarNavClient({
 }) {
   const { closedSections, toggleSection } = useNav();
   const pathname = usePathname();
+
+  const [query, setQuery] = useState("");
 
   const ACCOUNT_ITEM = {
     href: "/settings",
@@ -89,7 +99,6 @@ export default function SidebarNavClient({
       id: "journals",
       href: "/journals",
       label: "Journals",
-      createHref: "/journals/new",
       icon: <Notebook {...ICON_PROPS} />,
       favorites: journalFavorites,
     },
@@ -97,7 +106,6 @@ export default function SidebarNavClient({
       id: "newsletters",
       href: "/newsletters",
       label: "Newsletters",
-      createHref: "/newsletters/new",
       icon: <Newspaper {...ICON_PROPS} />,
       favorites: newsletterFavorites,
     },
@@ -116,7 +124,7 @@ export default function SidebarNavClient({
     label,
     icon,
     active,
-    createHref,
+    isSection = false,
     picker,
     toggle,
     nested = false,
@@ -125,13 +133,13 @@ export default function SidebarNavClient({
     label: string;
     icon: React.ReactNode;
     active: boolean;
-    createHref?: string;
+    isSection?: boolean;
     picker?: React.ReactNode;
     toggle?: { open: boolean; onClick: () => void };
     nested?: boolean; // a favorite, indented inside its section
   }) {
     return (
-      <div key={href} className="nav-row relative group">
+      <div key={href} className="nav-row relative">
         <Link
           href={href}
           data-active={active}
@@ -142,9 +150,9 @@ export default function SidebarNavClient({
           title={label}
           className={`${rowCls} ${
             showLabels
-              ? createHref
+              ? isSection
                 ? // Sections keep the arrow space on the left even without one, so their icons line up
-                  "pl-7 pr-9"
+                  "pl-7"
                 : nested
                   ? "pl-9.25"
                   : ""
@@ -162,15 +170,6 @@ export default function SidebarNavClient({
           <div className="nav-icon absolute left-8.5 top-1/2 -translate-y-1/2">
             {picker}
           </div>
-        )}
-        {showLabels && createHref && (
-          <Link
-            href={createHref}
-            aria-label={`New ${label.toLowerCase().replace(/s$/, "")}`}
-            className="nav-add absolute! right-2 top-1/2 -translate-y-1/2 opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
-          >
-            <Plus size={14} strokeWidth={1.75} aria-hidden="true" />
-          </Link>
         )}
         {/* Always visible, touch screens have no hover. aria-expanded says if it's open, so the label stays the same */}
         {showLabels && toggle && (
@@ -195,6 +194,28 @@ export default function SidebarNavClient({
 
   return (
     <nav aria-label="Primary" className="flex min-h-0 flex-1 flex-col">
+      {showLabels && (
+        <div role="search" className="relative mb-2">
+          <Search
+            size={14}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-subtle-fg"
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search…"
+            aria-label="Search journals and newsletters"
+            className="h-8 w-full border pl-8 pr-2 text-[13px] placeholder:text-subtle-fg"
+          />
+        </div>
+      )}
+      {/* Outside the scroll, so it stays in place when the sections open or close */}
+      <div className="space-y-0.5 pb-3">
+        {showLabels && <NewMenu />}
+        {renderRow({ ...ACCOUNT_ITEM, active: isIn(ACCOUNT_ITEM.href) })}
+      </div>
       {/* The negative margin leaves room for the focus ring, which the scroll would cut */}
       <div className="-mx-2 min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2">
         {SECTIONS.map((section) => {
@@ -208,6 +229,7 @@ export default function SidebarNavClient({
               {renderRow({
                 // Copies every field of the section, renderRow only takes the ones it needs
                 ...section,
+                isSection: true,
                 active: isIn(section.href) && !favoriteOpen,
                 // Without favorites there is nothing to show or hide
                 toggle:
@@ -225,10 +247,6 @@ export default function SidebarNavClient({
             </div>
           );
         })}
-      </div>
-
-      <div className="py-2">
-        {renderRow({ ...ACCOUNT_ITEM, active: isIn(ACCOUNT_ITEM.href) })}
       </div>
     </nav>
   );

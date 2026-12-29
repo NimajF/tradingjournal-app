@@ -991,6 +991,18 @@ a.panel:hover {
   font-weight: 400;
 }
 
+/* The New row is an action, so it reads brighter than the pages around it */
+.nav-link.nav-new,
+.nav-link.nav-new svg:not([data-icon-color]) {
+  color: var(--foreground);
+}
+.nav-link.nav-new {
+  font-weight: 500;
+}
+.nav-link.nav-new[data-popup-open] {
+  background-color: var(--hover);
+}
+
 /* The .nav-row selector keeps the active color when the row is hovered */
 .nav-link[data-active="true"] svg:not([data-icon-color]),
 .nav-row > .nav-link[data-active="true"] svg:not([data-icon-color]) {
