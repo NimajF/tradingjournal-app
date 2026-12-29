@@ -105,5 +105,4 @@
   [data-ui="compact"] :is(input, select):is(.h-8, .h-9),
   [data-ui="compact"] [data-slot="field-skeleton"],
   [data-ui="compact"] button:is([data-variant="field"], [data-variant="cell"]) { height: 2.25rem; }
-  [data-ui="compact"] .nav-link.h-8 { height: 2.25rem; }
 }

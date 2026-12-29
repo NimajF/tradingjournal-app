@@ -959,26 +959,6 @@ a.panel:hover {
   color: var(--nav-row-fg, var(--muted-fg));
 }
 
-.nav-add {
-  display: grid;
-  place-items: center;
-  width: 1.375rem;
-  height: 1.375rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  color: var(--muted-fg);
-  transition:
-    background-color var(--dur-2) var(--ease),
-    border-color var(--dur-2) var(--ease),
-    color var(--dur-2) var(--ease);
-}
-
-.nav-add:hover {
-  background-color: color-mix(in srgb, var(--foreground) 6%, var(--surface));
-  border-color: color-mix(in srgb, var(--foreground) 12%, transparent);
-  color: var(--foreground);
-}
-
 .nav-link:active {
   transition-duration: var(--dur-1);
   background-color: color-mix(in srgb, var(--foreground) 10%, transparent);

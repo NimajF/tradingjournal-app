@@ -36,13 +36,7 @@ export default function SidebarNavClient({
 
   const [query, setQuery] = useState("");
 
-  const ACCOUNT_ITEM = {
-    href: "/settings",
-    label: "Settings",
-    icon: <Settings {...ICON_PROPS} />,
-  };
-
-  // Every journal and newsletter arrives here, but the sections only list the favorites.
+  // Every journal and newsletter arrives here, but the lists only show the favorites.
   // Same shape in both lists, so one function draws them.
   const journalFavorites = journals
     .filter((j) => j.is_favorite)
@@ -94,20 +88,30 @@ export default function SidebarNavClient({
       ) : null,
     }));
 
-  const SECTIONS = [
+  const PAGES = [
     {
-      id: "journals",
       href: "/journals",
       label: "Journals",
       icon: <Notebook {...ICON_PROPS} />,
-      favorites: journalFavorites,
     },
     {
-      id: "newsletters",
       href: "/newsletters",
       label: "Newsletters",
       icon: <Newspaper {...ICON_PROPS} />,
-      favorites: newsletterFavorites,
+    },
+    {
+      href: "/settings",
+      label: "Settings",
+      icon: <Settings {...ICON_PROPS} />,
+    },
+  ];
+
+  const FAVORITE_LISTS = [
+    { id: "journals", label: "Favorite journals", items: journalFavorites },
+    {
+      id: "newsletters",
+      label: "Favorite newsletters",
+      items: newsletterFavorites,
     },
   ];
 
@@ -115,28 +119,33 @@ export default function SidebarNavClient({
   const isIn = (href: string) =>
     pathname === href || pathname.startsWith(href + "/");
 
-  // Fixed 32px rows, padding plus line height landed on 31.5
+  // Empty lists are left out, so a new account doesn't see a title with nothing below
+  const visibleLists = showLabels
+    ? FAVORITE_LISTS.filter((list) => list.items.length > 0)
+    : [];
+  // Only one row is marked: the favorite if it's on screen, or its page if it isn't
+  const favoriteActive = visibleLists.some(
+    (list) =>
+      !closedSections.includes(list.id) &&
+      list.items.some((item) => isIn(item.href)),
+  );
+
+  // Fixed height, padding plus line height landed on half a pixel. Taller on touch screens
   const rowCls =
-    "nav-link flex h-8 items-center gap-2 px-2.75 rounded-sm text-sm";
+    "nav-link flex h-7.5 items-center gap-2 px-2.75 rounded-sm text-[13px] font-medium! pointer-coarse:h-9";
 
   function renderRow({
     href,
     label,
     icon,
     active,
-    isSection = false,
     picker,
-    toggle,
-    nested = false,
   }: {
     href: string;
     label: string;
     icon: React.ReactNode;
     active: boolean;
-    isSection?: boolean;
     picker?: React.ReactNode;
-    toggle?: { open: boolean; onClick: () => void };
-    nested?: boolean; // a favorite, indented inside its section
   }) {
     return (
       <div key={href} className="nav-row relative">
@@ -148,16 +157,7 @@ export default function SidebarNavClient({
             active ? (pathname === href ? "page" : "true") : undefined
           }
           title={label}
-          className={`${rowCls} ${
-            showLabels
-              ? isSection
-                ? // Sections keep the arrow space on the left even without one, so their icons line up
-                  "pl-7"
-                : nested
-                  ? "pl-9.25"
-                  : ""
-              : "justify-center px-0!"
-          }`}
+          className={`${rowCls} ${showLabels ? "" : "justify-center px-0!"}`}
         >
           {/* With a picker, an empty box keeps the icon's space so the text doesn't move */}
           {picker ? <span aria-hidden className="size-4 shrink-0" /> : icon}
@@ -167,26 +167,9 @@ export default function SidebarNavClient({
         </Link>
         {/* A button can't go inside a link, so it sits next to it and is placed on top of that box */}
         {picker && (
-          <div className="nav-icon absolute left-8.5 top-1/2 -translate-y-1/2">
+          <div className="nav-icon absolute left-2 top-1/2 -translate-y-1/2">
             {picker}
           </div>
-        )}
-        {/* Always visible, touch screens have no hover. aria-expanded says if it's open, so the label stays the same */}
-        {showLabels && toggle && (
-          <button
-            type="button"
-            onClick={toggle.onClick}
-            aria-expanded={toggle.open}
-            aria-label={`Favorite ${label.toLowerCase()}`}
-            className="nav-add absolute! left-0.5 top-1/2 -translate-y-1/2"
-          >
-            <ChevronDown
-              size={14}
-              strokeWidth={1.75}
-              aria-hidden="true"
-              className={toggle.open ? "" : "-rotate-90"}
-            />
-          </button>
         )}
       </div>
     );
@@ -194,7 +177,7 @@ export default function SidebarNavClient({
 
   return (
     <nav aria-label="Primary" className="flex min-h-0 flex-1 flex-col">
-      {showLabels && (
+      {showLabels && journals.length + newsletters.length > 0 && (
         <div role="search" className="relative mb-2">
           <Search
             size={14}
@@ -211,39 +194,42 @@ export default function SidebarNavClient({
           />
         </div>
       )}
-      {/* Outside the scroll, so it stays in place when the sections open or close */}
-      <div className="space-y-0.5 pb-3">
+      {/* Outside the scroll, so it stays in place when the lists open or close */}
+      <div className="space-y-px pb-4.5">
         {showLabels && <NewMenu />}
-        {renderRow({ ...ACCOUNT_ITEM, active: isIn(ACCOUNT_ITEM.href) })}
+        {PAGES.map((page) =>
+          renderRow({ ...page, active: isIn(page.href) && !favoriteActive }),
+        )}
       </div>
       {/* The negative margin leaves room for the focus ring, which the scroll would cut */}
-      <div className="-mx-2 min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2">
-        {SECTIONS.map((section) => {
-          const open = !closedSections.includes(section.id);
-          const favorites = showLabels && open ? section.favorites : [];
-          // Only one row is marked: the open favorite, or its section if it isn't listed
-          const favoriteOpen = favorites.some((fav) => isIn(fav.href));
-
+      <div className="-mx-2 min-h-0 flex-1 space-y-px overflow-y-auto px-2 pt-1">
+        {visibleLists.map((list) => {
+          const open = !closedSections.includes(list.id);
           return (
-            <div key={section.href} className="space-y-0.5">
-              {renderRow({
-                // Copies every field of the section, renderRow only takes the ones it needs
-                ...section,
-                isSection: true,
-                active: isIn(section.href) && !favoriteOpen,
-                // Without favorites there is nothing to show or hide
-                toggle:
-                  section.favorites.length > 0
-                    ? { open, onClick: () => toggleSection(section.id) }
-                    : undefined,
-              })}
-              {favorites.length > 0 && (
-                <div className="space-y-0.5">
-                  {favorites.map((fav) =>
-                    renderRow({ ...fav, active: isIn(fav.href), nested: true }),
-                  )}
-                </div>
-              )}
+            // Only an open list leaves space below, so closed titles stay together
+            <div key={list.id} className={`space-y-px ${open ? "pb-5" : ""}`}>
+              <button
+                type="button"
+                onClick={() => toggleSection(list.id)}
+                aria-expanded={open}
+                className="group flex h-7 w-full cursor-pointer items-center gap-1 rounded-sm px-2.75 text-xs font-medium text-muted-fg hover:text-foreground"
+              >
+                {list.label}
+                {/* Hidden while open so the title doesn't look like a folder. Touch has no hover, so there it stays */}
+                <ChevronDown
+                  size={12}
+                  aria-hidden="true"
+                  className={
+                    open
+                      ? "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 pointer-coarse:opacity-100"
+                      : "-rotate-90"
+                  }
+                />
+              </button>
+              {open &&
+                list.items.map((item) =>
+                  renderRow({ ...item, active: isIn(item.href) }),
+                )}
             </div>
           );
         })}

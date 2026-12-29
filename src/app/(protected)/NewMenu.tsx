@@ -13,7 +13,7 @@ export default function NewMenu() {
   return (
     <Menu.Root>
       {/* Drawn like the other sidebar rows */}
-      <Menu.Trigger className="nav-link nav-new flex h-8 w-full cursor-pointer items-center gap-2 rounded-sm px-2.75 text-sm">
+      <Menu.Trigger className="nav-link nav-new flex h-7.5 w-full pointer-coarse:h-9 cursor-pointer items-center gap-2 rounded-sm px-2.75 text-[13px]">
         <Plus size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
         New
       </Menu.Trigger>
