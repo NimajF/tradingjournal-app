@@ -79,11 +79,7 @@ function JournalCard({ journal }: { journal: JournalWithTradeCount }) {
           color={journal.icon_color}
           size={16}
           strokeWidth={1.75}
-          className={`shrink-0 ${
-            journal.icon || journal.icon_color
-              ? "text-foreground"
-              : "text-subtle-fg"
-          }`}
+          className="shrink-0 text-foreground"
         />
         <h3
           data-slot="card-title"

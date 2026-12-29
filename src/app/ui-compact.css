@@ -93,7 +93,6 @@
   line-height: 1.25;
 }
 
-[data-ui="compact"] .nav-link.h-8 { height: 1.875rem; font-size: 13px; }
 [data-ui="compact"] [data-slot="app-navbar"] .text-sm { font-size: 13px; }
 
 [data-ui="compact"] [data-slot="journal-trades-table"] th {

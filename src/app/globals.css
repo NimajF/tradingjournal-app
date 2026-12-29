@@ -1008,6 +1008,13 @@ a.panel:hover {
   color: var(--nav-fg);
 }
 
+/* The page shown when no icon was picked, quieter than the name next to it.
+   In the sidebar, hover and active still win */
+[data-icon-default],
+:is(.nav-link, .nav-icon) svg[data-icon-default] {
+  color: color-mix(in srgb, var(--subtle-fg) 72%, var(--surface));
+}
+
 @layer components {
   .segmented {
     display: inline-flex;

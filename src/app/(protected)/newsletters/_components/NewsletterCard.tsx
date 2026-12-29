@@ -22,7 +22,6 @@ interface NewsletterCardProps {
 export default function NewsletterCard({ newsletter }: NewsletterCardProps) {
   const hasImage = !!newsletter.cover_image_url;
   const minutes = newsletter.reading_minutes;
-  const chosen = newsletter.icon || newsletter.icon_color;
 
   return (
     <Link
@@ -60,7 +59,7 @@ export default function NewsletterCard({ newsletter }: NewsletterCardProps) {
           color={newsletter.icon_color}
           size={19}
           strokeWidth={1.75}
-          className={chosen ? "text-foreground" : "text-subtle-fg"}
+          className="text-foreground"
         />
       </span>
 

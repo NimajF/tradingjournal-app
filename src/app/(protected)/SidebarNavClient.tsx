@@ -101,8 +101,7 @@ export default function SidebarNavClient({
     pathname === href || pathname.startsWith(href + "/");
 
   // Fixed 32px rows, padding plus line height landed on 31.5
-  const rowCls =
-    "nav-link flex h-8 items-center gap-2 px-2.75 rounded-sm text-[13px]";
+  const rowCls = "nav-link flex h-8 items-center gap-2 px-2.75 rounded-sm text-sm";
 
   function renderRow({
     href,
@@ -112,6 +111,7 @@ export default function SidebarNavClient({
     createHref,
     picker,
     toggle,
+    nested = false,
   }: {
     href: string;
     label: string;
@@ -120,6 +120,7 @@ export default function SidebarNavClient({
     createHref?: string;
     picker?: React.ReactNode;
     toggle?: { open: boolean; onClick: () => void };
+    nested?: boolean; // a favorite, indented inside its section
   }) {
     return (
       <div key={href} className="nav-row relative group">
@@ -136,7 +137,9 @@ export default function SidebarNavClient({
               ? createHref
                 ? // Sections keep the arrow space on the left even without one, so their icons line up
                   "pl-7 pr-9"
-                : ""
+                : nested
+                  ? "pl-9.25"
+                  : ""
               : "justify-center px-0!"
           }`}
         >
@@ -148,7 +151,7 @@ export default function SidebarNavClient({
         </Link>
         {/* A button can't go inside a link, so it sits next to it and is placed on top of that box */}
         {picker && (
-          <div className="nav-icon absolute left-2 top-1/2 -translate-y-1/2">
+          <div className="nav-icon absolute left-8.5 top-1/2 -translate-y-1/2">
             {picker}
           </div>
         )}
@@ -204,9 +207,9 @@ export default function SidebarNavClient({
                     : undefined,
               })}
               {favorites.length > 0 && (
-                <div className="space-y-0.5 pl-6.5">
+                <div className="space-y-0.5">
                   {favorites.map((fav) =>
-                    renderRow({ ...fav, active: isIn(fav.href) }),
+                    renderRow({ ...fav, active: isIn(fav.href), nested: true }),
                   )}
                 </div>
               )}
