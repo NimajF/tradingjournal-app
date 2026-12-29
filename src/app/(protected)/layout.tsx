@@ -4,7 +4,10 @@ import { getFavoriteJournals } from "@/app/actions/journal";
 import { getFavoriteNewsletters } from "@/app/actions/newsletter";
 import ProtectedShell from "@/app/(protected)/ProtectedShell";
 import { Toaster } from "@/app/components/sonner";
-import { SIDEBAR_COLLAPSED_COOKIE } from "@/lib/constants/app";
+import {
+  SIDEBAR_COLLAPSED_COOKIE,
+  SIDEBAR_CLOSED_COOKIE,
+} from "@/lib/constants/app";
 
 export default async function ProtectedLayout({
   children,
@@ -20,6 +23,9 @@ export default async function ProtectedLayout({
     ]);
   const initialSidebarCollapsed =
     cookieStore.get(SIDEBAR_COLLAPSED_COOKIE)?.value === "true";
+  // Ids of the closed sections joined by dots, like "journals.newsletters"
+  const initialClosedSections =
+    cookieStore.get(SIDEBAR_CLOSED_COOKIE)?.value.split(".") ?? [];
 
   return (
     <ProtectedShell
@@ -27,6 +33,7 @@ export default async function ProtectedLayout({
       favoriteJournals={favoriteJournals}
       favoriteNewsletters={favoriteNewsletters}
       initialSidebarCollapsed={initialSidebarCollapsed}
+      initialClosedSections={initialClosedSections}
     >
       {children}
       <Toaster />

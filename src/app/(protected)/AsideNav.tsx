@@ -69,7 +69,7 @@ export default function AsideNav({
           )}
         </div>
 
-        <div className="px-2">
+        <div className="flex min-h-0 flex-1 flex-col px-2">
           <SidebarNavClient
             favoriteJournals={favoriteJournals}
             favoriteNewsletters={favoriteNewsletters}
@@ -135,7 +135,7 @@ export default function AsideNav({
             <div className="flex items-center gap-2.5 px-4 pt-5 pb-6">
               <BrandMark quiet />
             </div>
-            <div className="px-2">
+            <div className="flex min-h-0 flex-1 flex-col px-2">
               <SidebarNavClient
                 favoriteJournals={favoriteJournals}
                 favoriteNewsletters={favoriteNewsletters}

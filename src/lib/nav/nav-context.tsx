@@ -8,7 +8,11 @@ import {
   useEffect,
 } from "react";
 import { usePathname } from "next/navigation";
-import { APP_NAME, SIDEBAR_COLLAPSED_COOKIE } from "@/lib/constants/app";
+import {
+  APP_NAME,
+  SIDEBAR_COLLAPSED_COOKIE,
+  SIDEBAR_CLOSED_COOKIE,
+} from "@/lib/constants/app";
 
 export type Breadcrumb = {
   label: string;
@@ -23,6 +27,8 @@ type NavContextValue = {
   section: Section | null;
   collapsed: boolean;
   toggleCollapsed: () => void;
+  closedSections: string[];
+  toggleSection: (id: string) => void;
 };
 
 const NavContext = createContext<NavContextValue | null>(null);
@@ -41,15 +47,18 @@ function sectionForPathname(pathname: string): Section | null {
 export function NavProvider({
   children,
   initialCollapsed = false,
+  initialClosedSections = [],
 }: {
   children: React.ReactNode;
   // Read from the cookie on the server so the sidebar width doesn't flash on load.
   initialCollapsed?: boolean;
+  initialClosedSections?: string[];
 }) {
   const pathname = usePathname();
   const [breadcrumbs, setBreadcrumbsState] = useState<Breadcrumb[]>([]);
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const section = sectionForPathname(pathname);
+  const [closedSections, setClosedSections] = useState(initialClosedSections);
 
   const setBreadcrumbs = useCallback((items: Breadcrumb[]) => {
     setBreadcrumbsState(items);
@@ -73,6 +82,17 @@ export function NavProvider({
     document.title = `${trail.join(" · ")} · ${APP_NAME}`;
   }, [breadcrumbs, section]);
 
+  // Keeps the closed ones, so without a cookie every section starts open.
+  const toggleSection = useCallback((id: string) => {
+    setClosedSections((prev) => {
+      const next = prev.includes(id)
+        ? prev.filter((s) => s !== id)
+        : [...prev, id];
+      document.cookie = `${SIDEBAR_CLOSED_COOKIE}=${next.join(".")}; path=/; max-age=31536000; SameSite=Lax`;
+      return next;
+    });
+  }, []);
+
   return (
     <NavContext.Provider
       value={{
@@ -81,6 +101,8 @@ export function NavProvider({
         section,
         collapsed,
         toggleCollapsed,
+        closedSections,
+        toggleSection,
       }}
     >
       {children}

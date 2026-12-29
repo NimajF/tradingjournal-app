@@ -20,12 +20,14 @@ export default function ProtectedShell({
   favoriteJournals,
   favoriteNewsletters,
   initialSidebarCollapsed,
+  initialClosedSections,
 }: {
   user: CurrentUser;
   children: React.ReactNode;
   favoriteJournals: FavoriteJournal[];
   favoriteNewsletters: FavoriteNewsletter[];
   initialSidebarCollapsed: boolean;
+  initialClosedSections: string[];
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
@@ -49,7 +51,10 @@ export default function ProtectedShell({
   }, []);
 
   return (
-    <NavProvider initialCollapsed={initialSidebarCollapsed}>
+    <NavProvider
+      initialCollapsed={initialSidebarCollapsed}
+      initialClosedSections={initialClosedSections}
+    >
       <UserProvider user={user}>
         <div
           data-ui={UI_STYLE}

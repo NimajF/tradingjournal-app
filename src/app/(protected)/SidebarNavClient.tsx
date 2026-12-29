@@ -1,12 +1,13 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { useNav } from "@/lib/nav/nav-context";
 import Link from "next/link";
 import type { FavoriteJournal } from "@/lib/types/journal";
 import type { FavoriteNewsletter } from "@/lib/types/newsletter";
 import EntityIcon from "@/app/components/EntityIcon";
 import FavoriteIcon from "./FavoriteIcon";
-import { Notebook, Newspaper, Settings, Plus } from "lucide-react";
+import { Notebook, Newspaper, Settings, Plus, ChevronDown } from "lucide-react";
 
 // Every sidebar icon gets the same props, spread with {...ICON_PROPS}
 const ICON_PROPS = { size: 16, strokeWidth: 1.75, className: "shrink-0" };
@@ -22,6 +23,7 @@ export default function SidebarNavClient({
   showLabels?: boolean;
   editableIcons?: boolean;
 }) {
+  const { closedSections, toggleSection } = useNav();
   const pathname = usePathname();
 
   const ACCOUNT_ITEM = {
@@ -30,66 +32,69 @@ export default function SidebarNavClient({
     icon: <Settings {...ICON_PROPS} />,
   };
 
-  const NAV_ITEMS = [
+  // Same shape in both lists, so one function draws them.
+  // icon is just the drawing, picker is the button that changes it (only when editable)
+  const journalFavorites = favoriteJournals.map((j) => ({
+    href: `/journals/${j.id}`,
+    label: j.name,
+    icon: (
+      <EntityIcon
+        kind="journal"
+        icon={j.icon}
+        color={j.icon_color}
+        {...ICON_PROPS}
+      />
+    ),
+    picker: editableIcons ? (
+      <FavoriteIcon
+        kind="journal"
+        id={j.id}
+        name={j.name}
+        icon={j.icon}
+        color={j.icon_color}
+      />
+    ) : null,
+  }));
+
+  const newsletterFavorites = favoriteNewsletters.map((n) => ({
+    href: `/newsletters/${n.id}`,
+    label: n.title,
+    icon: (
+      <EntityIcon
+        kind="newsletter"
+        icon={n.icon}
+        color={n.icon_color}
+        {...ICON_PROPS}
+      />
+    ),
+    picker: editableIcons ? (
+      <FavoriteIcon
+        kind="newsletter"
+        id={n.id}
+        name={n.title}
+        icon={n.icon}
+        color={n.icon_color}
+      />
+    ) : null,
+  }));
+
+  const SECTIONS = [
     {
+      id: "journals",
       href: "/journals",
       label: "Journals",
       createHref: "/journals/new",
       icon: <Notebook {...ICON_PROPS} />,
+      favorites: journalFavorites,
     },
     {
+      id: "newsletters",
       href: "/newsletters",
       label: "Newsletters",
       createHref: "/newsletters/new",
       icon: <Newspaper {...ICON_PROPS} />,
+      favorites: newsletterFavorites,
     },
-  ];
-
-  // Journals and newsletters become one list with the same shape, so one function draws both.
-  // icon is just the drawing, picker is the button that changes it (only when editable)
-  const FAVORITES = [
-    ...favoriteJournals.map((j) => ({
-      href: `/journals/${j.id}`,
-      label: j.name,
-      icon: (
-        <EntityIcon
-          kind="journal"
-          icon={j.icon}
-          color={j.icon_color}
-          {...ICON_PROPS}
-        />
-      ),
-      picker: editableIcons ? (
-        <FavoriteIcon
-          kind="journal"
-          id={j.id}
-          name={j.name}
-          icon={j.icon}
-          color={j.icon_color}
-        />
-      ) : null,
-    })),
-    ...favoriteNewsletters.map((n) => ({
-      href: `/newsletters/${n.id}`,
-      label: n.title,
-      icon: (
-        <EntityIcon
-          kind="newsletter"
-          icon={n.icon}
-          color={n.icon_color}
-          {...ICON_PROPS}
-        />
-      ),
-      picker: editableIcons ? (
-        <FavoriteIcon
-          kind="newsletter"
-          id={n.id}
-          name={n.title}
-          icon={n.icon}
-          color={n.icon_color}
-        />
-      ) : null,
-    })),
   ];
 
   const isIn = (href: string) =>
@@ -106,6 +111,7 @@ export default function SidebarNavClient({
     active,
     createHref,
     picker,
+    toggle,
   }: {
     href: string;
     label: string;
@@ -113,16 +119,25 @@ export default function SidebarNavClient({
     active: boolean;
     createHref?: string;
     picker?: React.ReactNode;
+    toggle?: { open: boolean; onClick: () => void };
   }) {
     return (
       <div key={href} className="nav-row relative group">
         <Link
           href={href}
           data-active={active}
-          aria-current={active ? "page" : undefined}
+          // "page" is this exact page, "true" is a page inside it
+          aria-current={
+            active ? (pathname === href ? "page" : "true") : undefined
+          }
           title={label}
           className={`${rowCls} ${
-            showLabels ? (createHref ? "pr-9" : "") : "justify-center px-0!"
+            showLabels
+              ? createHref
+                ? // Sections keep the arrow space on the left even without one, so their icons line up
+                  "pl-7 pr-9"
+                : ""
+              : "justify-center px-0!"
           }`}
         >
           {/* With a picker, an empty box keeps the icon's space so the text doesn't move */}
@@ -146,48 +161,63 @@ export default function SidebarNavClient({
             <Plus size={14} strokeWidth={1.75} aria-hidden="true" />
           </Link>
         )}
-      </div>
-    );
-  }
-
-  // Same 44px in both states so the rows below don't move on collapse.
-  function sectionHead(title: string) {
-    return showLabels ? (
-      <p className="label-micro flex h-11 items-end px-2.75 pb-1.5 whitespace-nowrap">
-        {title}
-      </p>
-    ) : (
-      <div aria-hidden className="flex h-11 items-center justify-center">
-        <span className="h-px w-5 bg-border-muted" />
+        {/* Always visible, touch screens have no hover. aria-expanded says if it's open, so the label stays the same */}
+        {showLabels && toggle && (
+          <button
+            type="button"
+            onClick={toggle.onClick}
+            aria-expanded={toggle.open}
+            aria-label={`Favorite ${label.toLowerCase()}`}
+            className="nav-add absolute! left-0.5 top-1/2 -translate-y-1/2"
+          >
+            <ChevronDown
+              size={14}
+              strokeWidth={1.75}
+              aria-hidden="true"
+              className={toggle.open ? "" : "-rotate-90"}
+            />
+          </button>
+        )}
       </div>
     );
   }
 
   return (
-    <nav aria-label="Primary">
-      <div className="border-b border-border-muted pb-2">
+    <nav aria-label="Primary" className="flex min-h-0 flex-1 flex-col">
+      {/* The negative margin leaves room for the focus ring, which the scroll would cut */}
+      <div className="-mx-2 min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2">
+        {SECTIONS.map((section) => {
+          const open = !closedSections.includes(section.id);
+          const favorites = showLabels && open ? section.favorites : [];
+          // Only one row is marked: the open favorite, or its section if it isn't listed
+          const favoriteOpen = favorites.some((fav) => isIn(fav.href));
+
+          return (
+            <div key={section.href} className="space-y-0.5">
+              {renderRow({
+                ...section,
+                active: isIn(section.href) && !favoriteOpen,
+                // Without favorites there is nothing to show or hide
+                toggle:
+                  section.favorites.length > 0
+                    ? { open, onClick: () => toggleSection(section.id) }
+                    : undefined,
+              })}
+              {favorites.length > 0 && (
+                <div className="space-y-0.5 pl-6.5">
+                  {favorites.map((fav) =>
+                    renderRow({ ...fav, active: isIn(fav.href) }),
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="py-2">
         {renderRow({ ...ACCOUNT_ITEM, active: isIn(ACCOUNT_ITEM.href) })}
       </div>
-
-      {sectionHead("Workspace")}
-
-      <div className="space-y-0.5">
-        {NAV_ITEMS.map((item) =>
-          // Favorites are listed separately, so opening one shouldn't also
-          // highlight its parent. Match these links exactly instead.
-          renderRow({ ...item, active: pathname === item.href }),
-        )}
-      </div>
-      {showLabels && FAVORITES.length > 0 && (
-        <>
-          {sectionHead("Favorites")}
-          <div className="space-y-0.5">
-            {FAVORITES.map((fav) =>
-              renderRow({ ...fav, active: isIn(fav.href) }),
-            )}
-          </div>
-        </>
-      )}
     </nav>
   );
 }

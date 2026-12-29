@@ -2,6 +2,7 @@
 export const APP_NAME = "Edgebook";
 
 export const SIDEBAR_COLLAPSED_COOKIE = "sidebar-collapsed";
+export const SIDEBAR_CLOSED_COOKIE = "sidebar-closed";
 
 // How the sidebar and header sit on the page. Temporary until one is picked.
 // float -> sidebar and header as floating cards
