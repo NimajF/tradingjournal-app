@@ -5,6 +5,7 @@ import { ThemeProvider } from "./components/Layout/ThemeProvider";
 import { InlineScript } from "./components/Layout/InlineScript";
 import { APP_NAME } from "@/lib/constants/app";
 import { DEFAULT_COLOR_THEME, THEME_IDS } from "@/lib/constants/themes";
+import { RESULT_COLORS_KEY } from "@/lib/constants/resultColors";
 
 // Geist for the whole UI. It's a variable font, so any weight works (like 450).
 // It's already tight, so no negative letter-spacing like we had with Inter.
@@ -32,6 +33,7 @@ export const metadata: Metadata = {
 
 // Runs before hydration so there's no flash of the wrong theme. Unknown palette
 // ids fall back to the default, and the old `skin` key gets removed.
+// The last lines repeat applyResultColors because a string can't import it.
 const themeScript = `
 try {
   var t = localStorage.getItem('theme');
@@ -41,6 +43,9 @@ try {
   var ct = localStorage.getItem('color-theme');
   document.documentElement.setAttribute('data-theme', ids.indexOf(ct) === -1 ? '${DEFAULT_COLOR_THEME}' : ct);
   localStorage.removeItem('skin');
+  var rc = JSON.parse(localStorage.getItem('${RESULT_COLORS_KEY}') || '{}');
+  for (var m in rc) for (var k in rc[m])
+    document.documentElement.style.setProperty('--user-' + k + '-' + m, rc[m][k]);
 } catch(e) {}
 `;
 

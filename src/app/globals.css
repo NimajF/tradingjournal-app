@@ -105,11 +105,12 @@
   --add-muted-fg:     var(--accent-muted-fg);
   --add-muted-hover:  #EAE9E7;
 
-  --profit:           #357426;
+  /* --user-* only exist when the user picked their own colors */
+  --profit:           var(--user-profit-light, #357426);
   --profit-fg:        #FFFFFF;
   --profit-muted:     #E8FAE3;
   --profit-muted-fg:  #316A23;
-  --loss:             #833EA7;
+  --loss:             var(--user-loss-light, #833EA7);
   --loss-fg:          #FFFFFF;
   --loss-muted:       #F9ECFF;
   --loss-muted-fg:    #753597;
@@ -196,11 +197,11 @@
   --add-muted-fg:     var(--accent);
   --add-muted-hover:  color-mix(in srgb, var(--p-accent) 16%, var(--surface));
 
-  --profit:           var(--p-profit);
+  --profit:           var(--user-profit-dark, var(--p-profit));
   --profit-fg:        var(--p-profit-fg);
   --profit-muted:     color-mix(in srgb, var(--p-profit) 10%, transparent);
   --profit-muted-fg:  var(--p-profit-muted-fg);
-  --loss:             var(--p-loss);
+  --loss:             var(--user-loss-dark, var(--p-loss));
   --loss-fg:          var(--p-loss-fg);
   --loss-muted:       color-mix(in srgb, var(--p-loss) 14%, transparent);
   --loss-muted-fg:    var(--p-loss-muted-fg);

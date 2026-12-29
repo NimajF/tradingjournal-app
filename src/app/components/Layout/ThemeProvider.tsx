@@ -6,6 +6,12 @@ import {
   DEFAULT_COLOR_THEME,
   resolveColorTheme,
 } from "@/lib/constants/themes";
+import {
+  RESULT_COLORS_KEY,
+  type ResultColors,
+  readResultColors,
+  applyResultColors,
+} from "@/lib/constants/resultColors";
 
 type Theme = "light" | "dark";
 
@@ -16,6 +22,8 @@ const ThemeContext = createContext({
   toggleTheme: () => {},
   colorTheme: DEFAULT_COLOR_THEME as ColorTheme,
   setColorTheme: (_ct: ColorTheme) => {},
+  resultColors: {} as ResultColors,
+  setResultColors: (_next: ResultColors) => {},
   mounted: false,
 });
 
@@ -23,6 +31,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>("light");
   const [colorTheme, setColorThemeState] =
     useState<ColorTheme>(DEFAULT_COLOR_THEME);
+  const [resultColors, setResultColorsState] = useState<ResultColors>({});
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -39,6 +48,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const initialColor = resolveColorTheme(storedColor);
     setColorThemeState(initialColor);
     document.documentElement.setAttribute("data-theme", initialColor);
+    setResultColorsState(readResultColors());
 
     setMounted(true);
   }, []);
@@ -58,9 +68,23 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.setAttribute("data-theme", ct);
   };
 
+  const setResultColors = (next: ResultColors) => {
+    setResultColorsState(next);
+    localStorage.setItem(RESULT_COLORS_KEY, JSON.stringify(next));
+    applyResultColors(next);
+  };
+
   return (
     <ThemeContext.Provider
-      value={{ theme, toggleTheme, colorTheme, setColorTheme, mounted }}
+      value={{
+        theme,
+        toggleTheme,
+        colorTheme,
+        setColorTheme,
+        resultColors,
+        setResultColors,
+        mounted,
+      }}
     >
       {children}
     </ThemeContext.Provider>

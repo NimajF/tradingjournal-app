@@ -1,0 +1,24 @@
+/* react-colorful injects its own styles at runtime, so these need the extra
+   class to win over them */
+.result-picker .react-colorful {
+  width: 100%;
+  height: auto;
+  gap: 12px;
+}
+
+.result-picker .react-colorful__saturation {
+  flex: none;
+  height: 140px;
+  border-bottom: 0;
+  border-radius: var(--radius-md);
+}
+
+.result-picker .react-colorful__hue {
+  height: 10px;
+  border-radius: 999px;
+}
+
+.result-picker .react-colorful__pointer {
+  width: 14px;
+  height: 14px;
+}

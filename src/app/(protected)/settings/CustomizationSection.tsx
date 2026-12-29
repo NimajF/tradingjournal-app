@@ -3,6 +3,7 @@
 import { THEMES } from "@/lib/constants/themes";
 import { useTheme } from "@/app/components/Layout/ThemeProvider";
 import ThemeToggle from "@/app/components/Layout/ThemeToggle";
+import ResultColors from "./ResultColors";
 import MiniAppThemeViewer from "./MiniAppThemeViewer";
 
 export default function CustomizationSection() {
@@ -82,7 +83,7 @@ export default function CustomizationSection() {
             </div>
           </div>
         </div>
-
+        <ResultColors />
         <div>
           <div className="mb-3">
             <p className="text-xs font-semibold text-muted-fg mb-1">Preview</p>
