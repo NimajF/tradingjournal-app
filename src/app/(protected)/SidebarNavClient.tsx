@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { useNav } from "@/lib/nav/nav-context";
 import Link from "next/link";
@@ -8,14 +7,9 @@ import type { SidebarJournal } from "@/lib/types/journal";
 import type { SidebarNewsletter } from "@/lib/types/newsletter";
 import EntityIcon from "@/app/components/EntityIcon";
 import NewMenu from "./NewMenu";
+import SearchMenu from "./SearchMenu";
 import FavoriteIcon from "./FavoriteIcon";
-import {
-  Notebook,
-  Newspaper,
-  Search,
-  Settings,
-  ChevronDown,
-} from "lucide-react";
+import { Notebook, Newspaper, Settings, ChevronDown } from "lucide-react";
 
 // Every sidebar icon gets the same props, spread with {...ICON_PROPS}
 const ICON_PROPS = { size: 16, strokeWidth: 1.75, className: "shrink-0" };
@@ -33,8 +27,6 @@ export default function SidebarNavClient({
 }) {
   const { closedSections, toggleSection } = useNav();
   const pathname = usePathname();
-
-  const [query, setQuery] = useState("");
 
   // Every journal and newsletter arrives here, but the lists only show the favorites.
   // Same shape in both lists, so one function draws them.
@@ -177,22 +169,12 @@ export default function SidebarNavClient({
 
   return (
     <nav aria-label="Primary" className="flex min-h-0 flex-1 flex-col">
-      {showLabels && journals.length + newsletters.length > 0 && (
-        <div role="search" className="relative mb-2">
-          <Search
-            size={14}
-            aria-hidden="true"
-            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-subtle-fg"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search…"
-            aria-label="Search journals and newsletters"
-            className="h-8 w-full border pl-8 pr-2 text-[13px] placeholder:text-subtle-fg"
-          />
-        </div>
+      {journals.length + newsletters.length > 0 && (
+        <SearchMenu
+          journals={journals}
+          newsletters={newsletters}
+          showLabels={showLabels}
+        />
       )}
       {/* Outside the scroll, so it stays in place when the lists open or close */}
       <div className="space-y-px pb-4.5">
