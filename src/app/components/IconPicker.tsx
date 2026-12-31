@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Popover } from "@base-ui/react/popover";
 import {
   ICON_COLORS,
@@ -35,6 +35,8 @@ export default function IconPicker({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<"icons" | "emoji">("icons");
+
+  const searchRef = useRef<HTMLInputElement>(null);
 
   const q = query.trim().toLowerCase();
 
@@ -140,6 +142,7 @@ export default function IconPicker({
           >
             <input
               value={query}
+              ref={searchRef}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={`Search ${tab}`}
               aria-label={`Search ${tab}`}
@@ -214,7 +217,10 @@ export default function IconPicker({
             <div className="mt-2 flex justify-end border-t border-border-muted pt-2">
               <button
                 type="button"
-                onClick={() => onChange({ icon: null, color: null })}
+                onClick={() => {
+                  onChange({ icon: null, color: null });
+                  searchRef.current?.focus();
+                }}
                 disabled={!icon && !color}
                 className="btn btn-ghost btn-xs text-muted-fg"
               >
