@@ -293,6 +293,157 @@ export const ENTITY_ICONS = {
 
 export type EntityIconName = keyof typeof ENTITY_ICONS;
 
+// Native emoji, each device draws them with its own font
+export const EMOJI_GROUPS = [
+  {
+    label: "Market",
+    emojis: {
+      bull: "🐂",
+      bear: "🐻",
+      whale: "🐳",
+      shark: "🦈",
+      "chart-up": "📈",
+      "chart-down": "📉",
+      "bar-chart": "📊",
+      target: "🎯",
+      scale: "⚖️",
+      candle: "🕯️",
+      dice: "🎲",
+      compass: "🧭",
+      search: "🔍",
+      "crystal-ball": "🔮",
+      hourglass: "⏳",
+      alarm: "⏰",
+      stopwatch: "⏱️",
+      siren: "🚨",
+    },
+  },
+  {
+    label: "Money",
+    emojis: {
+      "money-bag": "💰",
+      dollar: "💵",
+      euro: "💶",
+      pound: "💷",
+      yen: "💴",
+      "flying-money": "💸",
+      "money-face": "🤑",
+      gem: "💎",
+      bank: "🏦",
+      card: "💳",
+      briefcase: "💼",
+      receipt: "🧾",
+    },
+  },
+  {
+    label: "Mood",
+    emojis: {
+      cool: "😎",
+      thinking: "🤔",
+      angry: "😤",
+      scream: "😱",
+      crying: "😭",
+      smile: "🙂",
+      starstruck: "🤩",
+      sleeping: "😴",
+      clown: "🤡",
+      "mind-blown": "🤯",
+      sweat: "😅",
+      nervous: "😬",
+      zen: "🧘",
+      eyes: "👀",
+      muscle: "💪",
+      handshake: "🤝",
+      pray: "🙏",
+      brain: "🧠",
+    },
+  },
+  {
+    label: "Wins",
+    emojis: {
+      rocket: "🚀",
+      fire: "🔥",
+      trophy: "🏆",
+      "gold-medal": "🥇",
+      crown: "👑",
+      star: "⭐",
+      sparkles: "✨",
+      zap: "⚡",
+      party: "🎉",
+      hundred: "💯",
+      check: "✅",
+      cross: "❌",
+      warning: "⚠️",
+      stop: "🛑",
+      shield: "🛡️",
+      swords: "⚔️",
+      flag: "🚩",
+    },
+  },
+  {
+    label: "Animals",
+    emojis: {
+      fox: "🦊",
+      eagle: "🦅",
+      wolf: "🐺",
+      lion: "🦁",
+      tiger: "🐯",
+      snake: "🐍",
+      turtle: "🐢",
+      rabbit: "🐰",
+      owl: "🦉",
+      octopus: "🐙",
+      bee: "🐝",
+      gorilla: "🦍",
+      frog: "🐸",
+      dragon: "🐉",
+      unicorn: "🦄",
+      cat: "🐱",
+      dog: "🐶",
+    },
+  },
+  {
+    label: "Things",
+    emojis: {
+      sun: "☀️",
+      moon: "🌙",
+      snowflake: "❄️",
+      wave: "🌊",
+      mountain: "⛰️",
+      tree: "🌳",
+      seedling: "🌱",
+      clover: "🍀",
+      globe: "🌎",
+      coffee: "☕",
+      pizza: "🍕",
+      books: "📚",
+      notebook: "📓",
+      pencil: "✏️",
+      bulb: "💡",
+      "test-tube": "🧪",
+      telescope: "🔭",
+      puzzle: "🧩",
+      gamepad: "🎮",
+      music: "🎵",
+      headphones: "🎧",
+      laptop: "💻",
+      pin: "📌",
+      key: "🔑",
+      lock: "🔒",
+      bomb: "💣",
+      ghost: "👻",
+      robot: "🤖",
+    },
+  },
+];
+
+// Flat map from the stored value to the character, like "emoji:laptop"
+export const EMOJIS: Record<string, string> = Object.fromEntries(
+  EMOJI_GROUPS.flatMap((group) =>
+    Object.entries(group.emojis).map(([name, char]) => [`emoji:${name}`, char]),
+  ),
+);
+
 // Each key needs its --icon-* value in globals.css
 export const ICON_COLORS = [
   "blue",
@@ -320,11 +471,18 @@ export function isEntityIcon(value: string): value is EntityIconName {
   return Object.hasOwn(ENTITY_ICONS, value);
 }
 
+export function isEmoji(value: string) {
+  return Object.hasOwn(EMOJIS, value);
+}
+
 export function isIconColor(value: string): value is IconColor {
   return (ICON_COLORS as readonly string[]).includes(value);
 }
 
 // Used by the server actions. Empty passes, it means the default
 export function isValidIconInput(icon?: string | null, color?: string | null) {
-  return (!icon || isEntityIcon(icon)) && (!color || isIconColor(color));
+  return (
+    (!icon || isEntityIcon(icon) || isEmoji(icon)) &&
+    (!color || isIconColor(color))
+  );
 }

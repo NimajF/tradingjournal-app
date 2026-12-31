@@ -5,6 +5,8 @@ import { Popover } from "@base-ui/react/popover";
 import {
   ICON_COLORS,
   ICON_GROUPS,
+  EMOJI_GROUPS,
+  isEmoji,
   type IconColor,
 } from "@/lib/constants/entityIcons";
 import EntityIcon from "@/app/components/EntityIcon";
@@ -32,13 +34,35 @@ export default function IconPicker({
 }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [tab, setTab] = useState<"icons" | "emoji">("icons");
 
   const q = query.trim().toLowerCase();
+
+  // Both tabs end up with the same shape, so one grid draws them
+  const source =
+    tab === "emoji"
+      ? EMOJI_GROUPS.map((group) => ({
+          label: group.label,
+          items: Object.keys(group.emojis).map((name) => ({
+            name,
+            value: `emoji:${name}`,
+          })),
+        }))
+      : ICON_GROUPS.map((group) => ({
+          label: group.label,
+          items: Object.keys(group.icons).map((name) => ({
+            name,
+            value: name,
+          })),
+        }));
+
   // Keeps the groups and drops the ones left empty
-  const groups = ICON_GROUPS.map((group) => ({
-    label: group.label,
-    names: Object.keys(group.icons).filter((name) => name.includes(q)),
-  })).filter((group) => group.names.length > 0);
+  const groups = source
+    .map((group) => ({
+      label: group.label,
+      items: group.items.filter((item) => item.name.includes(q)),
+    }))
+    .filter((group) => group.items.length > 0);
 
   // A new key restarts the animation on every pick, never on first render
   const look = `${icon}-${color}`;
@@ -63,6 +87,7 @@ export default function IconPicker({
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
+        if (next) setTab(icon && isEmoji(icon) ? "emoji" : "icons");
         if (!next) setQuery(""); // starts clean next time
       }}
     >
@@ -116,27 +141,42 @@ export default function IconPicker({
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search icons"
-              aria-label="Search icons"
+              placeholder={`Search ${tab}`}
+              aria-label={`Search ${tab}`}
               className="mb-2 h-8 w-full rounded-md border px-2.5 text-[13px] placeholder:text-subtle-fg"
             />
-            <div className="flex justify-between border-b border-border-muted pb-2">
-              {SWATCHES.map((c) => (
+            <div className="mb-2 flex gap-1">
+              {(["icons", "emoji"] as const).map((t) => (
                 <button
-                  key={c ?? "none"}
+                  key={t}
                   type="button"
-                  aria-label={c ?? "No color"}
-                  aria-pressed={color === c}
-                  onClick={() => onChange({ icon, color: c })}
-                  className="group grid size-7 place-items-center rounded-md hover:bg-hover"
+                  aria-pressed={tab === t}
+                  onClick={() => setTab(t)}
+                  className="btn btn-ghost btn-xs capitalize aria-pressed:bg-foreground/8!"
                 >
-                  <span
-                    data-icon-color={c ?? undefined}
-                    className="size-3.5 rounded-full bg-current group-aria-pressed:outline-2 group-aria-pressed:outline-offset-2 group-aria-pressed:outline-current"
-                  />
+                  {t}
                 </button>
               ))}
             </div>
+            {tab === "icons" && (
+              <div className="flex justify-between border-b border-border-muted pb-2">
+                {SWATCHES.map((c) => (
+                  <button
+                    key={c ?? "none"}
+                    type="button"
+                    aria-label={c ?? "No color"}
+                    aria-pressed={color === c}
+                    onClick={() => onChange({ icon, color: c })}
+                    className="group grid size-7 place-items-center rounded-md hover:bg-hover"
+                  >
+                    <span
+                      data-icon-color={c ?? undefined}
+                      className="size-3.5 rounded-full bg-current group-aria-pressed:outline-2 group-aria-pressed:outline-offset-2 group-aria-pressed:outline-current"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="mt-2 max-h-56 overflow-y-auto">
               {groups.map((group) => (
                 <div key={group.label} role="group" aria-label={group.label}>
@@ -144,21 +184,21 @@ export default function IconPicker({
                     {group.label}
                   </p>
                   <div className="grid grid-cols-8 gap-0.5">
-                    {group.names.map((name) => (
+                    {group.items.map((item) => (
                       <button
-                        key={name}
+                        key={item.value}
                         type="button"
-                        aria-label={name}
-                        title={name}
-                        aria-pressed={icon === name}
-                        onClick={() => onChange({ icon: name, color })}
+                        aria-label={item.name}
+                        title={item.name}
+                        aria-pressed={icon === item.value}
+                        onClick={() => onChange({ icon: item.value, color })}
                         className="grid h-8 place-items-center rounded-md text-muted-fg hover:bg-hover hover:text-foreground aria-pressed:bg-foreground/8 aria-pressed:text-foreground aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-border-base"
                       >
                         <EntityIcon
                           kind={kind}
-                          icon={name}
+                          icon={item.value}
                           color={color}
-                          size={15}
+                          size={tab === "emoji" ? 20 : 15}
                         />
                       </button>
                     ))}
@@ -167,7 +207,7 @@ export default function IconPicker({
               ))}
               {groups.length === 0 && (
                 <p className="py-6 text-center text-xs text-muted-fg">
-                  No icons found
+                  No {tab} found
                 </p>
               )}
             </div>
