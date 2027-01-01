@@ -26,7 +26,7 @@ export default function Modal({
   glass = true,
 }: ModalProps) {
   const surfaceRef = useRef<HTMLDivElement>(null);
-  useDialog(onClose);
+  useDialog(onClose, surfaceRef);
 
   // Focus the surface when the modal opens, if focus isn't already inside it.
   useEffect(() => {

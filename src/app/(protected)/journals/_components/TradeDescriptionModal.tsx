@@ -111,7 +111,7 @@ function TradeModalFrame({
   children: ReactNode;
 }) {
   const layoutRef = useRef<HTMLDivElement>(null);
-  useDialog(onRequestClose);
+  useDialog(onRequestClose, layoutRef);
   useEffect(() => {
     layoutRef.current?.focus();
   }, []);
