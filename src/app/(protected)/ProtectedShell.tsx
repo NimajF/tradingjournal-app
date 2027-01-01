@@ -10,6 +10,7 @@ import AsideNav from "./AsideNav";
 import type { SidebarJournal } from "@/lib/types/journal";
 import type { SidebarNewsletter } from "@/lib/types/newsletter";
 import { SHELL_STYLE, UI_STYLE } from "@/lib/constants/app";
+import { MotionConfig } from "framer-motion";
 
 const INSET_PANEL =
   "md:my-2 md:mr-2 md:overflow-hidden md:rounded-xl md:border md:border-border dark:md:border-border-muted md:bg-view";
@@ -56,30 +57,32 @@ export default function ProtectedShell({
       initialClosedSections={initialClosedSections}
     >
       <UserProvider user={user}>
-        <div
-          data-ui={UI_STYLE}
-          className={`h-dvh flex flex-col bg-view ${SHELL_STYLE === "inset" ? "md:bg-background dark:md:bg-[color-mix(in_srgb,var(--background)_50%,var(--view))]" : ""}`}
-        >
-          <div className="flex flex-1 min-h-0 overflow-hidden">
-            <AsideNav
-              journals={journals}
-              newsletters={newsletters}
-              mobileOpen={mobileOpen}
-              onClose={() => setMobileOpen(false)}
-            />
-            <div
-              className={`flex flex-1 min-w-0 flex-col ${SHELL_STYLE === "inset" ? INSET_PANEL : ""}`}
-            >
-              <AppNavbar
-                user={user}
-                onMenuClick={() => setMobileOpen((prev) => !prev)}
+        <MotionConfig reducedMotion="user">
+          <div
+            data-ui={UI_STYLE}
+            className={`h-dvh flex flex-col bg-view ${SHELL_STYLE === "inset" ? "md:bg-background dark:md:bg-[color-mix(in_srgb,var(--background)_50%,var(--view))]" : ""}`}
+          >
+            <div className="flex flex-1 min-h-0 overflow-hidden">
+              <AsideNav
+                journals={journals}
+                newsletters={newsletters}
+                mobileOpen={mobileOpen}
+                onClose={() => setMobileOpen(false)}
               />
-              <div className="flex-1 min-h-0 overflow-y-auto px-4 py-2 sm:px-6 lg:px-10 [scrollbar-gutter:stable]">
-                {children}
+              <div
+                className={`flex flex-1 min-w-0 flex-col ${SHELL_STYLE === "inset" ? INSET_PANEL : ""}`}
+              >
+                <AppNavbar
+                  user={user}
+                  onMenuClick={() => setMobileOpen((prev) => !prev)}
+                />
+                <div className="flex-1 min-h-0 overflow-y-auto px-4 py-2 sm:px-6 lg:px-10 [scrollbar-gutter:stable]">
+                  {children}
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </MotionConfig>
       </UserProvider>
     </NavProvider>
   );

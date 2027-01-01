@@ -11,6 +11,7 @@ import StatsSection from "@/app/(protected)/journals/_components/StatsSection";
 import { JournalClientPops } from "@/lib/types/journal";
 import { toDateKey } from "@/lib/utils/date";
 import { daysSince } from "@/lib/utils/format";
+import { AnimatePresence } from "framer-motion";
 import { LayoutList, CalendarDays, Plus, Pencil } from "lucide-react";
 
 type View = "list" | "calendar";
@@ -82,13 +83,16 @@ export default function JournalClient({
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
-      {modalDate && (
-        <NewTradeFormModal
-          onClose={() => setModalDate(null)}
-          defaultDate={modalDate}
-          journalId={journalId}
-        />
-      )}
+      <AnimatePresence>
+        {modalDate && (
+          <NewTradeFormModal
+            key="new-trade"
+            onClose={() => setModalDate(null)}
+            defaultDate={modalDate}
+            journalId={journalId}
+          />
+        )}
+      </AnimatePresence>
       {isEditingJournal && (
         <EditJournalModal
           journalId={journalId}

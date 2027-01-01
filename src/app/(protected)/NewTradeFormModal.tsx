@@ -70,12 +70,12 @@ export default function NewTradeFormModal({
       });
       if (response.error) {
         setError(response.error);
+        setIsSaving(false);
         return;
       }
       onClose();
     } catch {
       setError(ACTION_FAILED_MESSAGE);
-    } finally {
       setIsSaving(false);
     }
   };

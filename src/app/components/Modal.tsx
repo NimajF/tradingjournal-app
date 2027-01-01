@@ -5,6 +5,11 @@ import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { useDialog } from "@/lib/hooks/useDialog";
 
+// Same curve as --ease in globals.css. Closing faster than opening
+const EASE = [0.22, 1, 0.36, 1] as const;
+const ENTER = { duration: 0.16, ease: EASE };
+const EXIT = { duration: 0.11, ease: EASE };
+
 type ModalProps = {
   onClose: () => void;
   titleId: string; // id of heading inside children, for aria-labelledby
@@ -38,8 +43,12 @@ export default function Modal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div
+      <motion.div
         aria-hidden
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0, transition: EXIT }}
+        transition={ENTER}
         className="backdrop-veil pointer-events-none absolute inset-0 bg-overlay"
       />
       <motion.div
@@ -51,7 +60,8 @@ export default function Modal({
         data-slot="dialog-surface"
         initial={{ opacity: 0, y: 10, scale: 0.985 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.15, ease: [0.25, 0.1, 0.25, 1] }}
+        exit={{ opacity: 0, scale: 0.985, transition: EXIT }}
+        transition={ENTER}
         className={`panel relative z-10 w-full ${maxWidth} rounded-xl elevated-xl overflow-hidden outline-none ${glass ? "glass-menu glass-view" : ""}`}
       >
         {children}
