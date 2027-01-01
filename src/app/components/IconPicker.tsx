@@ -2,6 +2,7 @@
 
 import { useState, useRef } from "react";
 import { Popover } from "@base-ui/react/popover";
+import { Search } from "lucide-react";
 import {
   ICON_COLORS,
   ICON_GROUPS,
@@ -39,6 +40,8 @@ export default function IconPicker({
   const searchRef = useRef<HTMLInputElement>(null);
 
   const q = query.trim().toLowerCase();
+
+  const selectedName = icon?.startsWith("emoji:") ? icon.slice(6) : icon;
 
   // Both tabs end up with the same shape, so one grid draws them
   const source =
@@ -138,31 +141,38 @@ export default function IconPicker({
               setOpen(false);
               setQuery("");
             }}
-            className="panel glass-menu w-72 origin-(--transform-origin) rounded-xl border border-border p-2 elevated-lg transition-[scale,opacity] duration-150 ease-out data-starting-style:scale-97 data-starting-style:opacity-0 motion-reduce:transition-none"
+            className="panel glass-menu w-82 origin-(--transform-origin) overflow-hidden rounded-xl border border-border elevated-lg transition-[scale,opacity] duration-150 ease-out data-starting-style:scale-97 data-starting-style:opacity-0 motion-reduce:transition-none"
           >
-            <input
-              value={query}
-              ref={searchRef}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={`Search ${tab}`}
-              aria-label={`Search ${tab}`}
-              className="mb-2 h-8 w-full rounded-md border px-2.5 text-[13px] placeholder:text-subtle-fg"
-            />
-            <div className="mb-2 flex gap-1">
+            <div className="relative px-3 pt-3">
+              <Search
+                aria-hidden
+                size={14}
+                className="pointer-events-none absolute top-5.5 left-5.5 text-subtle-fg"
+              />
+              <input
+                value={query}
+                ref={searchRef}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={`Search ${tab}`}
+                aria-label={`Search ${tab}`}
+                className="h-8.5 w-full rounded-sm border pr-2.5 pl-8 text-[13px] placeholder:text-subtle-fg [--field-bg:var(--surface-alt)] [--field-border-hover:transparent] [--field-border:transparent]"
+              />
+            </div>
+            <div className="flex gap-5 border-b border-border-muted px-4.5 pt-1">
               {(["icons", "emoji"] as const).map((t) => (
                 <button
                   key={t}
                   type="button"
                   aria-pressed={tab === t}
                   onClick={() => setTab(t)}
-                  className="btn btn-ghost btn-xs capitalize aria-pressed:bg-foreground/8!"
+                  className="-mb-px h-8.5 border-b-2 border-transparent text-[13px] font-medium capitalize text-subtle-fg transition-colors duration-150 hover:text-foreground aria-pressed:border-foreground aria-pressed:text-foreground"
                 >
                   {t}
                 </button>
               ))}
             </div>
             {tab === "icons" && (
-              <div className="flex justify-between border-b border-border-muted pb-2">
+              <div className="flex justify-between px-3 pt-2">
                 {SWATCHES.map((c) => (
                   <button
                     key={c ?? "none"}
@@ -180,10 +190,15 @@ export default function IconPicker({
                 ))}
               </div>
             )}
-            <div className="mt-2 max-h-56 overflow-y-auto">
+            {/* Fixed height so searching doesn't resize the popup. The color
+                row takes the difference in the icons tab */}
+            <div
+              key={tab}
+              className={`overflow-y-auto px-2.5 pb-2 ${tab === "emoji" ? "h-64.5" : "h-55.5"}`}
+            >
               {groups.map((group) => (
                 <div key={group.label} role="group" aria-label={group.label}>
-                  <p className="px-1 pt-2 pb-1 text-[11px] font-medium text-muted-fg">
+                  <p className="px-1.5 pt-3 pb-1.5 text-xs font-medium text-subtle-fg">
                     {group.label}
                   </p>
                   <div className="grid grid-cols-8 gap-0.5">
@@ -195,13 +210,14 @@ export default function IconPicker({
                         title={item.name}
                         aria-pressed={icon === item.value}
                         onClick={() => onChange({ icon: item.value, color })}
-                        className="grid h-8 place-items-center rounded-md text-muted-fg hover:bg-hover hover:text-foreground aria-pressed:bg-foreground/8 aria-pressed:text-foreground aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-border-base"
+                        className="grid h-9 place-items-center rounded-sm text-muted-fg hover:bg-hover hover:text-foreground aria-pressed:bg-foreground/8 aria-pressed:text-foreground"
                       >
                         <EntityIcon
                           kind={kind}
                           icon={item.value}
                           color={color}
-                          size={tab === "emoji" ? 20 : 15}
+                          size={tab === "emoji" ? 24 : 18}
+                          strokeWidth={1.75}
                         />
                       </button>
                     ))}
@@ -214,7 +230,13 @@ export default function IconPicker({
                 </p>
               )}
             </div>
-            <div className="mt-2 flex justify-end border-t border-border-muted pt-2">
+            <div className="flex items-center border-t border-border-muted py-2 pr-3 pl-4">
+              {selectedName && (
+                <div className="flex items-center gap-2 text-xs text-muted-fg">
+                  <EntityIcon kind={kind} icon={icon} color={color} size={18} />
+                  <span>{selectedName}</span>
+                </div>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -222,9 +244,9 @@ export default function IconPicker({
                   searchRef.current?.focus();
                 }}
                 disabled={!icon && !color}
-                className="btn btn-ghost btn-xs text-muted-fg"
+                className="btn btn-ghost btn-xs ml-auto text-muted-fg"
               >
-                Reset to default
+                Reset
               </button>
             </div>
           </Popover.Popup>
