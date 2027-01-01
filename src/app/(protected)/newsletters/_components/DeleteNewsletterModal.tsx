@@ -1,6 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
+import { unstable_rethrow } from "next/navigation";
+import { ACTION_FAILED_MESSAGE } from "@/lib/constants/app";
 import Modal from "@/app/components/Modal";
 import { deleteNewsletter } from "@/app/actions/newsletter";
 
@@ -22,15 +24,22 @@ export default function DeleteNewsletterModal({
   const onDelete = async () => {
     setIsDeleting(true);
     setError(null);
-    const res = await deleteNewsletter(newsletterId);
-    // On success the action redirects, so we only get here on failure.
-    if (res?.error) {
+    try {
+      const res = await deleteNewsletter(newsletterId);
+      // On success the action redirects, so we only get here on failure.
+      if (res?.error) {
+        setIsDeleting(false);
+        setError(res.error);
+      }
+    } catch (err) {
+      // A successful delete lands here too, as the redirect. Next has to keep it.
+      unstable_rethrow(err);
       setIsDeleting(false);
-      setError(res.error);
+      setError(ACTION_FAILED_MESSAGE);
     }
   };
   return (
-    <Modal onClose={onClose} titleId={`${uid}-title`}>
+    <Modal onClose={() => !isDeleting && onClose()} titleId={`${uid}-title`}>
       <div className="px-6 pt-5">
         <h2
           id={`${uid}-title`}
