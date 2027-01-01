@@ -900,6 +900,10 @@ a.panel:hover {
   color: var(--foreground);
 }
 
+.btn-icon:not(:disabled):active {
+  background-color: color-mix(in srgb, var(--foreground) 11%, transparent);
+}
+
 @media (pointer: coarse) {
   .btn-icon {
     min-width: 2.5rem;
@@ -924,6 +928,10 @@ a.panel:hover {
 
 .icon-chip:hover {
   background-color: color-mix(in srgb, var(--foreground) 12%, var(--surface));
+}
+
+.icon-chip:active {
+  background-color: color-mix(in srgb, var(--foreground) 18%, var(--surface));
 }
 
 @media (pointer: coarse) {
@@ -1399,10 +1407,6 @@ input[type="number"]::-webkit-inner-spin-button {
 
   html {
     scroll-behavior: auto;
-  }
-
-  .btn-icon:not(:disabled):active {
-    transform: none !important;
   }
 }
 
