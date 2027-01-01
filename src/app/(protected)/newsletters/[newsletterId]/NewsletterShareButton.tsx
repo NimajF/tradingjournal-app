@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import { createPortal } from "react-dom";
+import { useState } from "react";
+import { Popover } from "@base-ui/react/popover";
 import { toggleNewsletterPublic } from "@/app/actions/newsletter";
 import {
   ChevronDown,
@@ -23,35 +23,9 @@ export default function NewsletterShareButton({
   newsletterId,
   initialIsPublic,
 }: NewsletterShareButtonProps) {
-  const [open, setOpen] = useState(false);
   const [isPublic, setIsPublic] = useState(initialIsPublic);
   const [toggling, setToggling] = useState(false);
   const [copied, setCopied] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      const t = event.target as Node;
-      if (ref.current?.contains(t) || panelRef.current?.contains(t)) return;
-      setOpen(false);
-    }
-    function close() {
-      setOpen(false);
-    }
-    function handleKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleKey);
-    window.addEventListener("resize", close);
-    return () => {
-      window.removeEventListener("resize", close);
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKey);
-    };
-  }, []);
 
   const shareUrl =
     typeof window !== "undefined"
@@ -80,18 +54,10 @@ export default function NewsletterShareButton({
   }
 
   return (
-    <div ref={ref} className="relative">
-      <button
-        onClick={() => {
-          const r = ref.current?.getBoundingClientRect();
-          if (r)
-            setPos({ top: r.bottom + 8, left: Math.max(8, r.right - 320) });
-          setOpen((v) => !v);
-        }}
-        className="btn btn-wash btn-sm gap-1.5 px-2.5! text-xs! border-(--nav-edge)! hover:text-foreground!"
+    <Popover.Root>
+      <Popover.Trigger
+        className="group btn btn-wash btn-sm gap-1.5 px-2.5! text-xs! border-(--nav-edge)! hover:text-foreground!"
         aria-label={`Sharing: ${isPublic ? "public" : "private"}`}
-        aria-haspopup="dialog"
-        aria-expanded={open}
       >
         {isPublic ? (
           <Globe size={13} aria-hidden className="text-accent" />
@@ -104,27 +70,15 @@ export default function NewsletterShareButton({
         <ChevronDown
           size={13}
           aria-hidden
-          className={`text-subtle-fg transition-transform duration-150 ${open ? "rotate-180" : ""}`}
+          className="text-subtle-fg transition-transform duration-150 group-data-popup-open:rotate-180"
         />
-      </button>
+      </Popover.Trigger>
 
-      {/* In the body, not under the sticky header. The header has its own
-          backdrop blur, and a blur inside a blur frosts nothing. */}
-      {open &&
-        pos &&
-        typeof document !== "undefined" &&
-        createPortal(
-          <div
-            ref={panelRef}
-            role="dialog"
+      <Popover.Portal>
+        <Popover.Positioner sideOffset={8} align="end" className="z-60">
+          <Popover.Popup
             aria-label="Share newsletter"
-            style={{
-              position: "fixed",
-              top: pos.top,
-              left: pos.left,
-              zIndex: 9999,
-            }}
-            className="panel glass-menu glass-view glass-dense w-80 origin-top-right rounded-xl border border-border elevated-lg animate-in fade-in-0 zoom-in-95 duration-150 motion-reduce:animate-none"
+            className="panel glass-menu glass-view glass-dense w-80 origin-(--transform-origin) rounded-xl border border-border elevated-lg outline-none transition-[scale,opacity] duration-150 ease-out data-starting-style:scale-97 data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none"
           >
             <div className="flex items-start justify-between gap-4 p-4">
               <div className="min-w-0">
@@ -193,9 +147,9 @@ export default function NewsletterShareButton({
                 </a>
               </div>
             )}
-          </div>,
-          document.body,
-        )}
-    </div>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }
