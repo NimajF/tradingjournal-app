@@ -7,8 +7,8 @@ import { useDialog } from "@/lib/hooks/useDialog";
 
 // Same curve as --ease in globals.css. Closing faster than opening
 const EASE = [0.22, 1, 0.36, 1] as const;
-const ENTER = { duration: 0.16, ease: EASE };
-const EXIT = { duration: 0.11, ease: EASE };
+export const ENTER = { duration: 0.16, ease: EASE };
+export const EXIT = { duration: 0.11, ease: EASE };
 
 type ModalProps = {
   onClose: () => void;

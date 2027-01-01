@@ -14,10 +14,11 @@ import StyledSelect, {
   DIRECTION_OPTIONS,
   TRADE_KIND_OPTIONS,
 } from "@/app/components/StyledSelect";
+import TradeAnalysisCard from "./TradeAnalysisCard";
 import NumberDraftInput from "@/app/components/NumberDraftInput";
 import { toNumber } from "@/lib/utils/trade";
+import { ENTER, EXIT } from "@/app/components/Modal";
 import { Maximize2, X } from "lucide-react";
-import TradeAnalysisCard from "./TradeAnalysisCard";
 
 const cardCls =
   "panel bg-surface-overlay dark:bg-(--view) flex min-w-0 flex-col rounded-xl border border-border elevated-xl";
@@ -128,14 +129,20 @@ function TradeModalFrame({
     >
       {/* The overlay is a sibling and not the parent, otherwise the cards'
           blur would only see the overlay (see Modal.tsx). */}
-      <div
+      <motion.div
         aria-hidden
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0, transition: EXIT }}
+        transition={ENTER}
         className="backdrop-veil pointer-events-none fixed inset-0 bg-overlay"
       />
+
       <motion.div
         initial={{ opacity: 0, y: 10, scale: 0.985 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.15, ease: [0.25, 0.1, 0.25, 1] }}
+        exit={{ opacity: 0, scale: 0.985, transition: EXIT }}
+        transition={ENTER}
         ref={layoutRef}
         tabIndex={-1}
         className="relative flex h-fit w-full max-w-5xl flex-col gap-3 outline-none md:h-full md:max-h-208 md:flex-row md:items-start"

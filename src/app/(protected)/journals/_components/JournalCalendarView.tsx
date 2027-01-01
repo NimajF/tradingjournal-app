@@ -4,6 +4,10 @@ import { useMemo, useState, useEffect } from "react";
 import CalendarTradeCard from "./CalendarTradeCard";
 import TradeDescriptionModal from "@/app/(protected)/journals/_components/TradeDescriptionModal";
 import { TradeRow, TradesProps } from "@/lib/types/trade";
+import { getCalendarWeeks, toDateKey } from "@/lib/utils/date";
+import { DAYS_EN, MONTHS_EN } from "@/lib/data/locale";
+import { prefetchTradeNotes } from "@/lib/hooks/useTradeNotes";
+import { AnimatePresence } from "framer-motion";
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -11,9 +15,6 @@ import {
   ChevronRight,
   Plus,
 } from "lucide-react";
-import { getCalendarWeeks, toDateKey } from "@/lib/utils/date";
-import { DAYS_EN, MONTHS_EN } from "@/lib/data/locale";
-import { prefetchTradeNotes } from "@/lib/hooks/useTradeNotes";
 
 const MAX_VISIBLE = 3;
 
@@ -294,12 +295,15 @@ export default function JournalCalendarView({
           </div>
         ))}
       </div>
-      {selectedTrade && (
-        <TradeDescriptionModal
-          trade={selectedTrade}
-          onClose={() => setSelectedTrade(null)}
-        />
-      )}
+      <AnimatePresence>
+        {selectedTrade && (
+          <TradeDescriptionModal
+            key={selectedTrade.id}
+            trade={selectedTrade}
+            onClose={() => setSelectedTrade(null)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

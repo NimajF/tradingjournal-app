@@ -16,6 +16,7 @@ import StyledSelect, { DIRECTION_OPTIONS } from "@/app/components/StyledSelect";
 import { TradeRow, Direction, TradeResult } from "@/lib/types/trade";
 import { updateTrade, deleteTradesBulk } from "@/app/actions/trade";
 import { prefetchTradeNotes } from "@/lib/hooks/useTradeNotes";
+import { AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import {
   NotebookPen,
@@ -504,21 +505,27 @@ export default function JournalListView({ trades }: { trades: TradeRow[] }) {
 
   return (
     <div data-slot="journal-trades" className="w-full overflow-x-auto">
-      {selectedTrade && (
-        <TradeDescriptionModal
-          trade={selectedTrade}
-          onClose={() => setSelectedTrade(null)}
-        />
-      )}
-      {isConfirmingDelete && (
-        <DeleteTradesModal
-          count={selectedIds.size}
-          isDeleting={isDeleting}
-          error={deleteError}
-          onConfirm={handleDeleteSelected}
-          onClose={() => setIsConfirmingDelete(false)}
-        />
-      )}
+      <AnimatePresence>
+        {selectedTrade && (
+          <TradeDescriptionModal
+            key={selectedTrade.id}
+            trade={selectedTrade}
+            onClose={() => setSelectedTrade(null)}
+          />
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {isConfirmingDelete && (
+          <DeleteTradesModal
+            key="delete-trades"
+            count={selectedIds.size}
+            isDeleting={isDeleting}
+            error={deleteError}
+            onConfirm={handleDeleteSelected}
+            onClose={() => setIsConfirmingDelete(false)}
+          />
+        )}
+      </AnimatePresence>
 
       <table
         data-slot="journal-trades-table"

@@ -24,6 +24,7 @@ import NewsletterContentView, {
 } from "@/app/components/NewsletterContentView";
 import NewsletterShareButton from "./NewsletterShareButton";
 import IconPicker from "@/app/components/IconPicker";
+import { AnimatePresence } from "framer-motion";
 import { Star, Trash2, Eye } from "lucide-react";
 
 type NewsletterDetailClientProps = {
@@ -286,13 +287,16 @@ export default function NewsletterDetailClient({
           />
         </>
       )}
-      {isDeleting && (
-        <DeleteNewsletterModal
-          newsletterId={newsletter.id}
-          title={title}
-          onClose={() => setIsDeleting(false)}
-        />
-      )}
+      <AnimatePresence>
+        {isDeleting && (
+          <DeleteNewsletterModal
+            key="delete-newsletter"
+            newsletterId={newsletter.id}
+            title={title}
+            onClose={() => setIsDeleting(false)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

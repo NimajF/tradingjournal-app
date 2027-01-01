@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Check, Download, Search, Star, X } from "lucide-react";
-import Modal from "@/app/components/Modal";
 import { matchesQuery } from "@/lib/utils/search";
 import { formatRelativeDay } from "@/lib/utils/format";
 import { formatPublishedOn } from "@/lib/utils/newsletter";
 import type { JournalWithTradeCount } from "@/lib/types/journal";
 import type { Newsletter } from "@/lib/types/newsletter";
+import Modal from "@/app/components/Modal";
+import { AnimatePresence } from "framer-motion";
+import { Check, Download, Search, Star, X } from "lucide-react";
 
 export type ExportableJournal = Pick<
   JournalWithTradeCount,
@@ -122,7 +123,11 @@ export default function ExportButton(props: Props) {
         <Download size={13} strokeWidth={2.2} />
         Export
       </button>
-      {open && <ExportModal {...props} onClose={() => setOpen(false)} />}
+      <AnimatePresence>
+        {open && (
+          <ExportModal key="export" {...props} onClose={() => setOpen(false)} />
+        )}
+      </AnimatePresence>
     </>
   );
 }

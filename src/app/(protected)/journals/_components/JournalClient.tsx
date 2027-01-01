@@ -92,18 +92,20 @@ export default function JournalClient({
             journalId={journalId}
           />
         )}
+        {isEditingJournal && (
+          <EditJournalModal
+            key="edit-journal"
+            journalId={journalId}
+            name={journalName}
+            description={description}
+            icon={icon}
+            iconColor={iconColor}
+            tradeCount={trades.length}
+            onClose={() => setIsEditingJournal(false)}
+          />
+        )}
       </AnimatePresence>
-      {isEditingJournal && (
-        <EditJournalModal
-          journalId={journalId}
-          name={journalName}
-          description={description}
-          icon={icon}
-          iconColor={iconColor}
-          tradeCount={trades.length}
-          onClose={() => setIsEditingJournal(false)}
-        />
-      )}
+
       {/* Block, not flex, or the stats grid shrinks to its content. */}
       <div className="mx-auto w-full max-w-7xl shrink-0 mt-2.5 pt-6 md:pt-8 pb-4">
         <div>

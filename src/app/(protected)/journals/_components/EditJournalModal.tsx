@@ -65,12 +65,12 @@ export default function EditJournalModal({
       });
       if (res.error) {
         setError(res.error);
+        setIsSaving(false);
         return;
       }
       onClose();
     } catch {
       setError(ACTION_FAILED_MESSAGE);
-    } finally {
       setIsSaving(false);
     }
   };

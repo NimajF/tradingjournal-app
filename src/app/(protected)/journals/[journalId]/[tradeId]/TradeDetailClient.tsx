@@ -21,6 +21,7 @@ import StyledSelect, {
 } from "@/app/components/StyledSelect";
 import { ACTION_FAILED_MESSAGE } from "@/lib/constants/app";
 import SymbolIcon from "@/app/components/SymbolIcon";
+import { AnimatePresence } from "framer-motion";
 import { Trash2 } from "lucide-react";
 
 type TradeDetailClientProps = {
@@ -337,15 +338,18 @@ export default function TradeDetailClient({
           </div>
         </div>
       </div>
-      {isConfirmingDelete && (
-        <DeleteTradesModal
-          count={1}
-          isDeleting={isDeleting}
-          error={deleteError}
-          onConfirm={handleDeleteTrade}
-          onClose={() => setIsConfirmingDelete(false)}
-        />
-      )}
+      <AnimatePresence>
+        {isConfirmingDelete && (
+          <DeleteTradesModal
+            key="delete-trade"
+            count={1}
+            isDeleting={isDeleting}
+            error={deleteError}
+            onConfirm={handleDeleteTrade}
+            onClose={() => setIsConfirmingDelete(false)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
