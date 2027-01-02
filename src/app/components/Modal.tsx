@@ -2,13 +2,28 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useDialog } from "@/lib/hooks/useDialog";
 
-// Same curve as --ease in globals.css. Closing faster than opening
-const EASE = [0.22, 1, 0.36, 1] as const;
-export const ENTER = { duration: 0.16, ease: EASE };
-export const EXIT = { duration: 0.11, ease: EASE };
+// Soft start, so it doesn't jump on 60Hz screens. Closing faster than opening
+const EASE = [0.25, 0.46, 0.45, 0.94] as const;
+export const ENTER = { duration: 0.12, ease: EASE };
+export const EXIT = { duration: 0.1, ease: EASE };
+
+// transform as a string, not scale. Framer runs scale and y in JS, out of step
+// with the opacity. Use scale(1) and not "none", Framer turns none into scale(0)
+export function useSurfaceMotion() {
+  const closed = {
+    opacity: 0,
+    transform: useReducedMotion() ? "scale(1)" : "scale(0.97)",
+  };
+  return {
+    initial: closed,
+    animate: { opacity: 1, transform: "scale(1)" },
+    exit: { ...closed, transition: EXIT },
+    transition: ENTER,
+  };
+}
 
 type ModalProps = {
   onClose: () => void;
@@ -27,6 +42,8 @@ export default function Modal({
 }: ModalProps) {
   const surfaceRef = useRef<HTMLDivElement>(null);
   useDialog(onClose, surfaceRef);
+
+  const surfaceMotion = useSurfaceMotion();
 
   // Focus the surface when the modal opens, if focus isn't already inside it.
   useEffect(() => {
@@ -58,10 +75,7 @@ export default function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         data-slot="dialog-surface"
-        initial={{ opacity: 0, y: 10, scale: 0.985 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.985, transition: EXIT }}
-        transition={ENTER}
+        {...surfaceMotion}
         className={`panel relative z-10 w-full ${maxWidth} rounded-xl elevated-xl overflow-hidden outline-none ${glass ? "glass-menu glass-view" : ""}`}
       >
         {children}

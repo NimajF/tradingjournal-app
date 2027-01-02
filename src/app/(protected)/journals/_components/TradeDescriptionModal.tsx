@@ -17,7 +17,7 @@ import StyledSelect, {
 import TradeAnalysisCard from "./TradeAnalysisCard";
 import NumberDraftInput from "@/app/components/NumberDraftInput";
 import { toNumber } from "@/lib/utils/trade";
-import { ENTER, EXIT } from "@/app/components/Modal";
+import { ENTER, EXIT, useSurfaceMotion } from "@/app/components/Modal";
 import { Maximize2, X } from "lucide-react";
 
 const cardCls =
@@ -112,6 +112,8 @@ function TradeModalFrame({
 }) {
   const layoutRef = useRef<HTMLDivElement>(null);
   useDialog(onRequestClose, layoutRef);
+  const surfaceMotion = useSurfaceMotion();
+
   useEffect(() => {
     layoutRef.current?.focus();
   }, []);
@@ -139,10 +141,7 @@ function TradeModalFrame({
       />
 
       <motion.div
-        initial={{ opacity: 0, y: 10, scale: 0.985 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.985, transition: EXIT }}
-        transition={ENTER}
+        {...surfaceMotion}
         ref={layoutRef}
         tabIndex={-1}
         className="relative flex h-fit w-full max-w-5xl flex-col gap-3 outline-none md:h-full md:max-h-208 md:flex-row md:items-start"
